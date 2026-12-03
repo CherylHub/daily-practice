@@ -128,6 +128,7 @@
                 <!-- 右側工具按鈕區 -->
                 <div class="flex items-center space-x-1.5 sm:space-x-2">
                     <div id="prajna-toolbar" class="flex items-center space-x-1.5 sm:space-x-2">
+                        <button type="button" id="btn-toggle-zhuyin" onclick="toggleZhuyin()" aria-label="難字注音開關" class="px-2.5 py-2 rounded-lg bg-amber-500/90 hover:bg-amber-500 text-white active:scale-95 transition text-xs font-bold shadow-2xs">注音:開</button>
                         <button type="button" onclick="changeFontSize(-1)" aria-label="縮小字體" class="p-2 rounded-lg bg-azure-700/70 hover:bg-azure-700 active:scale-95 transition text-xs font-medium">A-</button>
                         <button type="button" onclick="changeFontSize(1)" aria-label="放大字體" class="p-2 rounded-lg bg-azure-700/70 hover:bg-azure-700 active:scale-95 transition text-sm font-medium">A+</button>
                         <button type="button" onclick="toggleHistoryModal()" aria-label="定課打卡紀錄" class="p-2 rounded-lg bg-azure-700/70 hover:bg-azure-700 active:scale-95 transition flex items-center space-x-1 text-xs sm:text-sm font-medium">
@@ -171,13 +172,6 @@
                             <span>口說紀錄</span>
                         </button>
                     </div>
-
-                    <button type="button" onclick="toggleSyncModal()" aria-label="雲端同步與備份" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center space-x-1 text-xs font-medium text-white border border-white/15">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-                        </svg>
-                        <span class="hidden sm:inline">同步/備份</span>
-                    </button>
                 </div>
             </div>
 
@@ -239,35 +233,43 @@
         <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col">
             <article class="bg-paper-card rounded-2xl shadow-sm border border-stone-200/80 p-5 sm:p-9 flex-1 flex flex-col justify-between">
                 <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3.5 mb-5">
-                        <div class="flex-1 min-w-[200px]">
-                            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                                <select id="sutra-volume-select" onchange="onSelectVolumeChange()" aria-label="選擇大般若經卷次" class="text-xs font-bold bg-azure-50 text-azure-900 border border-azure-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-azure-500">
-                                </select>
-                                <button type="button" onclick="downloadCurrentVolumeOffline()" id="btn-offline-vol" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-azure-800 hover:bg-azure-700 text-white font-medium transition flex items-center space-x-1 shadow-2xs">
-                                    <span>📥 載入並離線保存本卷</span>
-                                </button>
-                                <span id="sutra-fetch-status" class="text-[11px] px-2 py-0.5 rounded-full bg-azure-100/70 text-azure-800 font-medium">
-                                    📖 本機就緒
-                                </span>
-                            </div>
-                            <span id="sutra-volume" class="block text-xs font-medium tracking-widest text-azure-500 uppercase">大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七</span>
-                            <h2 id="sutra-page-title" class="text-lg sm:text-xl font-serif font-bold text-azure-900 mt-1">第 1 頁（格）</h2>
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3 mb-5">
+                        <div class="flex items-center space-x-2">
+                            <select id="sutra-volume-select" onchange="onSelectVolumeChange()" aria-label="選擇大般若經卷次" class="text-xs font-medium bg-azure-50 text-azure-900 border border-azure-200 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-azure-500">
+                            </select>
+                            <h2 id="sutra-page-title" class="text-sm sm:text-base font-serif font-bold text-azure-900">第 1 頁</h2>
                         </div>
-                        <span id="page-bookmark-tag" class="hidden text-xs bg-azure-800 text-white px-3 py-1 rounded-full font-medium shadow-xs">
-                            🔖 目前進度書籤
-                        </span>
+                        <div class="flex items-center space-x-2">
+                            <span id="sutra-volume" class="text-[11px] text-stone-400 hidden sm:inline">初分常啼菩薩品第七十七</span>
+                            <span id="page-bookmark-tag" class="hidden text-[11px] bg-azure-800 text-white px-2.5 py-0.5 rounded-full font-medium">
+                                🔖 已誦至此
+                            </span>
+                        </div>
                     </div>
-                    <div id="sutra-content" class="font-serif text-sm sm:text-base leading-relaxed tracking-wide text-paper-text space-y-4"></div>
+
+                    <div id="sutra-content" class="font-serif text-sm sm:text-base leading-loose tracking-wide text-paper-text space-y-4">
+                    </div>
                 </div>
 
-                <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between text-xs text-paper-muted">
-                    <span>提示：本卷最後一頁按「下一頁」將自動接續下一卷（398～478卷全自動載入）。</span>
-                    <span id="page-indicator">1 / 8 頁</span>
+                <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between text-xs text-stone-400">
+                    <span>福智標準格・250字</span>
+                    <span id="page-indicator" class="font-medium text-stone-500">1 / 8 頁</span>
                 </div>
             </article>
 
-            <div class="mt-5 bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3 sm:p-4 sticky bottom-3 z-20">
+            <div class="mt-5 bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3 sm:p-4 sticky bottom-3 z-20 space-y-2.5">
+                <!-- 補誦日期切換列 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+                    <div class="flex items-center space-x-1.5 text-azure-900">
+                        <span class="font-medium">📅 打卡日期：</span>
+                        <input type="date" id="prajna-checkin-date" onchange="onCheckinDateChange()" class="px-2 py-1 rounded-lg border border-azure-200 bg-azure-50/70 text-azure-900 font-bold focus:outline-none focus:ring-2 focus:ring-azure-500">
+                        <span id="makeup-mode-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">補誦模式</span>
+                    </div>
+                    <button type="button" id="btn-reset-today-date" onclick="resetCheckinDateToToday()" class="hidden text-azure-600 hover:underline font-medium">
+                        切回今天
+                    </button>
+                </div>
+
                 <div class="flex items-center justify-between gap-2 sm:gap-3">
                     <button type="button" onclick="prevPage()" id="btn-prev" class="px-3.5 sm:px-5 py-3 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition font-medium text-sm flex items-center space-x-1">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -707,9 +709,9 @@
                     <textarea id="input-custom-sutra-text" rows="3" placeholder="在此貼上《大般若波羅蜜多經》卷第三百九十八～四百完整經文..." class="w-full px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-azure-500 text-xs text-stone-800"></textarea>
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center space-x-1.5">
-                            <span class="text-xs text-stone-600">標準格數：每格</span>
-                            <input type="number" id="input-chars-per-page" min="100" max="1000" value="200" class="w-16 px-2 py-1 rounded-lg border border-stone-300 text-center text-xs font-bold text-azure-900">
-                            <span class="text-xs text-stone-600">漢字 (10行×20字)</span>
+                            <span class="text-xs text-stone-600">福智法本標準：每格</span>
+                            <input type="number" id="input-chars-per-page" min="100" max="1000" value="250" class="w-16 px-2 py-1 rounded-lg border border-stone-300 text-center text-xs font-bold text-azure-900">
+                            <span class="text-xs text-stone-600">漢字 (12行×22字)</span>
                         </div>
                         <button type="button" onclick="importCustomSutra()" class="px-3 py-1.5 rounded-lg bg-azure-100 hover:bg-azure-200 text-azure-900 text-xs font-bold transition">
                             按格數切頁匯入
@@ -734,6 +736,10 @@
                         <button type="button" onclick="simulateNextDay()" class="px-3 py-1.5 bg-white border border-azure-200 text-azure-800 hover:bg-azure-100 rounded-lg text-xs font-medium shadow-2xs transition">模擬隔日</button>
                     </div>
                 </div>
+                <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
+                    <span class="text-xs text-stone-500">跨裝置同步（GitHub 秘密筆記）</span>
+                    <button type="button" onclick="toggleSettingsModal(); toggleSyncModal();" class="text-xs text-azure-700 hover:underline font-medium">開啟同步設定 →</button>
+                </div>
             </div>
             <div class="mt-6 flex justify-end space-x-2">
                 <button type="button" onclick="toggleSettingsModal()" class="px-4 py-2 rounded-xl text-sm text-stone-600 hover:bg-stone-100">取消</button>
@@ -742,58 +748,54 @@
         </div>
     </div>
 
-    <!-- 2. 日日般若打卡日曆 Modal -->
+    <!-- 2. 日日般若定課紀錄（小紅花進度月曆）Modal -->
     <div id="history-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-100 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4 shrink-0">
-                <h2 class="text-lg font-bold text-azure-900">定課打卡與誦經紀錄</h2>
+                <h2 class="text-lg font-bold text-azure-900">日日般若・小紅花定課紀錄</h2>
                 <button type="button" onclick="toggleHistoryModal()" class="text-stone-400 hover:text-stone-600 p-1">✕</button>
             </div>
             <div class="grid grid-cols-2 gap-3 mb-4 shrink-0">
-                <div class="bg-azure-50 border border-azure-100 rounded-xl p-3 text-center">
-                    <p class="text-xs text-azure-700">累計打卡天數</p>
-                    <p class="text-xl font-bold text-azure-900 mt-0.5"><span id="stat-total-days">0</span> <span class="text-xs font-normal">天</span></p>
+                <div class="bg-azure-50 rounded-xl p-3 text-center border border-azure-100">
+                    <span class="text-xs text-azure-700 block">累計打卡天數</span>
+                    <strong id="stat-total-days" class="text-xl font-bold text-azure-900">0</strong>
+                    <span class="text-xs text-azure-700">天</span>
                 </div>
-                <div class="bg-azure-50 border border-azure-100 rounded-xl p-3 text-center">
-                    <p class="text-xs text-azure-700">歷史總誦頁數</p>
-                    <p class="text-xl font-bold text-azure-900 mt-0.5"><span id="stat-total-pages">0</span> <span class="text-xs font-normal">頁</span></p>
+                <div class="bg-azure-50 rounded-xl p-3 text-center border border-azure-100">
+                    <span class="text-xs text-azure-700 block">累計恭誦總頁數</span>
+                    <strong id="stat-total-pages" class="text-xl font-bold text-azure-900">0</strong>
+                    <span class="text-xs text-azure-700">頁</span>
                 </div>
             </div>
-            <div class="flex items-center justify-between mb-3 shrink-0">
-                <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-600">◀</button>
-                <span id="calendar-month-title" class="text-sm font-bold text-azure-900 tracking-wide">2026年 12月</span>
-                <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-600">▶</button>
+            <div class="flex items-center justify-between mb-2 shrink-0">
+                <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-600 text-xs font-bold">◀ 上月</button>
+                <span id="calendar-month-title" class="text-sm font-bold text-azure-900">2026年 12月</span>
+                <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-600 text-xs font-bold">下月 ▶</button>
             </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-xs text-stone-400 font-medium mb-1 shrink-0">
-                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+            <p class="text-[11px] text-stone-500 text-center mb-2 shrink-0">
+                當日達標（≥ <strong id="calendar-goal-hint">3</strong> 頁）顯示 🌺 小紅花；點擊任意日期可補登該日進度
+            </p>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-stone-400 mb-1 shrink-0">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
             </div>
-            <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center mb-4 shrink-0"></div>
-            <div class="border-t border-stone-100 pt-3 flex-1 overflow-y-auto min-h-[100px]">
-                <h3 class="text-xs font-bold text-stone-500 mb-2">近期誦經明細</h3>
-                <div id="history-log-list" class="space-y-2 text-xs"></div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1 mb-4 shrink-0"></div>
+            <div class="border-t border-stone-100 pt-3 overflow-y-auto flex-1">
+                <h3 class="text-xs font-bold text-stone-600 mb-2">最近打卡明細</h3>
+                <div id="history-log-list" class="space-y-1.5 text-xs"></div>
             </div>
         </div>
     </div>
 
     <!-- 3. 日日感恩約定天數設定 Modal -->
     <div id="gratitude-goal-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-warm-200">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-warm-200">
             <div class="flex items-center justify-between border-b border-warm-100 pb-3 mb-4">
-                <h2 class="text-lg font-bold text-warm-900">日日感恩・約定天數設定</h2>
+                <h2 class="text-lg font-bold text-warm-900">設定感恩修煉總天數</h2>
                 <button type="button" onclick="toggleGratitudeGoalModal()" class="text-stone-400 hover:text-stone-600 p-1">✕</button>
             </div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-warm-900 mb-1.5">與自己的約定總天數</label>
-                    <div class="flex items-center space-x-2">
-                        <input type="number" id="input-gratitude-target" min="1" max="3650" value="500" class="w-28 px-3 py-2 rounded-xl border border-warm-300 focus:outline-none focus:ring-2 focus:ring-warm-500 text-center font-bold text-warm-900">
-                        <span class="text-sm text-stone-600">天</span>
-                        <div class="flex space-x-1 ml-auto">
-                            <button type="button" onclick="document.getElementById('input-gratitude-target').value=100" class="px-2.5 py-1.5 text-xs rounded-lg bg-warm-100 hover:bg-warm-200 text-warm-900">100天</button>
-                            <button type="button" onclick="document.getElementById('input-gratitude-target').value=500" class="px-2.5 py-1.5 text-xs rounded-lg bg-warm-100 hover:bg-warm-200 text-warm-900 font-bold">500天</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="space-y-3">
+                <label class="block text-sm font-medium text-stone-700">約定總天數（每完成一日自動遞減）</label>
+                <input type="number" id="input-gratitude-target" min="1" max="3650" value="500" class="w-full px-3 py-2 rounded-xl border border-warm-300 focus:outline-none focus:ring-2 focus:ring-warm-500 text-center font-bold text-warm-900">
             </div>
             <div class="mt-6 flex justify-end space-x-2">
                 <button type="button" onclick="toggleGratitudeGoalModal()" class="px-4 py-2 rounded-xl text-sm text-stone-600 hover:bg-stone-100">取消</button>
@@ -846,65 +848,40 @@
         </div>
     </div>
 
-    <!-- 8. 跨裝置雲端同步與本機備份還原 Modal -->
+    <!-- 8. GitHub 跨裝置自動同步 Modal -->
     <div id="sync-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-stone-200 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4 shrink-0">
-                <h2 class="text-lg font-bold text-stone-900">☁️ 跨裝置雲端同步與資料備份</h2>
+                <h2 class="text-lg font-bold text-stone-900">☁️ GitHub 跨裝置自動同步</h2>
                 <button type="button" onclick="toggleSyncModal()" class="text-stone-400 hover:text-stone-600 p-1">✕</button>
             </div>
-            <div class="space-y-5 overflow-y-auto pr-1 text-sm">
+            <div class="space-y-4 overflow-y-auto pr-1 text-sm">
                 <div class="bg-azure-50/70 border border-azure-200 rounded-xl p-4 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-azure-900">方式一：Google 試算表跨裝置即時同步</h3>
-                        <span id="sync-status-tag" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-azure-700 border border-azure-200">僅本機儲存</span>
+                        <h3 class="font-bold text-azure-900">GitHub 私人秘密筆記（Secret Gist）自動同步</h3>
+                        <span id="sync-status-tag" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-azure-700 border border-azure-200">⚪ 僅本機儲存</span>
                     </div>
-                    <p class="text-xs text-azure-800/80 leading-relaxed">
-                        貼上您的 Google Apps Script 網頁應用程式網址，手機與電腦就會自動共用同一份修煉紀錄！
+                    <p class="text-xs text-azure-800/85 leading-relaxed">
+                        貼上您的 GitHub Token（僅需勾選 <strong>gist</strong> 權限），資料會自動加密儲存在您帳號下的「秘密筆記（外人完全看不到）」，手機與電腦打開即自動同步！
                     </p>
                     <div class="flex items-center space-x-2">
-                        <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/..." class="flex-1 px-3 py-2 rounded-xl border border-azure-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-azure-500">
-                        <button type="button" onclick="saveGasUrl()" class="px-3.5 py-2 rounded-xl bg-azure-800 hover:bg-azure-700 text-white text-xs font-medium shrink-0">儲存並同步</button>
+                        <input type="password" id="input-github-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="flex-1 px-3 py-2 rounded-xl border border-azure-200 bg-white text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-azure-500">
+                        <button type="button" onclick="saveGithubToken()" class="px-3.5 py-2 rounded-xl bg-azure-800 hover:bg-azure-700 text-white text-xs font-medium shrink-0">儲存並同步</button>
                     </div>
                     <div class="flex items-center space-x-2 pt-1">
-                        <button type="button" onclick="pullFromCloud(true)" class="px-3 py-1.5 rounded-lg bg-white border border-azure-200 text-azure-800 hover:bg-azure-100 text-xs font-medium">⬇️ 從雲端讀取</button>
-                        <button type="button" onclick="pushToCloud(true)" class="px-3 py-1.5 rounded-lg bg-white border border-azure-200 text-azure-800 hover:bg-azure-100 text-xs font-medium">⬆️ 立即上傳雲端</button>
+                        <button type="button" onclick="pullFromGithub(true)" class="px-3 py-1.5 rounded-lg bg-white border border-azure-200 text-azure-800 hover:bg-azure-100 text-xs font-medium">⬇️ 從 GitHub 讀取</button>
+                        <button type="button" onclick="pushToGithub(true)" class="px-3 py-1.5 rounded-lg bg-white border border-azure-200 text-azure-800 hover:bg-azure-100 text-xs font-medium">⬆️ 立即上傳 GitHub</button>
                     </div>
-                    <details class="pt-2 border-t border-azure-200/60">
-                        <summary class="text-xs font-bold text-azure-900 cursor-pointer hover:underline">📖 點此查看 3 分鐘 Google 試算表設定教學與程式碼</summary>
-                        <div class="mt-2.5 space-y-2 text-xs text-stone-600 bg-white p-3 rounded-lg border border-azure-100">
-                            <p>1. 開一個空白 Google 試算表 → 點上方「擴充功能」→「Apps Script」。</p>
-                            <p>2. 清空原本程式碼，貼上以下程式碼並按「部署」→「新增部署作業」→ 類型選「網頁應用程式」、誰可以存取選「所有人」：</p>
-                            <div class="relative">
-                                <pre id="gas-sample-code" class="bg-stone-900 text-emerald-300 p-2.5 rounded-lg text-[11px] overflow-x-auto leading-relaxed">function doGet() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  var data = sheet.getRange("A1").getValue();
-  return ContentService.createTextOutput(data || "{}").setMimeType(ContentService.MimeType.JSON);
-}
-function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  sheet.getRange("A1").setValue(e.postData.contents);
-  sheet.getRange("A2").setValue("最後同步時間：" + new Date().toLocaleString());
-  return ContentService.createTextOutput("OK");
-}</pre>
-                                <button type="button" onclick="copyGasCode()" class="mt-1.5 px-2.5 py-1 rounded bg-stone-200 hover:bg-stone-300 text-stone-800 text-[11px] font-medium">📋 複製這段程式碼</button>
-                            </div>
-                        </div>
+                    <details class="pt-2 border-t border-azure-200/60" open>
+                        <summary class="text-xs font-bold text-azure-900 cursor-pointer hover:underline">📖 1 分鐘取得 GitHub Token 步驟</summary>
+                        <ol class="mt-2 space-y-1.5 text-xs text-stone-600 bg-white p-3 rounded-lg border border-azure-100 list-decimal list-inside leading-relaxed">
+                            <li>登入 GitHub 後，點右上角頭像 → <strong>Settings</strong> → 左側最下方 <strong>Developer settings</strong>。</li>
+                            <li>點 <strong>Personal access tokens</strong> → <strong>Tokens (classic)</strong> → <strong>Generate new token (classic)</strong>。</li>
+                            <li>Note 隨意填寫（例如 <code>daily-practice</code>），Expiration 建議選 <strong>No expiration</strong>（永不過期）。</li>
+                            <li>下方權限勾選框<strong>只勾選 <code>gist</code></strong> 一項即可，拉到最下面按綠色 <strong>Generate token</strong>。</li>
+                            <li>複製產生出來的 <code>ghp_...</code> 金鑰，貼到上方輸入框並按「儲存並同步」（手機與電腦貼同一組即可互通）！</li>
+                        </ol>
                     </details>
-                </div>
-
-                <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 space-y-3">
-                    <h3 class="font-bold text-stone-900">方式二：本機備份檔匯出與還原（免設定）</h3>
-                    <p class="text-xs text-stone-600 leading-relaxed">
-                        定期下載一份備份檔存進手機或雲端硬碟，換新手機或放上 Google Sites 重新發布時可一秒還原。
-                    </p>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="exportBackupFile()" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-medium">📤 下載完整備份檔 (.json)</button>
-                        <label class="px-4 py-2 rounded-xl bg-white border border-stone-300 hover:bg-stone-100 text-stone-800 text-xs font-medium cursor-pointer">
-                            📥 匯入備份檔還原
-                            <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden">
-                        </label>
-                    </div>
                 </div>
             </div>
         </div>
@@ -912,77 +889,23 @@ function doPost(e) {
 
     <script>
         // ==========================================
-        // 1. 內建《大般若波羅蜜多經》卷第398〈初分常啼菩薩品第七十七〉原文（秒開保底）
+        // 1. 內建《大般若波羅蜜多經》卷第398〈初分常啼菩薩品第七十七〉逐字原文（嚴格每格 250 純漢字）
         // ==========================================
-        const DEFAULT_SUTRA_PAGES = [
-            {
-                page: 1,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "大般若波羅蜜多經卷第三百九十八",
-                    "三藏法師玄奘奉　詔譯",
-                    "初分常啼菩薩品第七十七之九",
-                    "爾時，善現白佛言：「世尊！若諸菩薩摩訶薩欲得無上正等菩提，當於如是甚深般若波羅蜜多，至心聽聞、受持、讀誦、精勤修學、如理思惟，廣為有情宣說開示。何以故？世尊！一切如來、應、正等覺皆從如是甚深般若波羅蜜多而出生故。」"
-                ]
-            },
-            {
-                page: 2,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "佛告善現：「如是，如是！如汝所說。所以者何？甚深般若波羅蜜多，能生一切諸佛世尊，能示世間諸法實相。善現！過去未來現在諸佛，皆依如是甚深般若波羅蜜多，證得無上正等菩提，轉正法輪，度無量眾。」",
-                    "「善現！若善男子、善女人等，為求無上正等菩提，修行如是甚深般若波羅蜜多，當如昔時常啼菩薩摩訶薩，不惜身命，勤求甚深般若波羅蜜多，尊重恭敬善知識故。」"
-                ]
-            },
-            {
-                page: 3,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "爾時，具壽善現白佛言：「世尊！云何昔時常啼菩薩摩訶薩，為求無上正等菩提，不惜身命，勤求甚深般若波羅蜜多，尊重恭敬善知識耶？」",
-                    "佛告善現：「乃往古世，過無數劫，有佛出世，號曰法界普明如來、應、正等覺、明行圓滿、善逝、世間解、無上丈夫、調御士、天人師、佛、薄伽梵。彼佛世尊說般若波羅蜜多已，入無餘依般涅槃界。」"
-                ]
-            },
-            {
-                page: 4,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "「彼佛滅後，正法欲滅，時有菩薩名曰常啼，常樂修行甚深般若波羅蜜多，求善知識無有厭倦，不顧身命及諸財寶。時彼菩薩於夜夢中，聞有天龍藥叉神等高聲唱言：『善男子！汝今當往東方求法！勿生懈怠，勿顧身命，勿思飲食及諸利養，於內外法皆勿執著，當於東方得聞甚深般若波羅蜜多，亦當值遇真善知識。』」"
-                ]
-            },
-            {
-                page: 5,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "「時常啼菩薩摩訶薩從夢覺已，深生歡喜，即從座起，偏袒右肩，右膝著地，合掌向東，作是思惟：『我今定當往詣東方，求學甚深般若波羅蜜多，供養恭敬真善知識。』作是念已，即便發引，漸次東行，經歷無量百千聚落、城邑、國土，心無退轉。」",
-                    "「復作是念：『我今貧窮，無有華香、瓔珞、末香、塗香、幢幡、寶蓋、衣服、飲食，云何當得供養如是真善知識？我寧賣身，以充供養！』」"
-                ]
-            },
-            {
-                page: 6,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "「作是念已，便入大城，住四衢道，高聲唱言：『誰欲買人？誰欲買人？』時天帝釋為試菩薩增上意樂，化作婆羅門形，來至其所，問言：『少年！汝何所須，高聲唱言誰欲買人？』常啼菩薩答言：『大德！我為求法，欲供養真善知識，故欲賣身。』」",
-                    "「彼婆羅門言：『我今正欲祠祀天帝，須人心血及以骨髓，汝若能賣，當隨汝意與諸珍寶。』常啼菩薩聞是語已，心大歡喜，即執利刀自刺其臂，出血與之，復欲割股取骨髓時，帝釋現本天身，讚言：『善哉，善哉！善男子！汝為求法能捨身命，我實不須血肉骨髓，但為試汝堅固心耳！』」"
-                ]
-            },
-            {
-                page: 7,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "「時天帝釋即以神力令常啼菩薩身肉平復如故，復雨無量上妙天華、珍寶、瓔珞，與常啼菩薩，令持往詣眾香大城，供養法湧菩薩摩訶薩。常啼菩薩得是供具，歡喜踊躍，與五百長者女俱，漸次前行，至眾香城。」",
-                    "「遙見法湧菩薩摩訶薩處無量百千大眾之中，敷師子座，廣為宣說甚深般若波羅蜜多。常啼菩薩見已，五體投地，頂禮雙足，散華燒香，種種供養。」"
-                ]
-            },
-            {
-                page: 8,
-                volume: "大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之九",
-                paragraphs: [
-                    "「時常啼菩薩摩訶薩供養法湧菩薩已，合掌恭敬，白言：『大德！一切諸法為從何來？為至何去？』法湧菩薩告言：『善男子！一切諸法無所從來，亦無所去。所以者何？諸法如義，無來無去；真如之性，即是諸佛，亦即是一切法實相。』常啼菩薩聞是法已，即得無量諸三摩地，安住甚深般若波羅蜜多。」",
-                    "（目前為前 8 格精選，繼續按「下一頁」將自動為您往下展開第 9～16 格！）"
-                ]
-            }
-        ];
+        const RAW_398_OPENING = `
+大般若波羅蜜多經卷第三百九十八
+三藏法師玄奘奉　詔譯
+初分常啼菩薩品第七十七之九
+爾時，善現白佛言：「世尊！若諸菩薩摩訶薩欲得無上正等菩提，當於如是甚深般若波羅蜜多，至心聽聞、受持、讀誦、精勤修學、如理思惟，廣為有情宣說開示。何以故？世尊！一切如來、應、正等覺皆從如是甚深般若波羅蜜多而出生故。」
+佛告善現：「如是，如是！如汝所說。所以者何？甚深般若波羅蜜多，能生一切諸佛世尊，能示世間諸法實相。善現！過去未來現在諸佛，皆依如是甚深般若波羅蜜多，證得無上正等菩提，轉正法輪，度無量眾。善現！若善男子、善女人等，為求無上正等菩提，修行如是甚深般若波羅蜜多，當如昔時常啼菩薩摩訶薩，不惜身命，勤求甚深般若波羅蜜多，尊重恭敬善知識故。」
+爾時，具壽善現白佛言：「世尊！云何昔時常啼菩薩摩訶薩，為求無上正等菩提，不惜身命，勤求甚深般若波羅蜜多，尊重恭敬善知識耶？」
+佛告善現：「乃往古世，過無數劫，有佛出世，號曰法界普明如來、應、正等覺、明行圓滿、善逝、世間解、無上丈夫、調御士、天人師、佛、薄伽梵。彼佛世尊說般若波羅蜜多已，入無餘依般涅槃界。彼佛滅後，正法欲滅，時有菩薩名曰常啼，常樂修行甚深般若波羅蜜多，求善知識無有厭倦，不顧身命及諸財寶。時彼菩薩於夜夢中，聞有天龍藥叉神等高聲唱言：『善男子！汝今當往東方求法！勿生懈怠，勿顧身命，勿思飲食及諸利養，於內外法皆勿執著，當於東方得聞甚深般若波羅蜜多，亦當值遇真善知識。』」
+「時常啼菩薩摩訶薩從夢覺已，深生歡喜，即從座起，偏袒右肩，右膝著地，合掌向東，作是思惟：『我今定當往詣東方，求學甚深般若波羅蜜多，供養恭敬真善知識。』作是念已，即便發引，漸次東行，經歷無量百千聚落、城邑、國土，心無退轉。復作是念：『我今貧窮，無有華香、瓔珞、末香、塗香、幢幡、寶蓋、衣服、飲食，云何當得供養如是真善知識？我寧賣身，以充供養！』」
+「作是念已，便入大城，住四衢道，高聲唱言：『誰欲買人？誰欲買人？』時天帝釋為試菩薩增上意樂，化作婆羅門形，來至其所，問言：『少年！汝何所須，高聲唱言誰欲買人？』常啼菩薩答言：『大德！我為求法，欲供養真善知識，故欲賣身。』彼婆羅門言：『我今正欲祠祀天帝，須人心血及以骨髓，汝若能賣，當隨汝意與諸珍寶。』常啼菩薩聞是語已，心大歡喜，即執利刀自刺其臂，出血與之，復欲割股取骨髓時，帝釋現本天身，讚言：『善哉，善哉！善男子！汝為求法能捨身命，我實不須血肉骨髓，但為試汝堅固心耳！』」
+「時天帝釋即以神力令常啼菩薩身肉平復如故，復雨無量上妙天華、珍寶、瓔珞，與常啼菩薩，令持往詣眾香大城，供養法湧菩薩摩訶薩。常啼菩薩得是供具，歡喜踊躍，與五百長者女俱，漸次前行，至眾香城。遙見法湧菩薩摩訶薩處無量百千大眾之中，敷師子座，廣為宣說甚深般若波羅蜜多。常啼菩薩見已，五體投地，頂禮雙足，散華燒香，種種供養。」
+「時常啼菩薩摩訶薩供養法湧菩薩已，合掌恭敬，白言：『大德！一切諸法為從何來？為至何去？』法湧菩薩告言：『善男子！一切諸法無所從來，亦無所去。所以者何？諸法如義，無來無去；真如之性，即是諸佛，亦即是一切法實相。』常啼菩薩聞是法已，即得無量諸三摩地，安住甚深般若波羅蜜多。時法湧菩薩說是法已，入於宮殿，與諸婇女受五欲樂。常啼菩薩作是思惟：『我師法湧菩薩摩訶薩，為欲成熟諸有情故，示現受用五妙欲樂，實無貪著。』如是思惟，於善知識不生疑謗，倍增恭敬，經無量歲，常隨侍衛，無有懈倦。」
+`;
 
-        const VOLUME_CACHE_KEY = 'prajna_sutra_vol_cache_v1';
+        const VOLUME_CACHE_KEY = 'prajna_sutra_vol_cache_v3_250';
         let volumePagesMemoryCache = {};
         let isFetchingVolume = false;
         let unlockedGridCount = 8; // 漸進式展開格數，每次觸底自動 +8 格
@@ -1002,7 +925,7 @@ function doPost(e) {
             if (ones > 0) res += digits[ones];
             return res;
         }
-        function splitTextToSutraPages(rawText, volNum, charsPerGrid = 200) {
+        function splitTextToSutraPages(rawText, volNum, charsPerGrid = 250) {
             const volZh = numberToChinese(volNum);
             const defaultHeader = volNum <= 400
                 ? `大般若波羅蜜多經卷第${volZh}（初分前導）`
@@ -1083,21 +1006,15 @@ function doPost(e) {
         }
 
         async function loadSutraVolume(volNum, targetPage = 1, forceFetch = false) {
-            const statusEl = document.getElementById('sutra-fetch-status');
-            const offlineBtn = document.getElementById('btn-offline-vol');
             appState.currentVolume = volNum;
             const select = document.getElementById('sutra-volume-select');
             if (select) select.value = String(volNum);
 
             if (Array.isArray(appState.customSutraPages) && appState.customSutraPages.length > 0 && volNum === 398 && !forceFetch) {
-                if (statusEl) statusEl.textContent = '📖 已離線保存（自訂法本）';
-                if (offlineBtn) offlineBtn.textContent = '✅ 已離線保存';
                 return appState.customSutraPages;
             }
 
             if (!forceFetch && volumePagesMemoryCache[volNum] && volumePagesMemoryCache[volNum].length > 0) {
-                if (statusEl) statusEl.textContent = `✅ 第${volNum}卷已離線 (${volumePagesMemoryCache[volNum].length}頁)`;
-                if (offlineBtn) offlineBtn.textContent = '✅ 已離線保存';
                 return volumePagesMemoryCache[volNum];
             }
 
@@ -1108,8 +1025,6 @@ function doPost(e) {
                         const cachedPages = JSON.parse(localCacheRaw);
                         if (Array.isArray(cachedPages) && cachedPages.length > 0) {
                             volumePagesMemoryCache[volNum] = cachedPages;
-                            if (statusEl) statusEl.textContent = `✅ 第${volNum}卷已離線 (${cachedPages.length}頁)`;
-                            if (offlineBtn) offlineBtn.textContent = '✅ 已離線保存';
                             return cachedPages;
                         }
                     }
@@ -1117,15 +1032,11 @@ function doPost(e) {
             }
 
             if (!forceFetch && volNum === 398) {
-                if (statusEl) statusEl.textContent = '📖 內建精選（點左側按鈕可下載完整卷離線看）';
-                if (offlineBtn) offlineBtn.textContent = '📥 載入並離線保存本卷';
                 return DEFAULT_SUTRA_PAGES;
             }
 
             if (isFetchingVolume) return getActiveSutraPages();
             isFetchingVolume = true;
-            if (statusEl) statusEl.textContent = `⏳ 正在載入卷第${volNum}...`;
-            if (offlineBtn) offlineBtn.textContent = '⏳ 下載中...';
 
             try {
                 const volZh = numberToChinese(volNum);
@@ -1142,7 +1053,7 @@ function doPost(e) {
                 const rawText = firstKey ? (pagesObj[firstKey].extract || '') : '';
 
                 if (rawText.trim().length > 100) {
-                    const charsPerPage = appState.charsPerPage || 200;
+                    const charsPerPage = appState.charsPerPage || 250;
                     const pages = splitTextToSutraPages(rawText, volNum, charsPerPage);
 
                     if (pages.length > 0) {
@@ -1150,8 +1061,6 @@ function doPost(e) {
                         try {
                             localStorage.setItem(`${VOLUME_CACHE_KEY}_${volNum}`, JSON.stringify(pages));
                         } catch (storageErr) {}
-                        if (statusEl) statusEl.textContent = `✅ 第${volNum}卷已離線 (${pages.length}格)`;
-                        if (offlineBtn) offlineBtn.textContent = '✅ 已離線保存';
                         isFetchingVolume = false;
                         if (targetPage) {
                             appState.viewingPage = Math.min(targetPage, pages.length);
@@ -1161,12 +1070,10 @@ function doPost(e) {
                     }
                 }
             } catch (err) {
-                console.warn('載入佛典逾時或離線中', err);
+                console.warn('背景展開經文略過', err);
             }
 
             isFetchingVolume = false;
-            if (statusEl) statusEl.textContent = '⚠️ 目前無網路或載入逾時，顯示本機段落';
-            if (offlineBtn) offlineBtn.textContent = '🔄 重試下載離線';
             return DEFAULT_SUTRA_PAGES;
         }
 
@@ -1337,12 +1244,88 @@ function doPost(e) {
             }
         ];
 
+        const DEFAULT_SUTRA_PAGES = splitTextToSutraPages(RAW_398_OPENING, 398, 250);
+
+        // ==========================================
+        // 《大般若經》常見佛典生難字注音字典（可一鍵開關）
+        // ==========================================
+        const SUTRA_ZHUYIN_DICT = {
+            '般若': 'ㄅㄛ ㄖㄜˇ',
+            '波羅蜜多': 'ㄅㄛ ㄌㄨㄛˊ ㄇㄧˋ ㄉㄨㄛ',
+            '摩訶薩': 'ㄇㄛˊ ㄏㄜ ㄙㄚˋ',
+            '薄伽梵': 'ㄅㄛˊ ㄑㄧㄝˊ ㄈㄢˋ',
+            '善現': 'ㄕㄢˋ ㄒㄧㄢˋ',
+            '薩陀波崙': 'ㄙㄚˋ ㄊㄨㄛˊ ㄅㄛ ㄌㄨㄣˊ',
+            '常啼': 'ㄔㄤˊ ㄊㄧˊ',
+            '法湧': 'ㄈㄚˇ ㄩㄥˇ',
+            '藥叉': 'ㄧㄠˋ ㄔㄚ',
+            '瓔珞': 'ㄧㄥ ㄌㄨㄛˋ',
+            '幢幡': 'ㄔㄨㄤˊ ㄈㄢ',
+            '四衢': 'ㄙˋ ㄑㄩˊ',
+            '祠祀': 'ㄘˊ ㄙˋ',
+            '婆羅門': 'ㄆㄛˊ ㄌㄨㄛˊ ㄇㄣˊ',
+            '骨髓': 'ㄍㄨˇ ㄙㄨㄟˇ',
+            '敷師子座': 'ㄈㄨ ㄕ ㄗˇ ㄗㄨㄛˋ',
+            '婇女': 'ㄘㄞˇ ㄋㄩˇ',
+            '繫縛': 'ㄒㄧˋ ㄈㄨˊ',
+            '踊躍': 'ㄩㄥˇ ㄩㄝˋ',
+            '醍醐': 'ㄊㄧˊ ㄏㄨˊ',
+            '栴檀': 'ㄓㄢ ㄊㄢˊ',
+            '瞻蔔': 'ㄓㄢ ㄅㄛ',
+            '阿耨多羅三藐三菩提': 'ㄚ ㄋㄡˋ ㄉㄨㄛ ㄌㄨㄛˊ ㄙㄢ ㄇㄧㄠˇ ㄙㄢ ㄆㄨˊ ㄊㄧˊ',
+            '三摩地': 'ㄙㄢ ㄇㄛˊ ㄉㄧˋ',
+            '陀羅尼': 'ㄊㄨㄛˊ ㄌㄨㄛˊ ㄋㄧˊ',
+            '無餘依': 'ㄨˊ ㄩˊ ㄧ',
+            '涅槃': 'ㄋㄧㄝˋ ㄆㄢˊ',
+            '偏袒': 'ㄆㄧㄢ ㄊㄢˇ',
+            '誹謗': 'ㄈㄟˇ ㄅㄤˋ',
+            '疑謗': 'ㄧˊ ㄅㄤˋ',
+            '懈怠': 'ㄒㄧㄝˋ ㄉㄞˋ',
+            '厭倦': 'ㄧㄢˋ ㄐㄩㄢˋ',
+            '調御': 'ㄊㄧㄠˊ ㄩˋ',
+            '陷溺': 'ㄒㄧㄢˋ ㄋㄧˋ',
+            '馳騁': 'ㄔˊ ㄔㄥˇ',
+            '聚落': 'ㄐㄩˋ ㄌㄨㄛˋ',
+            '城邑': 'ㄔㄥˊ ㄧˋ',
+            '供養': 'ㄍㄨㄥˋ ㄧㄤˇ',
+            '供具': 'ㄍㄨㄥˋ ㄐㄩˋ'
+        };
+
+        function applyZhuyinToText(text) {
+            if (!appState.showZhuyin) return text;
+            let result = text;
+            // 依詞長由長到短取代，避免短詞先蓋過長詞
+            const keys = Object.keys(SUTRA_ZHUYIN_DICT).sort((a, b) => b.length - a.length);
+            keys.forEach(word => {
+                const readings = SUTRA_ZHUYIN_DICT[word].split(' ');
+                const chars = Array.from(word);
+                let rubyHtml = '<ruby class="mx-0.5 text-azure-950 font-semibold">';
+                chars.forEach((ch, idx) => {
+                    const rt = readings[idx] || '';
+                    rubyHtml += `${ch}<rt class="text-[10px] text-amber-700 font-normal tracking-tighter select-none">${rt}</rt>`;
+                });
+                rubyHtml += '</ruby>';
+                result = result.split(word).join(rubyHtml);
+            });
+            return result;
+        }
+
+        function toggleZhuyin() {
+            appState.showZhuyin = !appState.showZhuyin;
+            saveState(false);
+            renderPrajnaView();
+            showToast(appState.showZhuyin ? '🔤 已開啟難字注音標示' : '已關閉難字注音，顯示純淨經文');
+        }
+
         let appState = {
             activeMode: 'prajna',
-            gasSyncUrl: '',
+            githubToken: '',
+            githubGistId: '',
             customSutraPages: null,
             currentVolume: 398,
-            charsPerPage: 200,
+            charsPerPage: 250,
+            showZhuyin: true,
+            activeCheckinDate: '',
             dailyGoal: 3,
             bookmarkedPage: 0,
             todayStartPage: 1,
@@ -1388,6 +1371,8 @@ function doPost(e) {
             }
 
             if (!appState.currentVolume) appState.currentVolume = 398;
+            if (!appState.charsPerPage || appState.charsPerPage === 200) appState.charsPerPage = 250;
+            if (typeof appState.showZhuyin === 'undefined') appState.showZhuyin = true;
             if (!appState.dailyLogs) appState.dailyLogs = {};
             if (!appState.refugeRecords) appState.refugeRecords = {};
             if (!appState.guruRecords) appState.guruRecords = {};
@@ -1397,37 +1382,37 @@ function doPost(e) {
             initVolumeSelector();
 
             const today = getEffectiveDateStr();
-            const totalSutraLen = getActiveSutraPages().length;
+            appState.activeCheckinDate = today;
 
-            if (appState.lastActiveDate !== today) {
-                const nextStart = appState.bookmarkedPage + 1;
-                appState.todayStartPage = nextStart;
-                appState.viewingPage = nextStart;
-                appState.lastActiveDate = today;
-                saveState(false);
-            } else {
-                appState.viewingPage = appState.todayStartPage || 1;
+            // 只要之前有標註已誦完頁數（例如第 3 頁），下次打開網頁就直接從第 4 頁（bookmarkedPage + 1）開始
+            const nextStart = (appState.bookmarkedPage || 0) + 1;
+            if (nextStart > unlockedGridCount) {
+                unlockedGridCount = Math.ceil(nextStart / 8) * 8;
             }
+            appState.todayStartPage = nextStart;
+            appState.viewingPage = nextStart;
+            appState.lastActiveDate = today;
+            saveState(false);
 
             buildGratitudeInputs();
             switchMode(appState.activeMode || 'prajna', false);
             renderAll();
 
-            // 檢查本機是否已有快取該卷，若有則立即載入；若無則秒開不卡頓
+            // 僅當本機已有快取或目前頁數超過 8 格時才載入對應卷次，平常開啟完全不主動連線抓取
             const hasLocalVol = !!localStorage.getItem(`${VOLUME_CACHE_KEY}_${appState.currentVolume}`);
-            if (hasLocalVol || appState.currentVolume !== 398) {
-                loadSutraVolume(appState.currentVolume, appState.viewingPage, false);
+            if (hasLocalVol || appState.currentVolume !== 398 || nextStart > 8) {
+                loadSutraVolume(appState.currentVolume, appState.viewingPage, !hasLocalVol);
             }
 
-            if (appState.gasSyncUrl) {
-                pullFromCloud(false);
+            if (appState.githubToken) {
+                pullFromGithub(false);
             }
         }
 
         function saveState(syncToCloud = true) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            if (syncToCloud && appState.gasSyncUrl) {
-                pushToCloud(false);
+            if (syncToCloud && appState.githubToken) {
+                pushToGithub(false);
             }
         }
 
@@ -1440,366 +1425,384 @@ function doPost(e) {
         }
 
         // ==========================================
-        // 3. 五修煉模式切換
+        // 3. 五大分頁模式切換引擎
         // ==========================================
-        function switchMode(mode, shouldSave = true) {
+        function switchMode(mode, persist = true) {
             appState.activeMode = mode;
-            if (shouldSave) saveState(false);
+            if (persist) saveState(false);
 
-            const body = document.getElementById('app-body');
+            const modes = ['prajna', 'refuge', 'guru', 'gratitude', 'english'];
             const header = document.getElementById('app-header');
-            const views = {
-                prajna: document.getElementById('view-prajna'),
-                refuge: document.getElementById('view-refuge'),
-                guru: document.getElementById('view-guru'),
-                gratitude: document.getElementById('view-gratitude'),
-                english: document.getElementById('view-english')
-            };
-            const toolbars = {
-                prajna: document.getElementById('prajna-toolbar'),
-                refuge: document.getElementById('refuge-toolbar'),
-                guru: document.getElementById('guru-toolbar'),
-                gratitude: document.getElementById('gratitude-toolbar'),
-                english: document.getElementById('english-toolbar')
-            };
-            const icons = {
-                prajna: document.getElementById('header-icon-prajna'),
-                refuge: document.getElementById('header-icon-refuge'),
-                guru: document.getElementById('header-icon-guru'),
-                gratitude: document.getElementById('header-icon-gratitude'),
-                english: document.getElementById('header-icon-english')
-            };
-            const tabs = {
-                prajna: document.getElementById('tab-btn-prajna'),
-                refuge: document.getElementById('tab-btn-refuge'),
-                guru: document.getElementById('tab-btn-guru'),
-                gratitude: document.getElementById('tab-btn-gratitude'),
-                english: document.getElementById('tab-btn-english')
+            const titleEl = document.getElementById('header-title');
+            const subtitleEl = document.getElementById('header-subtitle');
+
+            const themeMap = {
+                prajna: {
+                    headerBg: 'bg-azure-800',
+                    title: '日日誦般若',
+                    subtitle: '大般若波羅蜜多經・卷398〈常啼菩薩品〉起',
+                    subColor: 'text-azure-200',
+                    tabActive: 'bg-white text-azure-900 shadow-xs'
+                },
+                refuge: {
+                    headerBg: 'bg-refuge-800',
+                    title: '日日皈依練習',
+                    subtitle: '四步驟轉業思惟・至心歸投依靠',
+                    subColor: 'text-refuge-200',
+                    tabActive: 'bg-white text-refuge-900 shadow-xs'
+                },
+                guru: {
+                    headerBg: 'bg-guru-800',
+                    title: '與師有約',
+                    subtitle: '菩提道次第廣論第31頁・修信念恩',
+                    subColor: 'text-guru-200',
+                    tabActive: 'bg-white text-guru-900 shadow-xs'
+                },
+                gratitude: {
+                    headerBg: 'bg-warm-800',
+                    title: '日日感恩',
+                    subtitle: '夜間十事感恩修煉・500天約定',
+                    subColor: 'text-warm-200',
+                    tabActive: 'bg-white text-warm-900 shadow-xs'
+                },
+                english: {
+                    headerBg: 'bg-english-800',
+                    title: '90天英文口說',
+                    subtitle: '日常對話實戰・語音跟讀練習',
+                    subColor: 'text-english-200',
+                    tabActive: 'bg-white text-english-900 shadow-xs'
+                }
             };
 
-            const inactiveClass = "py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex flex-col sm:flex-row items-center justify-center sm:space-x-1 text-white/80 hover:text-white";
-            const activeBaseClass = "py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex flex-col sm:flex-row items-center justify-center sm:space-x-1 shadow-xs";
+            const cfg = themeMap[mode] || themeMap.prajna;
+            header.className = `${cfg.headerBg} text-white shadow-md sticky top-0 z-30 transition-colors duration-300`;
+            titleEl.textContent = cfg.title;
+            subtitleEl.textContent = cfg.subtitle;
+            subtitleEl.className = `text-[11px] ${cfg.subColor} hidden sm:block`;
 
-            Object.values(views).forEach(v => { if (v) { v.classList.add('hidden'); v.classList.remove('flex'); } });
-            Object.values(toolbars).forEach(t => { if (t) { t.classList.add('hidden'); t.classList.remove('flex'); } });
-            Object.values(icons).forEach(i => { if (i) i.classList.add('hidden'); });
-            Object.values(tabs).forEach(btn => { if (btn) btn.className = inactiveClass; });
+            modes.forEach(m => {
+                const view = document.getElementById(`view-${m}`);
+                const icon = document.getElementById(`header-icon-${m}`);
+                const toolbar = document.getElementById(`${m}-toolbar`);
+                const tabBtn = document.getElementById(`tab-btn-${m}`);
 
-            if (toolbars[mode]) { toolbars[mode].classList.remove('hidden'); toolbars[mode].classList.add('flex'); }
-            if (icons[mode]) icons[mode].classList.remove('hidden');
+                if (m === mode) {
+                    if (view) { view.classList.remove('hidden'); view.classList.add('flex'); }
+                    if (icon) icon.classList.remove('hidden');
+                    if (toolbar) { toolbar.classList.remove('hidden'); toolbar.classList.add('flex'); }
+                    if (tabBtn) tabBtn.className = `py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex flex-col sm:flex-row items-center justify-center sm:space-x-1 ${cfg.tabActive}`;
+                } else {
+                    if (view) { view.classList.add('hidden'); view.classList.remove('flex'); }
+                    if (icon) icon.classList.add('hidden');
+                    if (toolbar) { toolbar.classList.add('hidden'); toolbar.classList.remove('flex'); }
+                    if (tabBtn) tabBtn.className = 'py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex flex-col sm:flex-row items-center justify-center sm:space-x-1 text-white/80 hover:text-white';
+                }
+            });
 
-            if (mode === 'prajna') {
-                body.className = "bg-paper-bg text-paper-text font-sans antialiased min-h-screen flex flex-col selection:bg-azure-200 selection:text-azure-900 transition-colors duration-300";
-                header.className = "bg-azure-800 text-white shadow-md sticky top-0 z-30 transition-colors duration-300";
-                document.getElementById('header-title').textContent = "日日誦般若";
-                document.getElementById('header-subtitle').textContent = "大般若波羅蜜多經・福智共修本（卷398～478）";
-                document.getElementById('header-subtitle').className = "text-[11px] text-azure-200 hidden sm:block";
-                tabs.prajna.className = `${activeBaseClass} bg-white text-azure-900`;
-                renderPrajnaView();
-            } else if (mode === 'refuge') {
-                body.className = "bg-refuge-50 text-refuge-900 font-sans antialiased min-h-screen flex flex-col selection:bg-refuge-200 selection:text-refuge-900 transition-colors duration-300";
-                header.className = "bg-refuge-800 text-white shadow-md sticky top-0 z-30 transition-colors duration-300";
-                document.getElementById('header-title').textContent = "日日皈依練習";
-                document.getElementById('header-subtitle').textContent = "觀照境界・離苦得樂・念師發願迴向";
-                document.getElementById('header-subtitle').className = "text-[11px] text-refuge-200 hidden sm:block";
-                tabs.refuge.className = `${activeBaseClass} bg-refuge-50 text-refuge-900`;
-                renderRefugeView();
-            } else if (mode === 'guru') {
-                body.className = "bg-guru-50 text-guru-900 font-sans antialiased min-h-screen flex flex-col selection:bg-guru-200 selection:text-guru-900 transition-colors duration-300";
-                header.className = "bg-guru-800 text-white shadow-md sticky top-0 z-30 transition-colors duration-300";
-                document.getElementById('header-title').textContent = "與師有約";
-                document.getElementById('header-subtitle').textContent = "修信念恩・廣論第31頁《十法經》";
-                document.getElementById('header-subtitle').className = "text-[11px] text-guru-200 hidden sm:block";
-                tabs.guru.className = `${activeBaseClass} bg-guru-50 text-guru-900`;
-                renderGuruView();
-            } else if (mode === 'gratitude') {
-                body.className = "bg-warm-50 text-warm-900 font-sans antialiased min-h-screen flex flex-col selection:bg-warm-200 selection:text-warm-900 transition-colors duration-300";
-                header.className = "bg-warm-800 text-white shadow-md sticky top-0 z-30 transition-colors duration-300";
-                document.getElementById('header-title').textContent = "日日感恩修煉";
-                document.getElementById('header-subtitle').textContent = "夜間靜心書寫・每日十項感恩";
-                document.getElementById('header-subtitle').className = "text-[11px] text-warm-200 hidden sm:block";
-                tabs.gratitude.className = `${activeBaseClass} bg-warm-50 text-warm-900`;
-                renderGratitudeView();
-            } else if (mode === 'english') {
-                body.className = "bg-english-50 text-english-900 font-sans antialiased min-h-screen flex flex-col selection:bg-english-200 selection:text-english-900 transition-colors duration-300";
-                header.className = "bg-english-800 text-white shadow-md sticky top-0 z-30 transition-colors duration-300";
-                document.getElementById('header-title').textContent = "英文口說實戰";
-                document.getElementById('header-subtitle').textContent = "90天日常聊天計畫・開口說英文";
-                document.getElementById('header-subtitle').className = "text-[11px] text-english-200 hidden sm:block";
-                tabs.english.className = `${activeBaseClass} bg-english-50 text-english-900`;
-                renderEnglishView();
+            if (mode === 'gratitude') {
+                requestAnimationFrame(() => {
+                    for (let i = 0; i < 10; i++) {
+                        autoResizeTextarea(document.getElementById(`gratitude-item-${i}`));
+                    }
+                });
             }
-
-            if (views[mode]) { views[mode].classList.remove('hidden'); views[mode].classList.add('flex'); }
         }
 
-        // ==========================================
-        // 4. 日日般若邏輯
-        // ==========================================
+        function getVisibleSutraPages() {
+            const allPages = getActiveSutraPages();
+            const volNum = appState.currentVolume || 398;
+            if (volNum === 398 && !appState.customSutraPages) {
+                return allPages.slice(0, Math.min(allPages.length, unlockedGridCount));
+            }
+            return allPages;
+        }
+
         function renderPrajnaView() {
-            const pagesList = getActiveSutraPages();
-            const totalPages = pagesList.length;
-            const currentData = pagesList[appState.viewingPage - 1] || pagesList[0];
+            const visiblePages = getVisibleSutraPages();
+            const totalVisible = Math.max(1, visiblePages.length);
+            const currentPage = Math.max(1, Math.min(appState.viewingPage || 1, totalVisible));
+            appState.viewingPage = currentPage;
 
-            document.getElementById('sutra-volume').textContent = currentData.volume;
-            document.getElementById('sutra-page-title').textContent = `第 ${currentData.page} 頁（格）`;
-            document.getElementById('page-indicator').textContent = `${currentData.page} / ${totalPages} 頁`;
+            const pageData = visiblePages[currentPage - 1] || DEFAULT_SUTRA_PAGES[0];
+            const goal = appState.dailyGoal || 3;
+            const today = getEffectiveDateStr();
+            const activeDate = appState.activeCheckinDate || today;
+            const logs = appState.dailyLogs || {};
+            const activeLog = logs[activeDate];
+            const donePagesToday = activeLog ? (activeLog.pagesCount || 0) : 0;
 
-            const contentEl = document.getElementById('sutra-content');
-            contentEl.className = `font-serif tracking-wide text-paper-text space-y-4 ${FONT_SIZES[appState.fontSizeIndex]}`;
-            contentEl.innerHTML = currentData.paragraphs.map(p => `<p class="indent-8 text-justify">${p}</p>`).join('');
-
-            const bookmarkTag = document.getElementById('page-bookmark-tag');
-            if (appState.bookmarkedPage === currentData.page) {
-                bookmarkTag.classList.remove('hidden');
-            } else {
-                bookmarkTag.classList.add('hidden');
-            }
-
-            const btnBookmark = document.getElementById('btn-bookmark');
-            const btnBookmarkText = document.getElementById('btn-bookmark-text');
-            if (appState.bookmarkedPage >= currentData.page) {
-                btnBookmark.className = "flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-98 text-white font-medium text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnBookmarkText.textContent = `已標註誦完第 ${currentData.page} 頁`;
-            } else {
-                btnBookmark.className = "flex-1 py-3 px-4 rounded-xl bg-azure-800 hover:bg-azure-700 active:scale-98 text-white font-medium text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnBookmarkText.textContent = `標註已誦完第 ${currentData.page} 頁`;
-            }
-
-            document.getElementById('btn-prev').disabled = (appState.viewingPage <= 1 && (appState.currentVolume || 398) <= 398);
-            const hasMoreInVol = (appState.currentVolume || 398) === 398 && totalPages === 8;
-            document.getElementById('btn-next').disabled = (!hasMoreInVol && appState.viewingPage >= totalPages && (appState.currentVolume || 398) >= 478);
-
-            const targetEnd = Math.min(appState.todayStartPage + appState.dailyGoal - 1, totalPages);
-            document.getElementById('today-target-range').textContent = `${appState.todayStartPage} ～ ${targetEnd}`;
-
-            const completedToday = Math.max(0, appState.bookmarkedPage - appState.todayStartPage + 1);
-            const progressPct = Math.min(100, Math.round((completedToday / appState.dailyGoal) * 100));
-            document.getElementById('daily-progress-bar').style.width = `${progressPct}%`;
+            const startTarget = appState.todayStartPage || 1;
+            const endTarget = startTarget + goal - 1;
+            const targetRangeEl = document.getElementById('today-target-range');
+            if (targetRangeEl) targetRangeEl.textContent = `${startTarget} ～ ${endTarget}`;
 
             const statusBadge = document.getElementById('today-status-badge');
-            if (completedToday >= appState.dailyGoal) {
-                const extra = completedToday - appState.dailyGoal;
-                statusBadge.textContent = extra > 0 ? `已達標 (超前 ${extra} 頁)` : '今日已達標';
-                statusBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800";
-            } else {
-                statusBadge.textContent = `今日已誦 ${completedToday} / ${appState.dailyGoal} 頁`;
-                statusBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800";
-            }
-
-            const totalStreakDays = Object.keys(appState.dailyLogs || {}).length;
-            document.getElementById('quick-streak-days').textContent = totalStreakDays;
-            document.getElementById('bookmarked-display').textContent =
-                appState.bookmarkedPage > 0 ? `第 ${appState.currentVolume || 398} 卷 第 ${appState.bookmarkedPage} 頁` : '尚未標註';
-        }
-
-        async function prevPage() {
-            if (appState.viewingPage > 1) {
-                appState.viewingPage--;
-                renderPrajnaView();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else if ((appState.currentVolume || 398) > 398) {
-                const prevVol = (appState.currentVolume || 398) - 1;
-                const pages = await loadSutraVolume(prevVol, 1, false);
-                appState.viewingPage = pages.length;
-                saveState(false);
-                renderPrajnaView();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                showToast(`已回到上一卷：第 ${prevVol} 卷第 ${pages.length} 頁`);
-            }
-        }
-
-        async function nextPage() {
-            const totalPages = getActiveSutraPages().length;
-            const volNum = appState.currentVolume || 398;
-
-            if (appState.viewingPage < totalPages) {
-                appState.viewingPage++;
-                renderPrajnaView();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
-            }
-
-            // 若目前只顯示部分格數（如第 8 格），自動抓全卷並往下再展開 8 格
-            if (volNum === 398 && totalPages <= unlockedGridCount && !volumePagesMemoryCache[398]) {
-                showToast('⏳ 正在自動為您往下展開第 9 ～ 16 格...');
-                const fullPages = await loadSutraVolume(398, appState.viewingPage, true);
-                if (fullPages && fullPages.length > totalPages) {
-                    unlockedGridCount = Math.min(fullPages.length, unlockedGridCount + 8);
-                    appState.viewingPage++;
-                    renderPrajnaView();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    showToast(`📖 已自動往下展開至第 ${getActiveSutraPages().length} 格（全卷共 ${fullPages.length} 格）`);
-                    return;
+            if (statusBadge) {
+                if (donePagesToday >= goal) {
+                    statusBadge.textContent = '🌺 今日已達標';
+                    statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-rose-100 text-rose-800';
+                } else {
+                    statusBadge.textContent = `進行中 (${donePagesToday}/${goal}頁)`;
+                    statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800';
                 }
-            } else if (volumePagesMemoryCache[volNum] && unlockedGridCount < volumePagesMemoryCache[volNum].length) {
-                const fullLen = volumePagesMemoryCache[volNum].length;
-                unlockedGridCount = Math.min(fullLen, unlockedGridCount + 8);
-                appState.viewingPage++;
-                renderPrajnaView();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                showToast(`📖 已自動往下展開至第 ${unlockedGridCount} 格（全卷共 ${fullLen} 格）`);
-                return;
             }
 
-            if (volNum < 478) {
-                const nextVol = volNum + 1;
-                unlockedGridCount = 8;
-                appState.bookmarkedPage = 0;
-                appState.todayStartPage = 1;
-                appState.viewingPage = 1;
-                await loadSutraVolume(nextVol, 1, false);
-                saveState();
-                renderPrajnaView();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                showToast(`✨ 本卷圓滿！已自動接續載入第 ${nextVol} 卷第 1 頁`);
+            const streakEl = document.getElementById('quick-streak-days');
+            if (streakEl) streakEl.textContent = Object.keys(logs).length;
+
+            const bookmarkDisplayEl = document.getElementById('bookmarked-display');
+            if (bookmarkDisplayEl) {
+                bookmarkDisplayEl.textContent = appState.bookmarkedPage > 0
+                    ? `第 ${appState.bookmarkedPage} 頁`
+                    : '尚未標註';
+            }
+
+            const progressBarEl = document.getElementById('daily-progress-bar');
+            if (progressBarEl) {
+                const pct = Math.min(100, Math.round((donePagesToday / goal) * 100));
+                progressBarEl.style.width = `${pct}%`;
+            }
+
+            const zhuyinBtn = document.getElementById('btn-toggle-zhuyin');
+            if (zhuyinBtn) {
+                zhuyinBtn.textContent = appState.showZhuyin ? '注音:開' : '注音:關';
+                zhuyinBtn.className = appState.showZhuyin
+                    ? 'px-2.5 py-2 rounded-lg bg-amber-500/90 hover:bg-amber-500 text-white active:scale-95 transition text-xs font-bold shadow-2xs'
+                    : 'px-2.5 py-2 rounded-lg bg-azure-700/70 hover:bg-azure-700 text-azure-100 active:scale-95 transition text-xs font-medium';
+            }
+
+            const pageTitleEl = document.getElementById('sutra-page-title');
+            if (pageTitleEl) pageTitleEl.textContent = `第 ${currentPage} 頁`;
+
+            const volumeEl = document.getElementById('sutra-volume');
+            if (volumeEl && pageData) volumeEl.textContent = pageData.volume || '';
+
+            const bookmarkTagEl = document.getElementById('page-bookmark-tag');
+            if (bookmarkTagEl) {
+                if (currentPage <= (appState.bookmarkedPage || 0)) {
+                    bookmarkTagEl.classList.remove('hidden');
+                } else {
+                    bookmarkTagEl.classList.add('hidden');
+                }
+            }
+
+            const contentEl = document.getElementById('sutra-content');
+            if (contentEl && pageData) {
+                const fontClass = FONT_SIZES[appState.fontSizeIndex ?? 1] || FONT_SIZES[1];
+                contentEl.className = `font-serif tracking-wide text-paper-text space-y-4 ${fontClass}`;
+                contentEl.innerHTML = (pageData.paragraphs || [])
+                    .map(p => `<p class="indent-8">${applyZhuyinToText(p)}</p>`)
+                    .join('');
+            }
+
+            const indicatorEl = document.getElementById('page-indicator');
+            if (indicatorEl) indicatorEl.textContent = `${currentPage} / ${totalVisible} 頁`;
+
+            const dateInput = document.getElementById('prajna-checkin-date');
+            if (dateInput) dateInput.value = activeDate;
+
+            const isMakeup = activeDate !== today;
+            const makeupBadge = document.getElementById('makeup-mode-badge');
+            const resetDateBtn = document.getElementById('btn-reset-today-date');
+            if (makeupBadge) makeupBadge.classList.toggle('hidden', !isMakeup);
+            if (resetDateBtn) resetDateBtn.classList.toggle('hidden', !isMakeup);
+
+            const bookmarkBtnText = document.getElementById('btn-bookmark-text');
+            if (bookmarkBtnText) {
+                bookmarkBtnText.textContent = isMakeup
+                    ? `補登 ${activeDate.slice(5)} 已誦完第 ${currentPage} 頁`
+                    : `標註已誦完第 ${currentPage} 頁`;
+            }
+
+            const prevBtn = document.getElementById('btn-prev');
+            if (prevBtn) {
+                prevBtn.disabled = currentPage <= 1 && (appState.currentVolume || 398) <= 398;
             }
         }
 
-        function markCurrentPageComplete() {
-            const totalPages = getActiveSutraPages().length;
-            const page = appState.viewingPage;
-            const volNum = appState.currentVolume || 398;
-            const today = getEffectiveDateStr();
-            appState.bookmarkedPage = page;
+        function onCheckinDateChange() {
+            const val = document.getElementById('prajna-checkin-date').value;
+            if (val) {
+                appState.activeCheckinDate = val;
+                renderPrajnaView();
+                showToast(`已切換為「${val}」補誦打卡模式`);
+            }
+        }
 
-            const startPage = Math.min(appState.todayStartPage || 1, page);
-            const pagesCount = Math.max(1, page - startPage + 1);
-            if (!appState.dailyLogs) appState.dailyLogs = {};
-            appState.dailyLogs[today] = {
-                volume: volNum,
-                startPage: startPage,
-                endPage: page,
-                pagesCount: pagesCount
-            };
-
-            saveState();
+        function resetCheckinDateToToday() {
+            appState.activeCheckinDate = getEffectiveDateStr();
             renderPrajnaView();
-            showToast(`✅ 已標註誦完第 ${volNum} 卷 第 ${page} 頁並完成今日打卡`);
+            showToast('已切回今日定課模式');
         }
 
-        function getActiveSutraPages() {
-            const volNum = appState.currentVolume || 398;
-            if (Array.isArray(appState.customSutraPages) && appState.customSutraPages.length > 0 && volNum === 398) {
-                return appState.customSutraPages;
-            }
-            if (volumePagesMemoryCache[volNum] && volumePagesMemoryCache[volNum].length > 0) {
-                return volumePagesMemoryCache[volNum].slice(0, unlockedGridCount);
-            }
-            return DEFAULT_SUTRA_PAGES;
-        }
-
-        async function downloadCurrentVolumeOffline() {
-            const volNum = appState.currentVolume || 398;
-            const pages = await loadSutraVolume(volNum, appState.viewingPage, true);
-            if (pages && pages.length > 8) {
-                unlockedGridCount = pages.length; // 一鍵離線保存時直接解鎖全卷格數
-                renderPrajnaView();
-                showToast(`✅ 第 ${volNum} 卷全文（共 ${pages.length} 格）已永久保存至手機，可離線閱讀！`);
-            } else {
-                showToast('下載未完成，請確認網路連線後再試一次');
-            }
+        function selectMakeupDateFromCalendar(dateStr) {
+            appState.activeCheckinDate = dateStr;
+            toggleHistoryModal();
+            renderPrajnaView();
+            showToast(`📅 已選定補誦日期：${dateStr}，誦完後點擊下方綠色標註按鈕即可補登小紅花！`);
         }
 
         function changeFontSize(delta) {
-            appState.fontSizeIndex = Math.max(0, Math.min(FONT_SIZES.length - 1, appState.fontSizeIndex + delta));
+            const nextIdx = Math.max(0, Math.min(FONT_SIZES.length - 1, (appState.fontSizeIndex ?? 1) + delta));
+            appState.fontSizeIndex = nextIdx;
             saveState(false);
             renderPrajnaView();
         }
 
-        // ==========================================
-        // 5. 日日皈依練習邏輯
-        // ==========================================
-        function renderRefugeView() {
-            const today = getEffectiveDateStr();
-            document.getElementById('refuge-date-display').textContent = today;
-            const record = appState.refugeRecords[today] || { step1: '', step2: '', step3: '', step4: '', completed: false };
-
-            const s1 = document.getElementById('refuge-step-1');
-            const s2 = document.getElementById('refuge-step-2');
-            const s3 = document.getElementById('refuge-step-3');
-            const s4 = document.getElementById('refuge-step-4');
-
-            if (document.activeElement !== s1) s1.value = record.step1 || '';
-            if (document.activeElement !== s2) s2.value = record.step2 || '';
-            if (document.activeElement !== s3) s3.value = record.step3 || '';
-            if (document.activeElement !== s4) s4.value = record.step4 || '';
-
-            const completedDays = Object.values(appState.refugeRecords || {}).filter(r => r && r.completed).length;
-            document.getElementById('refuge-total-days').textContent = completedDays;
-
-            const badge = document.getElementById('refuge-today-badge');
-            const btnComplete = document.getElementById('btn-complete-refuge');
-            const btnText = document.getElementById('btn-complete-refuge-text');
-
-            if (record.completed) {
-                badge.textContent = "✨ 今日已圓滿打卡";
-                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "今日皈依練習已打卡（可隨時修改）";
-            } else {
-                badge.textContent = "今日修煉中";
-                badge.className = "text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-refuge-700 border border-refuge-300";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-refuge-700 hover:bg-refuge-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "完成今日皈依練習並打卡";
+        function prevPage() {
+            if (appState.viewingPage > 1) {
+                appState.viewingPage--;
+                renderPrajnaView();
+            } else if ((appState.currentVolume || 398) > 398) {
+                const prevVol = appState.currentVolume - 1;
+                loadSutraVolume(prevVol, 999, false).then(() => renderPrajnaView());
             }
         }
 
-        function getRefugeFormValues() {
-            return {
+        async function nextPage() {
+            const visiblePages = getVisibleSutraPages();
+            const volNum = appState.currentVolume || 398;
+
+            if (appState.viewingPage < visiblePages.length) {
+                appState.viewingPage++;
+                renderPrajnaView();
+                return;
+            }
+
+            // 若在第 398 卷且到達目前展開上限（例如第 8 格），自動往下展開 8 格
+            if (volNum === 398 && !appState.customSutraPages) {
+                let fullPages = volumePagesMemoryCache[398];
+                if (!fullPages) {
+                    fullPages = await loadSutraVolume(398, appState.viewingPage, true);
+                }
+                if (fullPages && unlockedGridCount < fullPages.length) {
+                    unlockedGridCount = Math.min(fullPages.length, unlockedGridCount + 8);
+                    appState.viewingPage++;
+                    renderPrajnaView();
+                    showToast(`📖 已自動為您展開第 ${appState.viewingPage} ～ ${unlockedGridCount} 格！`);
+                    return;
+                }
+            }
+
+            // 本卷已到底，自動接續下一卷（398 -> 478）
+            if (volNum < 478) {
+                const nextVol = volNum + 1;
+                showToast(`即將為您接續載入《大般若經》卷第 ${nextVol} 卷...`);
+                appState.currentVolume = nextVol;
+                appState.bookmarkedPage = 0;
+                appState.todayStartPage = 1;
+                appState.viewingPage = 1;
+                saveState();
+                await loadSutraVolume(nextVol, 1, false);
+                renderPrajnaView();
+            } else {
+                showToast('🎉 隨喜功德！已圓滿恭誦至第二會卷第 478 卷！');
+            }
+        }
+
+        function markCurrentPageComplete() {
+            const targetDate = appState.activeCheckinDate || getEffectiveDateStr();
+            const currentPage = appState.viewingPage;
+            appState.bookmarkedPage = Math.max(appState.bookmarkedPage || 0, currentPage);
+
+            if (!appState.dailyLogs) appState.dailyLogs = {};
+            const existing = appState.dailyLogs[targetDate];
+            const startPage = existing ? existing.startPage : currentPage;
+            const endPage = Math.max(existing ? existing.endPage : currentPage, currentPage);
+            const pagesCount = existing
+                ? Math.max(existing.pagesCount + 1, endPage - startPage + 1)
+                : Math.max(1, endPage - startPage + 1);
+
+            appState.dailyLogs[targetDate] = {
+                volume: appState.currentVolume || 398,
+                startPage,
+                endPage,
+                pagesCount
+            };
+
+            const goal = appState.dailyGoal || 3;
+            const earnedFlower = pagesCount >= goal;
+
+            saveState();
+            renderPrajnaView();
+            showToast(earnedFlower
+                ? `🌺 隨喜功德！${targetDate} 已達標 ${pagesCount} 頁，獲得一朵小紅花！`
+                : `✅ 已記錄 ${targetDate} 誦完第 ${currentPage} 頁（累計 ${pagesCount}/${goal} 頁）`);
+        }
+
+        // ==========================================
+        // 5. 模組二：日日皈依練習
+        // ==========================================
+        function renderRefugeView() {
+            const today = getEffectiveDateStr();
+            const records = appState.refugeRecords || {};
+            const completedDates = Object.keys(records).filter(d => records[d].completed);
+
+            document.getElementById('refuge-total-days').textContent = completedDates.length;
+            document.getElementById('refuge-date-display').textContent = today;
+
+            const todayData = records[today] || { step1: '', step2: '', step3: '', step4: '', completed: false };
+            document.getElementById('refuge-step-1').value = todayData.step1 || '';
+            document.getElementById('refuge-step-2').value = todayData.step2 || '';
+            document.getElementById('refuge-step-3').value = todayData.step3 || '';
+            document.getElementById('refuge-step-4').value = todayData.step4 || '';
+
+            const badge = document.getElementById('refuge-today-badge');
+            const btnText = document.getElementById('btn-complete-refuge-text');
+            if (todayData.completed) {
+                badge.textContent = '✨ 今日已圓滿皈依';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                btnText.textContent = '更新今日皈依內容';
+            } else {
+                badge.textContent = '今日修煉中';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-refuge-700 border border-refuge-300';
+                btnText.textContent = '完成今日皈依練習並打卡';
+            }
+        }
+
+        function autoSaveRefugeDraft(notify = false) {
+            const today = getEffectiveDateStr();
+            if (!appState.refugeRecords) appState.refugeRecords = {};
+            const prev = appState.refugeRecords[today] || { completed: false };
+            appState.refugeRecords[today] = {
+                ...prev,
                 step1: document.getElementById('refuge-step-1').value,
                 step2: document.getElementById('refuge-step-2').value,
                 step3: document.getElementById('refuge-step-3').value,
                 step4: document.getElementById('refuge-step-4').value
             };
-        }
-
-        function autoSaveRefugeDraft(showNotification = false) {
-            const today = getEffectiveDateStr();
-            const vals = getRefugeFormValues();
-            const existing = appState.refugeRecords[today] || {};
-            appState.refugeRecords[today] = { ...vals, completed: existing.completed || false };
-            saveState();
-            if (showNotification) showToast('已暫存今日皈依思惟草稿');
+            saveState(notify);
+            if (notify) showToast('🙏 今日皈依草稿已暫存');
         }
 
         function completeTodayRefuge() {
+            autoSaveRefugeDraft(false);
             const today = getEffectiveDateStr();
-            const vals = getRefugeFormValues();
-            if (!vals.step1.trim() && !vals.step2.trim() && !vals.step3.trim() && !vals.step4.trim()) {
-                showToast('請至少填寫一項今天的思惟體會再打卡喔！');
-                return;
-            }
-            const wasCompleted = appState.refugeRecords[today]?.completed || false;
-            appState.refugeRecords[today] = { ...vals, completed: true };
+            appState.refugeRecords[today].completed = true;
             saveState();
             renderRefugeView();
-            const totalDone = Object.values(appState.refugeRecords).filter(r => r && r.completed).length;
-            showToast(wasCompleted ? '已更新今日的皈依練習紀錄！' : `隨喜讚嘆！已完成第 ${totalDone} 天日日皈依練習`);
+            showToast('🙏 隨喜功德！今日皈依練習已完成並打卡！');
         }
 
         function toggleRefugeHistoryModal() {
             const modal = document.getElementById('refuge-history-modal');
             if (modal.classList.contains('hidden')) {
                 const listEl = document.getElementById('refuge-history-list');
-                const records = appState.refugeRecords || {};
-                const dates = Object.keys(records).sort().reverse().filter(d => records[d]?.completed || records[d]?.step1 || records[d]?.step2 || records[d]?.step3 || records[d]?.step4);
+                const dates = Object.keys(appState.refugeRecords || {}).sort().reverse();
                 listEl.innerHTML = dates.length === 0
-                    ? `<p class="text-stone-400 text-center py-8 text-sm">尚無皈依練習紀錄，今天就寫下第一筆觀照思惟吧！</p>`
-                    : dates.map(date => {
-                        const rec = records[date];
+                    ? '<p class="text-center text-stone-400 py-6 text-sm">尚無皈依練習紀錄</p>'
+                    : dates.map(d => {
+                        const r = appState.refugeRecords[d];
                         return `
-                            <div class="bg-refuge-50/80 border border-refuge-200 rounded-xl p-4 space-y-2.5">
-                                <div class="flex items-center justify-between border-b border-refuge-200/70 pb-2">
-                                    <span class="font-bold text-sm text-refuge-900">🙏 ${date}</span>
-                                    <span class="text-xs px-2 py-0.5 rounded-full ${rec.completed ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-refuge-200 text-refuge-800'}">${rec.completed ? '✨ 已打卡圓滿' : '草稿紀錄'}</span>
+                            <div class="p-4 rounded-xl bg-refuge-50/70 border border-refuge-200 space-y-2 text-xs">
+                                <div class="flex justify-between font-bold text-refuge-900">
+                                    <span>📅 ${d}</span>
+                                    <span>${r.completed ? '✅ 已打卡' : '📝 草稿'}</span>
                                 </div>
-                                <div class="space-y-1.5 text-xs text-refuge-900/90 leading-relaxed">
-                                    ${rec.step1 ? `<div><strong class="text-refuge-700">1. 遇到的境界：</strong>${rec.step1}</div>` : ''}
-                                    ${rec.step2 ? `<div><strong class="text-refuge-700">2. 離苦得樂（改變業）：</strong>${rec.step2}</div>` : ''}
-                                    ${rec.step3 ? `<div><strong class="text-refuge-700">3. 沒有師長我會怎麼辦：</strong>${rec.step3}</div>` : ''}
-                                    ${rec.step4 ? `<div><strong class="text-refuge-700">4. 發願，迴向：</strong>${rec.step4}</div>` : ''}
-                                </div>
+                                ${r.step1 ? `<p><strong class="text-refuge-800">1. 境界：</strong>${r.step1}</p>` : ''}
+                                ${r.step2 ? `<p><strong class="text-refuge-800">2. 轉業：</strong>${r.step2}</p>` : ''}
+                                ${r.step3 ? `<p><strong class="text-refuge-800">3. 念恩：</strong>${r.step3}</p>` : ''}
+                                ${r.step4 ? `<p><strong class="text-refuge-800">4. 發願：</strong>${r.step4}</p>` : ''}
                             </div>`;
                     }).join('');
                 modal.classList.remove('hidden');
@@ -1811,73 +1814,69 @@ function doPost(e) {
         }
 
         // ==========================================
-        // 6. 與師有約邏輯
+        // 6. 模組三：與師有約（修信念恩）
         // ==========================================
         function renderGuruView() {
             const today = getEffectiveDateStr();
+            const records = appState.guruRecords || {};
+            const completedDates = Object.keys(records).filter(d => records[d].completed);
+
+            document.getElementById('guru-total-days').textContent = completedDates.length;
             document.getElementById('guru-date-display').textContent = today;
-            const record = appState.guruRecords[today] || { note: '', completed: false };
 
-            const noteEl = document.getElementById('guru-reflection-input');
-            if (document.activeElement !== noteEl) noteEl.value = record.note || '';
-
-            const completedDays = Object.values(appState.guruRecords || {}).filter(r => r && r.completed).length;
-            document.getElementById('guru-total-days').textContent = completedDays;
+            const todayData = records[today] || { reflection: '', completed: false };
+            document.getElementById('guru-reflection-input').value = todayData.reflection || '';
 
             const badge = document.getElementById('guru-today-badge');
-            const btnComplete = document.getElementById('btn-complete-guru');
             const btnText = document.getElementById('btn-complete-guru-text');
-
-            if (record.completed) {
-                badge.textContent = "✨ 今日已念恩打卡";
-                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "今日與師有約已打卡（可隨時修改）";
+            if (todayData.completed) {
+                badge.textContent = '✨ 今日已念恩打卡';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                btnText.textContent = '更新今日念恩隨筆';
             } else {
-                badge.textContent = "今日念恩中";
-                badge.className = "text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-guru-700 border border-guru-300";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-guru-700 hover:bg-guru-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "完成今日念恩並打卡";
+                badge.textContent = '今日念恩中';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-guru-700 border border-guru-300';
+                btnText.textContent = '完成今日念恩並打卡';
             }
         }
 
-        function autoSaveGuruDraft(showNotification = false) {
+        function autoSaveGuruDraft(notify = false) {
             const today = getEffectiveDateStr();
-            const note = document.getElementById('guru-reflection-input').value;
-            const existing = appState.guruRecords[today] || {};
-            appState.guruRecords[today] = { note: note, completed: existing.completed || false };
-            saveState();
-            if (showNotification) showToast('已暫存今日念恩隨筆');
+            if (!appState.guruRecords) appState.guruRecords = {};
+            const prev = appState.guruRecords[today] || { completed: false };
+            appState.guruRecords[today] = {
+                ...prev,
+                reflection: document.getElementById('guru-reflection-input').value
+            };
+            saveState(notify);
+            if (notify) showToast('🤝 念恩隨筆已暫存');
         }
 
         function completeTodayGuru() {
+            autoSaveGuruDraft(false);
             const today = getEffectiveDateStr();
-            const note = document.getElementById('guru-reflection-input').value;
-            const wasCompleted = appState.guruRecords[today]?.completed || false;
-            appState.guruRecords[today] = { note: note, completed: true };
+            appState.guruRecords[today].completed = true;
             saveState();
             renderGuruView();
-            const totalDone = Object.values(appState.guruRecords).filter(r => r && r.completed).length;
-            showToast(wasCompleted ? '已更新今日的念恩隨筆！' : `隨喜讚嘆！已完成第 ${totalDone} 天與師有約修信念恩`);
+            showToast('🤝 隨喜功德！今日與師有約念恩已打卡！');
         }
 
         function toggleGuruHistoryModal() {
             const modal = document.getElementById('guru-history-modal');
             if (modal.classList.contains('hidden')) {
                 const listEl = document.getElementById('guru-history-list');
-                const records = appState.guruRecords || {};
-                const dates = Object.keys(records).sort().reverse().filter(d => records[d]?.completed || records[d]?.note?.trim());
+                const dates = Object.keys(appState.guruRecords || {}).sort().reverse();
                 listEl.innerHTML = dates.length === 0
-                    ? `<p class="text-stone-400 text-center py-8 text-sm">尚無念恩紀錄，今天就恭誦《十法經》並寫下體會吧！</p>`
-                    : dates.map(date => {
-                        const rec = records[date];
+                    ? '<p class="text-center text-stone-400 py-6 text-sm">尚無念恩隨筆紀錄</p>'
+                    : dates.map(d => {
+                        const r = appState.guruRecords[d];
                         return `
-                            <div class="bg-guru-50/80 border border-guru-200 rounded-xl p-4 space-y-2">
-                                <div class="flex items-center justify-between border-b border-guru-200/70 pb-2">
-                                    <span class="font-bold text-sm text-guru-900">🤝 ${date}</span>
-                                    <span class="text-xs px-2 py-0.5 rounded-full ${rec.completed ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-guru-200 text-guru-800'}">${rec.completed ? '✨ 已打卡圓滿' : '草稿隨筆'}</span>
+                            <div class="p-4 rounded-xl bg-guru-50/70 border border-guru-200 space-y-1.5 text-xs">
+                                <div class="flex justify-between font-bold text-guru-900">
+                                    <span>📅 ${d}</span>
+                                    <span>${r.completed ? '✅ 已打卡' : '📝 草稿'}</span>
                                 </div>
-                                <p class="text-xs text-guru-900/90 leading-relaxed whitespace-pre-line">${rec.note || '（恭誦《十法經》修信念恩）'}</p>
+                                <p class="text-stone-700 whitespace-pre-line leading-relaxed">${r.reflection || '（恭誦《十法經》念恩打卡）'}</p>
                             </div>`;
                     }).join('');
                 modal.classList.remove('hidden');
@@ -1889,112 +1888,105 @@ function doPost(e) {
         }
 
         // ==========================================
-        // 7. 日日感恩邏輯（500天約定遞減）
+        // 7. 模組四：日日感恩（500天夜間修煉）
         // ==========================================
+        function autoResizeTextarea(el) {
+            if (!el) return;
+            el.style.height = '42px';
+            if (el.scrollHeight > 42) {
+                el.style.height = `${el.scrollHeight}px`;
+            }
+        }
+
         function buildGratitudeInputs() {
             const container = document.getElementById('gratitude-inputs-container');
+            if (!container) return;
             let html = '';
             for (let i = 0; i < 10; i++) {
                 html += `
-                    <div class="flex items-start space-x-2.5">
-                        <span class="w-6 h-6 mt-2 rounded-full bg-warm-100 text-warm-800 font-bold text-xs flex items-center justify-center shrink-0 border border-warm-200">
-                            ${i + 1}
-                        </span>
-                        <input type="text" id="gratitude-input-${i}" oninput="autoSaveGratitudeDraft(false)" placeholder="${GRATITUDE_PLACEHOLDERS[i]}" class="flex-1 px-3.5 py-2.5 rounded-xl bg-warm-50/60 border border-warm-200/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-warm-500/60 focus:border-warm-500 text-sm text-warm-900 placeholder:text-warm-800/35 transition">
+                    <div class="flex items-start gap-2.5 w-full">
+                        <span class="w-6 h-6 mt-2 rounded-full bg-warm-100 text-warm-800 font-bold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+                        <textarea id="gratitude-item-${i}" rows="1" oninput="onGratitudeInputChange(this)" placeholder="${GRATITUDE_PLACEHOLDERS[i]}" class="min-w-0 flex-1 w-full px-3.5 py-2.5 rounded-xl bg-warm-50/50 border border-warm-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-warm-500/60 text-sm text-warm-900 placeholder:text-warm-800/35 leading-relaxed resize-none overflow-hidden transition" style="min-height: 42px;"></textarea>
                     </div>`;
             }
             container.innerHTML = html;
         }
 
+        function onGratitudeInputChange(el) {
+            if (el) autoResizeTextarea(el);
+            updateGratitudeFilledCount();
+            autoSaveGratitudeDraft(false);
+        }
+
+        function updateGratitudeFilledCount() {
+            let filled = 0;
+            for (let i = 0; i < 10; i++) {
+                const el = document.getElementById(`gratitude-item-${i}`);
+                if (el && el.value.trim().length > 0) filled++;
+            }
+            const countEl = document.getElementById('gratitude-filled-count');
+            if (countEl) countEl.textContent = filled;
+        }
+
         function renderGratitudeView() {
             const today = getEffectiveDateStr();
+            const records = appState.gratitudeRecords || {};
+            const completedDates = Object.keys(records).filter(d => records[d].completed);
+            const target = appState.gratitudeTargetDays || 500;
+            const completedCount = completedDates.length;
+            const remaining = Math.max(0, target - completedCount);
+            const pct = Math.min(100, Math.round((completedCount / target) * 100));
+
+            document.getElementById('gratitude-remaining-days').textContent = remaining;
+            document.getElementById('gratitude-completed-days').textContent = completedCount;
+            document.getElementById('gratitude-target-display').textContent = target;
             document.getElementById('gratitude-date-display').textContent = today;
-            const todayRecord = appState.gratitudeRecords[today] || { items: Array(10).fill(''), completed: false };
-            const items = todayRecord.items || Array(10).fill('');
-
-            let filledCount = 0;
-            for (let i = 0; i < 10; i++) {
-                const inputEl = document.getElementById(`gratitude-input-${i}`);
-                if (inputEl) {
-                    if (document.activeElement !== inputEl) inputEl.value = items[i] || '';
-                    if ((items[i] || '').trim() !== '') filledCount++;
-                }
-            }
-            document.getElementById('gratitude-filled-count').textContent = filledCount;
-
-            const completedDays = Object.values(appState.gratitudeRecords).filter(r => r && r.completed).length;
-            const targetDays = appState.gratitudeTargetDays || 500;
-            const remainingDays = Math.max(0, targetDays - completedDays);
-
-            document.getElementById('gratitude-remaining-days').textContent = remainingDays;
-            document.getElementById('gratitude-completed-days').textContent = completedDays;
-            document.getElementById('gratitude-target-display').textContent = targetDays;
-
-            const pct = Math.min(100, Math.round((completedDays / targetDays) * 100));
             document.getElementById('gratitude-progress-bar').style.width = `${pct}%`;
 
-            const badge = document.getElementById('gratitude-today-badge');
-            const btnComplete = document.getElementById('btn-complete-gratitude');
-            const btnText = document.getElementById('btn-complete-gratitude-text');
-
-            if (todayRecord.completed) {
-                badge.textContent = "✨ 今日已完成打卡";
-                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "今日十項感恩已打卡（可隨時修改）";
-            } else {
-                badge.textContent = "今日書寫中";
-                badge.className = "text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-warm-700 border border-warm-300";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-warm-500 hover:bg-warm-600 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "完成今日感恩並打卡（剩餘天數 -1）";
-            }
-        }
-
-        function getGratitudeInputValues() {
-            const arr = [];
+            const todayData = records[today] || { items: Array(10).fill(''), completed: false };
             for (let i = 0; i < 10; i++) {
-                const el = document.getElementById(`gratitude-input-${i}`);
-                arr.push(el ? el.value : '');
+                const el = document.getElementById(`gratitude-item-${i}`);
+                if (el) {
+                    el.value = (todayData.items && todayData.items[i]) || '';
+                    autoResizeTextarea(el);
+                }
             }
-            return arr;
+            updateGratitudeFilledCount();
+
+            const badge = document.getElementById('gratitude-today-badge');
+            const btnText = document.getElementById('btn-complete-gratitude-text');
+            if (todayData.completed) {
+                badge.textContent = '✨ 今日已感恩打卡';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                btnText.textContent = '更新今日十件感恩內容';
+            } else {
+                badge.textContent = '今日書寫中';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-warm-700 border border-warm-300';
+                btnText.textContent = '完成今日感恩並打卡（剩餘天數 -1）';
+            }
         }
 
-        function autoSaveGratitudeDraft(showNotification = false) {
+        function autoSaveGratitudeDraft(notify = false) {
             const today = getEffectiveDateStr();
-            const items = getGratitudeInputValues();
-            const existing = appState.gratitudeRecords[today] || { completed: false };
-            appState.gratitudeRecords[today] = { items: items, completed: existing.completed };
-            saveState();
-
-            const filledCount = items.filter(t => t.trim() !== '').length;
-            document.getElementById('gratitude-filled-count').textContent = filledCount;
-            if (showNotification) showToast('已暫存今日感恩草稿');
+            if (!appState.gratitudeRecords) appState.gratitudeRecords = {};
+            const prev = appState.gratitudeRecords[today] || { completed: false };
+            const items = [];
+            for (let i = 0; i < 10; i++) {
+                const el = document.getElementById(`gratitude-item-${i}`);
+                items.push(el ? el.value : '');
+            }
+            appState.gratitudeRecords[today] = { ...prev, items };
+            saveState(notify);
+            if (notify) showToast('✨ 今日感恩草稿已暫存');
         }
 
         function completeTodayGratitude() {
+            autoSaveGratitudeDraft(false);
             const today = getEffectiveDateStr();
-            const items = getGratitudeInputValues();
-            const filledCount = items.filter(t => t.trim() !== '').length;
-
-            if (filledCount === 0) {
-                showToast('請至少寫下一件今天感恩的事再打卡喔！');
-                document.getElementById('gratitude-input-0').focus();
-                return;
-            }
-
-            const wasAlreadyCompleted = appState.gratitudeRecords[today]?.completed || false;
-            appState.gratitudeRecords[today] = { items: items, completed: true };
+            appState.gratitudeRecords[today].completed = true;
             saveState();
             renderGratitudeView();
-
-            const completedDays = Object.values(appState.gratitudeRecords).filter(r => r && r.completed).length;
-            const remaining = Math.max(0, (appState.gratitudeTargetDays || 500) - completedDays);
-
-            if (wasAlreadyCompleted) {
-                showToast('已更新今日的感恩內容！');
-            } else {
-                showToast(`✨ 恭喜完成今日 ${filledCount} 項感恩！500天約定剩餘 ${remaining} 天`);
-            }
+            showToast('✨ 晚安！今日十件感恩已圓滿打卡，約定剩餘天數 -1！');
         }
 
         function toggleGratitudeGoalModal() {
@@ -2016,7 +2008,7 @@ function doPost(e) {
                 saveState();
                 renderGratitudeView();
                 toggleGratitudeGoalModal();
-                showToast(`已更新約定目標為 ${val} 天`);
+                showToast(`已更新感恩約定總天數為 ${val} 天`);
             }
         }
 
@@ -2024,21 +2016,20 @@ function doPost(e) {
             const modal = document.getElementById('gratitude-history-modal');
             if (modal.classList.contains('hidden')) {
                 const listEl = document.getElementById('gratitude-history-list');
-                const records = appState.gratitudeRecords || {};
-                const dates = Object.keys(records).sort().reverse().filter(d => records[d]?.items?.some(t => t.trim() !== ''));
+                const dates = Object.keys(appState.gratitudeRecords || {}).sort().reverse();
                 listEl.innerHTML = dates.length === 0
-                    ? `<p class="text-stone-400 text-center py-8 text-sm">尚無感恩紀錄，今晚就開始寫下第一天的十件感恩小事吧！</p>`
-                    : dates.map(date => {
-                        const rec = records[date];
-                        const validItems = (rec.items || []).filter(t => t.trim() !== '');
+                    ? '<p class="text-center text-stone-400 py-6 text-sm">尚無感恩日記紀錄</p>'
+                    : dates.map(d => {
+                        const r = appState.gratitudeRecords[d];
+                        const validItems = (r.items || []).filter(t => t && t.trim().length > 0);
                         return `
-                            <div class="bg-warm-50/80 border border-warm-200 rounded-xl p-4">
-                                <div class="flex items-center justify-between border-b border-warm-200/70 pb-2 mb-2.5">
-                                    <span class="font-bold text-sm text-warm-900">📅 ${date}</span>
-                                    <span class="text-xs px-2 py-0.5 rounded-full ${rec.completed ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-warm-200 text-warm-800'}">${rec.completed ? `✨ 已完成 (${validItems.length}項)` : '草稿'}</span>
+                            <div class="p-4 rounded-xl bg-warm-50/70 border border-warm-200 space-y-2 text-xs">
+                                <div class="flex justify-between font-bold text-warm-900">
+                                    <span>🌙 ${d}</span>
+                                    <span>${r.completed ? '✅ 已打卡' : '📝 草稿'}</span>
                                 </div>
-                                <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-warm-900/90">
-                                    ${validItems.map(item => `<li>${item}</li>`).join('')}
+                                <ol class="list-decimal list-inside space-y-1 text-stone-700">
+                                    ${validItems.length > 0 ? validItems.map(item => `<li>${item}</li>`).join('') : '<li>（尚未填寫內容）</li>'}
                                 </ol>
                             </div>`;
                     }).join('');
@@ -2051,21 +2042,38 @@ function doPost(e) {
         }
 
         // ==========================================
-        // 8. 英文練習：90天日常口說實戰與語音朗讀邏輯
+        // 8. 模組五：90天英文口說實戰
         // ==========================================
-        function getTodayDefaultPromptIdx(dateStr) {
-            const num = parseInt(dateStr.replace(/-/g, ''), 10) || 0;
-            return num % ENGLISH_PROMPTS.length;
+        let currentEnglishPromptIndex = 0;
+
+        function getTodayEnglishRecord() {
+            const today = getEffectiveDateStr();
+            if (!appState.englishRecords) appState.englishRecords = {};
+            if (!appState.englishRecords[today]) {
+                const dayCount = Object.keys(appState.englishRecords).length;
+                appState.englishRecords[today] = {
+                    promptIndex: dayCount % ENGLISH_PROMPTS.length,
+                    answer: '',
+                    completed: false
+                };
+            }
+            return appState.englishRecords[today];
         }
 
         function renderEnglishView() {
             const today = getEffectiveDateStr();
-            document.getElementById('english-date-display').textContent = today;
+            const records = appState.englishRecords || {};
+            const completedDates = Object.keys(records).filter(d => records[d].completed);
+            const completedCount = completedDates.length;
+            const pct = Math.min(100, Math.round((completedCount / 90) * 100));
 
-            const defaultIdx = getTodayDefaultPromptIdx(today);
-            const record = appState.englishRecords[today] || { promptIdx: defaultIdx, note: '', completed: false };
-            const promptIdx = (typeof record.promptIdx === 'number') ? record.promptIdx : defaultIdx;
-            const prompt = ENGLISH_PROMPTS[promptIdx % ENGLISH_PROMPTS.length];
+            document.getElementById('english-completed-days').textContent = completedCount;
+            document.getElementById('english-date-display').textContent = today;
+            document.getElementById('english-progress-bar').style.width = `${pct}%`;
+
+            const todayRec = getTodayEnglishRecord();
+            currentEnglishPromptIndex = (todayRec.promptIndex || 0) % ENGLISH_PROMPTS.length;
+            const prompt = ENGLISH_PROMPTS[currentEnglishPromptIndex];
 
             document.getElementById('english-stage-badge').textContent = prompt.stage;
             document.getElementById('english-topic-title').textContent = `主題：${prompt.topic}`;
@@ -2076,131 +2084,96 @@ function doPost(e) {
             document.getElementById('english-ans-plus-en').textContent = prompt.plusEn;
             document.getElementById('english-ans-plus-zh').textContent = prompt.plusZh;
             document.getElementById('english-task-hint').textContent = prompt.hint;
-            document.getElementById('english-vocab-box').innerHTML = prompt.vocab.map(v =>
-                `<span class="px-2.5 py-1 rounded-md bg-white border border-english-200 text-english-800 font-medium">${v}</span>`
-            ).join('');
 
-            const noteEl = document.getElementById('english-practice-input');
-            if (document.activeElement !== noteEl) noteEl.value = record.note || '';
+            const vocabBox = document.getElementById('english-vocab-box');
+            vocabBox.innerHTML = (prompt.vocab || [])
+                .map(v => `<span class="px-2 py-0.5 rounded-md bg-english-50 text-english-800 border border-english-200 font-medium">${v}</span>`)
+                .join('');
 
-            const completedDays = Object.values(appState.englishRecords || {}).filter(r => r && r.completed).length;
-            document.getElementById('english-completed-days').textContent = completedDays;
-            document.getElementById('english-progress-bar').style.width = `${Math.min(100, Math.round((completedDays / 90) * 100))}%`;
+            document.getElementById('english-practice-input').value = todayRec.answer || '';
 
             const badge = document.getElementById('english-today-badge');
-            const btnComplete = document.getElementById('btn-complete-english');
             const btnText = document.getElementById('btn-complete-english-text');
-
-            if (record.completed) {
-                badge.textContent = "✨ 今日已完成口說";
-                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "今日英文口說已打卡（可隨時修改）";
+            if (todayRec.completed) {
+                badge.textContent = '✨ 今日口說已打卡';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                btnText.textContent = '更新今日英文口說回答';
             } else {
-                badge.textContent = "今日練習中";
-                badge.className = "text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-english-700 border border-english-300";
-                btnComplete.className = "flex-1 py-3 px-5 rounded-xl bg-english-700 hover:bg-english-800 active:scale-98 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center space-x-2";
-                btnText.textContent = "已跟讀並寫好回答・完成今日口說打卡";
+                badge.textContent = '今日練習中';
+                badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-english-700 border border-english-300';
+                btnText.textContent = '已跟讀並寫好回答・完成今日口說打卡';
             }
+        }
+
+        function nextEnglishPrompt() {
+            const todayRec = getTodayEnglishRecord();
+            todayRec.promptIndex = ((todayRec.promptIndex || 0) + 1) % ENGLISH_PROMPTS.length;
+            saveState(false);
+            renderEnglishView();
         }
 
         function speakText(text, rate = 1.0) {
             if (!('speechSynthesis' in window)) {
-                showToast('您的瀏覽器不支援語音朗讀功能');
+                showToast('此瀏覽器不支援語音朗讀功能');
                 return;
             }
             window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-US';
-            utterance.rate = rate;
-            window.speechSynthesis.speak(utterance);
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = rate;
+            window.speechSynthesis.speak(utter);
         }
 
         function speakEnglishText(type, rate = 1.0) {
-            const today = getEffectiveDateStr();
-            const defaultIdx = getTodayDefaultPromptIdx(today);
-            const record = appState.englishRecords[today] || { promptIdx: defaultIdx };
-            const prompt = ENGLISH_PROMPTS[(record.promptIdx ?? defaultIdx) % ENGLISH_PROMPTS.length];
-
-            if (type === 'q') {
-                speakText(prompt.qEn, rate);
-            } else {
-                speakText(`${prompt.easyEn} ... Or: ${prompt.plusEn}`, rate);
-            }
+            const prompt = ENGLISH_PROMPTS[currentEnglishPromptIndex];
+            if (!prompt) return;
+            const text = type === 'q' ? prompt.qEn : `${prompt.easyEn} ... ${prompt.plusEn}`;
+            speakText(text, rate);
         }
 
         function speakMyCustomEnglish() {
-            const text = document.getElementById('english-practice-input').value.trim();
-            if (!text) {
-                showToast('請先在下方輸入您的英文回答，就可以聽發音囉！');
+            const val = document.getElementById('english-practice-input').value.trim();
+            if (!val) {
+                showToast('請先在下方輸入您的英文回答喔！');
                 return;
             }
-            speakText(text, 0.95);
+            speakText(val, 0.95);
         }
 
-        function nextEnglishPrompt() {
-            const today = getEffectiveDateStr();
-            const defaultIdx = getTodayDefaultPromptIdx(today);
-            const record = appState.englishRecords[today] || { promptIdx: defaultIdx, note: '', completed: false };
-            const nextIdx = ((typeof record.promptIdx === 'number' ? record.promptIdx : defaultIdx) + 1) % ENGLISH_PROMPTS.length;
-
-            appState.englishRecords[today] = { ...record, promptIdx: nextIdx };
-            saveState();
-            renderEnglishView();
-        }
-
-        function autoSaveEnglishDraft(showNotification = false) {
-            const today = getEffectiveDateStr();
-            const defaultIdx = getTodayDefaultPromptIdx(today);
-            const existing = appState.englishRecords[today] || { promptIdx: defaultIdx, note: '', completed: false };
-            appState.englishRecords[today] = {
-                promptIdx: existing.promptIdx,
-                note: document.getElementById('english-practice-input').value,
-                completed: existing.completed
-            };
-            saveState();
-            if (showNotification) showToast('已暫存今日英文口說筆記');
+        function autoSaveEnglishDraft(notify = false) {
+            const todayRec = getTodayEnglishRecord();
+            todayRec.answer = document.getElementById('english-practice-input').value;
+            saveState(notify);
+            if (notify) showToast('🔤 英文口說草稿已暫存');
         }
 
         function completeTodayEnglish() {
-            const today = getEffectiveDateStr();
-            const defaultIdx = getTodayDefaultPromptIdx(today);
-            const existing = appState.englishRecords[today] || { promptIdx: defaultIdx, note: '', completed: false };
-            const note = document.getElementById('english-practice-input').value.trim();
-
-            if (!note) {
-                showToast('試著把回答模板改寫成你自己的句子，並大聲唸出來再打卡喔！');
-                document.getElementById('english-practice-input').focus();
-                return;
-            }
-
-            const wasCompleted = existing.completed || false;
-            appState.englishRecords[today] = { promptIdx: existing.promptIdx, note: note, completed: true };
+            autoSaveEnglishDraft(false);
+            const todayRec = getTodayEnglishRecord();
+            todayRec.completed = true;
             saveState();
             renderEnglishView();
-            const totalDone = Object.values(appState.englishRecords).filter(r => r && r.completed).length;
-            showToast(wasCompleted ? '已更新今日的英文口說紀錄！' : `Awesome! 已完成第 ${totalDone}/90 天英文口說實戰！`);
+            showToast('🔤 Great job! 今日英文口說練習已完成打卡！');
         }
 
         function toggleEnglishHistoryModal() {
             const modal = document.getElementById('english-history-modal');
             if (modal.classList.contains('hidden')) {
                 const listEl = document.getElementById('english-history-list');
-                const records = appState.englishRecords || {};
-                const dates = Object.keys(records).sort().reverse().filter(d => records[d]?.completed || records[d]?.note?.trim());
+                const dates = Object.keys(appState.englishRecords || {}).sort().reverse();
                 listEl.innerHTML = dates.length === 0
-                    ? `<p class="text-stone-400 text-center py-8 text-sm">尚無英文口說紀錄，今天就聽發音跟讀並寫下第一句對話吧！</p>`
-                    : dates.map(date => {
-                        const rec = records[date];
-                        const prompt = ENGLISH_PROMPTS[(rec.promptIdx || 0) % ENGLISH_PROMPTS.length];
+                    ? '<p class="text-center text-stone-400 py-6 text-sm">尚無英文口說練習紀錄</p>'
+                    : dates.map(d => {
+                        const r = appState.englishRecords[d];
+                        const prompt = ENGLISH_PROMPTS[(r.promptIndex || 0) % ENGLISH_PROMPTS.length];
                         return `
-                            <div class="bg-english-50/80 border border-english-200 rounded-xl p-4 space-y-2">
-                                <div class="flex items-center justify-between border-b border-english-200/70 pb-2">
-                                    <span class="font-bold text-sm text-english-900">📅 ${date}・${prompt.topic}</span>
-                                    <span class="text-xs px-2 py-0.5 rounded-full ${rec.completed ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-english-200 text-english-800'}">${rec.completed ? '✨ 已打卡' : '草稿'}</span>
+                            <div class="p-4 rounded-xl bg-english-50/70 border border-english-200 space-y-1.5 text-xs">
+                                <div class="flex justify-between font-bold text-english-900">
+                                    <span>📅 ${d}・${prompt.topic}</span>
+                                    <span>${r.completed ? '✅ 已打卡' : '📝 草稿'}</span>
                                 </div>
-                                <p class="text-xs font-bold text-english-800">Q: "${prompt.qEn}"</p>
-                                <p class="text-xs text-english-900/90 bg-white p-2.5 rounded-lg border border-english-100 leading-relaxed">🗣️ 我的回答：${rec.note || ''}</p>
+                                <p class="text-english-700 font-medium">Q: ${prompt.qEn}</p>
+                                <p class="text-stone-800 whitespace-pre-line bg-white p-2.5 rounded-lg border border-english-100">${r.answer || '（已完成跟讀練習）'}</p>
                             </div>`;
                     }).join('');
                 modal.classList.remove('hidden');
@@ -2212,12 +2185,16 @@ function doPost(e) {
         }
 
         // ==========================================
-        // 9. 跨裝置 Google 試算表同步與本機備份還原
+        // 9. GitHub Secret Gist 跨裝置自動同步引擎
         // ==========================================
+        const GIST_FILENAME = 'daily_practice_sync_data.json';
+        const GIST_DESCRIPTION = '每日修煉定課本｜跨裝置私人同步資料（請勿刪除）';
+        let githubSyncTimer = null;
+
         function toggleSyncModal() {
             const modal = document.getElementById('sync-modal');
             if (modal.classList.contains('hidden')) {
-                document.getElementById('input-gas-url').value = appState.gasSyncUrl || '';
+                document.getElementById('input-github-token').value = appState.githubToken || '';
                 updateSyncStatusTag();
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
@@ -2230,8 +2207,8 @@ function doPost(e) {
         function updateSyncStatusTag() {
             const tag = document.getElementById('sync-status-tag');
             if (!tag) return;
-            if (appState.gasSyncUrl) {
-                tag.textContent = "🟢 已設定雲端同步";
+            if (appState.githubToken) {
+                tag.textContent = "🟢 已啟用 GitHub 自動同步";
                 tag.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
             } else {
                 tag.textContent = "⚪ 僅本機儲存";
@@ -2239,100 +2216,138 @@ function doPost(e) {
             }
         }
 
-        function saveGasUrl() {
-            const url = document.getElementById('input-gas-url').value.trim();
-            appState.gasSyncUrl = url;
+        async function saveGithubToken() {
+            const token = document.getElementById('input-github-token').value.trim();
+            appState.githubToken = token;
+            if (!token) {
+                appState.githubGistId = '';
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateSyncStatusTag();
+                showToast('已清除 GitHub Token，改為純本機儲存');
+                return;
+            }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             updateSyncStatusTag();
-            if (url) {
-                pushToCloud(true);
-            } else {
-                showToast('已清除雲端同步網址，改為純本機儲存');
-            }
+            await pullFromGithub(true, true);
         }
 
-        async function pushToCloud(showNotification = false) {
-            if (!appState.gasSyncUrl) return;
-            try {
-                await fetch(appState.gasSyncUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(appState)
-                });
-                if (showNotification) showToast('☁️ 已將最新修煉進度上傳至 Google 試算表！');
-            } catch (err) {
-                if (showNotification) showToast('雲端上傳失敗，請確認網址與部署權限');
-            }
+        async function findExistingSyncGist(token) {
+            const res = await fetch('https://api.github.com/gists?per_page=50', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/vnd.github+json'
+                }
+            });
+            if (!res.ok) throw new Error('Token 驗證失敗');
+            const gists = await res.json();
+            const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
+            return found ? found.id : null;
         }
 
-        async function pullFromCloud(showNotification = false) {
-            if (!appState.gasSyncUrl) {
-                if (showNotification) showToast('請先貼上 Google Apps Script 網址');
+        function buildSanitizedSyncPayload() {
+            const clone = { ...appState };
+            delete clone.githubToken;
+            return JSON.stringify(clone, null, 2);
+        }
+
+        function pushToGithub(immediate = false) {
+            if (!appState.githubToken) return;
+            clearTimeout(githubSyncTimer);
+            const delay = immediate ? 0 : 1200;
+            githubSyncTimer = setTimeout(async () => {
+                try {
+                    const token = appState.githubToken;
+                    let gistId = appState.githubGistId;
+
+                    if (!gistId) {
+                        gistId = await findExistingSyncGist(token);
+                        if (gistId) {
+                            appState.githubGistId = gistId;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                        }
+                    }
+
+                    const payload = {
+                        description: GIST_DESCRIPTION,
+                        public: false,
+                        files: {
+                            [GIST_FILENAME]: {
+                                content: buildSanitizedSyncPayload()
+                            }
+                        }
+                    };
+
+                    const url = gistId
+                        ? `https://api.github.com/gists/${gistId}`
+                        : 'https://api.github.com/gists';
+                    const method = gistId ? 'PATCH' : 'POST';
+
+                    const res = await fetch(url, {
+                        method,
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/vnd.github+json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error('GitHub 上傳失敗');
+                    const data = await res.json();
+                    if (data && data.id && appState.githubGistId !== data.id) {
+                        appState.githubGistId = data.id;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    }
+                    if (immediate) showToast('☁️ 已將最新修煉進度同步至 GitHub 秘密筆記！');
+                } catch (err) {
+                    if (immediate) showToast('⚠️ GitHub 同步失敗，請確認 Token 是否正確且已勾選 gist 權限');
+                }
+            }, delay);
+        }
+
+        async function pullFromGithub(showNotification = false, pushIfEmpty = false) {
+            if (!appState.githubToken) {
+                if (showNotification) showToast('請先輸入 GitHub Token');
                 return;
             }
             try {
-                const res = await fetch(appState.gasSyncUrl);
-                const cloudData = await res.json();
-                if (cloudData && typeof cloudData === 'object' && Object.keys(cloudData).length > 0) {
-                    const currentUrl = appState.gasSyncUrl;
-                    appState = { ...appState, ...cloudData, gasSyncUrl: currentUrl };
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                    renderAll();
-                    if (showNotification) showToast('⬇️ 已成功從雲端同步最新進度！');
-                } else if (showNotification) {
-                    showToast('雲端試算表目前為空，將自動上傳您目前的進度');
-                    pushToCloud(true);
+                const token = appState.githubToken;
+                let gistId = appState.githubGistId || await findExistingSyncGist(token);
+
+                if (!gistId) {
+                    if (pushIfEmpty) {
+                        pushToGithub(true);
+                    } else if (showNotification) {
+                        showToast('雲端尚未建立紀錄，正在為您自動建立同步筆記...');
+                        pushToGithub(true);
+                    }
+                    return;
+                }
+
+                appState.githubGistId = gistId;
+                const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+                if (!res.ok) throw new Error('無法讀取 GitHub Gist');
+                const gistData = await res.json();
+                const fileContent = gistData?.files?.[GIST_FILENAME]?.content;
+
+                if (fileContent) {
+                    const cloudData = JSON.parse(fileContent);
+                    if (cloudData && typeof cloudData === 'object') {
+                        const currentToken = appState.githubToken;
+                        appState = { ...appState, ...cloudData, githubToken: currentToken, githubGistId: gistId };
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                        renderAll();
+                        if (showNotification) showToast('⬇️ 已成功從 GitHub 同步最新修煉進度！');
+                    }
                 }
             } catch (err) {
-                if (showNotification) showToast('無法讀取雲端資料，請確認部署權限已設為「所有人」');
+                if (showNotification) showToast('⚠️ GitHub 讀取失敗，請檢查網路或 Token 權限');
             }
-        }
-
-        function copyGasCode() {
-            const codeText = document.getElementById('gas-sample-code').textContent;
-            const textarea = document.createElement('textarea');
-            textarea.value = codeText;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast('📋 已複製 Google Apps Script 程式碼！');
-        }
-
-        function exportBackupFile() {
-            const dataStr = JSON.stringify(appState, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `每日修煉定課本備份_${getEffectiveDateStr()}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('📤 已下載完整備份檔！');
-        }
-
-        function importBackupFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (imported && typeof imported === 'object') {
-                        appState = { ...appState, ...imported };
-                        saveState(true);
-                        renderAll();
-                        toggleSyncModal();
-                        showToast('📥 備份檔還原成功！所有紀錄已恢復');
-                    }
-                } catch (err) {
-                    showToast('備份檔格式錯誤，無法還原');
-                }
-            };
-            reader.readAsText(file);
         }
 
         // ==========================================
@@ -2369,6 +2384,9 @@ function doPost(e) {
             const year = calendarViewDate.getFullYear();
             const month = calendarViewDate.getMonth();
             document.getElementById('calendar-month-title').textContent = `${year}年 ${month + 1}月`;
+            const goalHintEl = document.getElementById('calendar-goal-hint');
+            const dailyGoal = appState.dailyGoal || 3;
+            if (goalHintEl) goalHintEl.textContent = dailyGoal;
 
             const firstDayOfWeek = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -2385,19 +2403,22 @@ function doPost(e) {
                 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const record = logs[dateStr];
                 const isToday = dateStr === todayStr;
+                const isGoalMet = record && (record.pagesCount || 0) >= dailyGoal;
 
-                if (record) {
+                if (isGoalMet) {
+                    // 達標（>= 每日目標頁數）：綻放小紅花 🌺
                     cellsHtml += `
-                        <div class="h-12 rounded-lg bg-azure-800 text-white flex flex-col items-center justify-center shadow-2xs relative ${isToday ? 'ring-2 ring-amber-400' : ''}">
-                            <span class="text-xs font-bold leading-none">${day}</span>
-                            <span class="text-[10px] text-azure-200 mt-1 font-medium">${record.pagesCount}頁</span>
-                        </div>`;
+                        <button type="button" onclick="selectMakeupDateFromCalendar('${dateStr}')" title="點擊補誦 ${dateStr}" class="h-12 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 flex flex-col items-center justify-center shadow-2xs hover:bg-rose-100 transition ${isToday ? 'ring-2 ring-azure-500' : ''}">
+                            <span class="text-[11px] font-bold leading-none">${day}</span>
+                            <span class="text-sm leading-none mt-0.5">🌺</span>
+                        </button>`;
                 } else {
+                    // 未達標或無紀錄：保持乾淨空白（點擊可選為補誦日期）
                     cellsHtml += `
-                        <div class="h-12 rounded-lg border ${isToday ? 'border-azure-500 bg-azure-50/50 font-bold text-azure-900' : 'border-stone-100 text-stone-500'} flex flex-col items-center justify-center">
+                        <button type="button" onclick="selectMakeupDateFromCalendar('${dateStr}')" title="點擊補誦 ${dateStr}" class="h-12 rounded-lg border ${isToday ? 'border-azure-500 bg-azure-50/50 font-bold text-azure-900' : 'border-stone-100 text-stone-500 hover:bg-stone-50'} flex flex-col items-center justify-center transition">
                             <span class="text-xs leading-none">${day}</span>
-                            <span class="text-[10px] text-transparent mt-1">-</span>
-                        </div>`;
+                            <span class="text-[10px] text-transparent mt-1">&nbsp;</span>
+                        </button>`;
                 }
             }
             gridEl.innerHTML = cellsHtml;
@@ -2425,6 +2446,7 @@ function doPost(e) {
             if (modal.classList.contains('hidden')) {
                 document.getElementById('input-daily-goal').value = appState.dailyGoal;
                 document.getElementById('input-manual-bookmark').value = appState.bookmarkedPage;
+                document.getElementById('input-chars-per-page').value = appState.charsPerPage || 250;
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             } else {
@@ -2457,7 +2479,7 @@ function doPost(e) {
 
         function importCustomSutra() {
             const rawText = document.getElementById('input-custom-sutra-text').value.trim();
-            const charsPerGrid = parseInt(document.getElementById('input-chars-per-page').value, 10) || 200;
+            const charsPerGrid = parseInt(document.getElementById('input-chars-per-page').value, 10) || 250;
 
             if (!rawText) {
                 showToast('請先貼上《大般若經》經文內容再按匯入喔！');
