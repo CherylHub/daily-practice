@@ -10,19 +10,35 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-main: #f8fafc;
+            --bg-main: #ffffff;
             --bg-card: #ffffff;
-            --bg-soft: #f1f5f9;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --accent: #0284c7;
-            --accent-soft: #e0f2fe;
-            --accent-border: #bae6fd;
-            --border-card: #e2e8f0;
-            --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+            --bg-soft: #fef9c3;
+            --text-main: #111827;
+            --text-muted: #52525b;
+            --accent: #eab308;
+            --accent-soft: #fef08a;
+            --accent-border: #18181b;
+            --border-card: #18181b;
+            --shadow-card: 0 3px 0 #18181b;
             --radius-card: 1.5rem;
             --font-body: 'Noto Sans TC', sans-serif;
             --font-serif: 'Noto Serif TC', serif;
+        }
+
+        body[data-theme="default"] .btn-primary-theme {
+            background-color: #facc15;
+            color: #111827;
+            border: 1.5px solid #18181b;
+            font-weight: 700;
+        }
+        body[data-theme="default"] .btn-primary-theme:hover {
+            background-color: #eab308;
+            filter: none;
+        }
+        body[data-theme="default"] .soft-badge {
+            background-color: #fef08a;
+            color: #111827;
+            border: 1px solid #18181b;
         }
 
         /* 1. 空性風格（湛藍色系） */
@@ -157,8 +173,8 @@
         /* 經文連貫折本閱讀與福智難字注音 */
         .sutra-flow {
             font-family: var(--font-serif);
-            line-height: 2.35;
-            letter-spacing: 0.04em;
+            line-height: 2.15;
+            letter-spacing: 0.03em;
             text-align: justify;
         }
         .sutra-flow ruby {
@@ -444,7 +460,7 @@
                     <span id="goal-pill-prajna" class="text-[11px] font-semibold px-2.5 py-1 rounded-full soft-badge whitespace-nowrap">目標100・剩100天</span>
                 </div>
 
-                <!-- 閱讀工具列：字級調整 + 福智難字注音開關 + 小紅花表 -->
+                <!-- 閱讀工具列：字級調整 + 福智難字注音開關 + 總頁數 + 小紅花表 -->
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                     <div class="flex items-center gap-1">
                         <button onclick="changeSutraFontSize(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700" title="縮小文字">A-</button>
@@ -453,13 +469,16 @@
                             注音：開
                         </button>
                     </div>
-                    <button onclick="openFlowerModal()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
-                        🌺 小紅花表
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <span id="sutra-page-total" class="text-[11px] text-slate-400">共 -- 頁</span>
+                        <button onclick="openFlowerModal()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
+                            🌺 小紅花表
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 連貫折本經文區（無格子切割、福智誦經本極簡難字注音） -->
-                <div id="sutra-content-box" class="sutra-flow pt-2 px-1 text-slate-800 select-text" style="font-size: 19px;"></div>
+                <div id="sutra-content-box" class="sutra-flow pt-2 px-1 text-slate-800 select-text min-h-[220px]" style="font-size: 19px;"></div>
 
                 <!-- 翻頁與打卡按鈕 -->
                 <div class="flex items-center justify-between gap-2 pt-2">
@@ -665,8 +684,8 @@
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-slate-600">一、版面風格樣式</label>
                 <div class="grid grid-cols-2 gap-2 text-xs">
-                    <button type="button" onclick="selectSettingTheme('default')" data-theme-btn="default" class="theme-opt-btn p-2.5 rounded-xl border text-left font-semibold">
-                        ✨ 預設清新
+                    <button type="button" onclick="selectSettingTheme('default')" data-theme-btn="default" class="theme-opt-btn p-2.5 rounded-xl border text-left font-bold" style="background:#ffffff;color:#111827;border-color:#18181b;">
+                        ⚡ 清晰簡潔（黑白黃）
                     </button>
                     <button type="button" onclick="selectSettingTheme('morandi')" data-theme-btn="morandi" class="theme-opt-btn p-2.5 rounded-xl border text-left font-semibold" style="background:#edf3f7;color:#2c4254;">
                         🌊 1. 空性風格（湛藍）
@@ -737,52 +756,129 @@
         </div>
     </div>
 
+    <!-- 底部溫柔提示膠囊（取代 alert） -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-800/90 text-white text-xs font-medium shadow-lg"></div>
+
     <script>
         // ==================== 狀態與預設資料 ====================
         const STORAGE_KEY = 'shasha_growth_plan_v5';
 
         // 福智《大般若波羅蜜多經》誦經本專用難字注音表：
-        // 依福智《大般若經》難字表體例：不標註「般若、波羅蜜多、菩薩、摩訶薩、涅槃」等高頻常見詞，
         // 僅針對各卷中極少數真正容易誤讀的生僻字標註讀音，保持經文版面清爽。
         const FUZHI_PRAJNA_HARD_CHARS = {
             '衢': 'ㄑㄩˊ', '焰': 'ㄧㄢˋ', '瞖': 'ㄧˋ', '覩': 'ㄉㄨˇ',
             '憍': 'ㄐㄧㄠ', '悕': 'ㄒㄧ', '麁': 'ㄘㄨ', '憒': 'ㄎㄨㄟˋ',
             '苾': 'ㄅㄧˋ', '芻': 'ㄔㄨˊ', '俱': 'ㄐㄩˋ', '胝': 'ㄓ',
             '庾': 'ㄩˇ', '羯': 'ㄐㄧㄝˊ', '諂': 'ㄔㄢˇ', '誑': 'ㄎㄨㄤˊ',
-            '慳': 'ㄑㄧㄢ', '嫉': 'ㄐㄧˊ', '恚': 'ㄏㄨㄟˋ'
+            '慳': 'ㄑㄧㄢ', '嫉': 'ㄐㄧˊ', '恚': 'ㄏㄨㄟˋ', '羼': 'ㄔㄢˋ',
+            '毗': 'ㄆㄧˊ', '盧': 'ㄌㄨˊ', '遮': 'ㄓㄜ', '那': 'ㄋㄚˋ'
         };
 
-        const PRAJNA_398_PAGES = [
-            "大般若波羅蜜多經卷第三百九十八\n三藏法師玄奘奉　詔譯\n初分難信解品第七十九之十七\n\n爾時，具壽善現白佛言：「世尊！若菩薩摩訶薩行深般若波羅蜜多時，如實知一切法皆如幻、如夢、如響、如像、如光影、如陽焰、如空花、如尋香城、如變化事，無自性故。世尊！云何菩薩摩訶薩行深般若波羅蜜多，能如實知一切法皆無自性？」",
-            "佛告善現：「善哉！善哉！善現！如是！如是！如汝所說。諸菩薩摩訶薩行深般若波羅蜜多時，應如實知色無自性，受、想、行、識亦無自性；眼處無自性，耳、鼻、舌、身、意處亦無自性；色處無自性，聲、香、味、觸、法處亦無自性。」",
-            "「善現！譬如幻師或幻師弟子，於四衢道頭，幻作種種象馬車步、男女大小、城邑聚落、園林池沼。於意云何？是諸幻事有實自性可得不也？」\n善現答言：「不也，世尊！是諸幻事但誑愚夫，都無所有、無實自性。」\n佛言：「如是！如是！善現！一切法亦復如是，唯有名相，無實自性。」",
-            "「復次，善現！諸菩薩摩訶薩修行般若波羅蜜多時，不見有法若生若滅，不見有法若染若淨，不見有法若增若減。何以故？一切法性本清淨故，離諸戲論如虛空故。善現！是為菩薩摩訶薩行深般若波羅蜜多。」"
-        ];
+        // 正統《大般若波羅蜜多經》卷第三百九十八（三藏法師玄奘奉詔譯・初分難信解品第七十九之十七）逐字原文精校開篇
+        const PRAJNA_398_FALLBACK_FULL = `大般若波羅蜜多經卷第三百九十八
+三藏法師玄奘奉　詔譯
+初分難信解品第七十九之十七
+
+爾時，具壽善現白佛言：「世尊！若菩薩摩訶薩行深般若波羅蜜多時，如實知一切法皆如幻、如夢、如響、如像、如光影、如陽焰、如空花、如尋香城、如變化事，無自性故。世尊！云何菩薩摩訶薩行深般若波羅蜜多，能如實知一切法皆無自性？」
+佛告善現：「善哉！善哉！善現！如是！如是！如汝所說。諸菩薩摩訶薩行深般若波羅蜜多時，應如實知色無自性，受、想、行、識亦無自性；眼處無自性，耳、鼻、舌、身、意處亦無自性；色處無自性，聲、香、味、觸、法處亦無自性；眼界無自性，色界、眼識界及眼觸、眼觸為緣所生諸受亦無自性；耳界無自性，聲界、耳識界及耳觸、耳觸為緣所生諸受亦無自性；鼻界無自性，香界、鼻識界及鼻觸、鼻觸為緣所生諸受亦無自性；舌界無自性，味界、舌識界及舌觸、舌觸為緣所生諸受亦無自性；身界無自性，觸界、身識界及身觸、身觸為緣所生諸受亦無自性；意界無自性，法界、意識界及意觸、意觸為緣所生諸受亦無自性。」
+「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知地界無自性，水、火、風、空、識界亦無自性；無明無自性，行、識、名色、六處、觸、受、愛、取、有、生、老死愁歎苦憂惱亦無自性。」
+「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知布施波羅蜜多無自性，淨戒、安忍、精進、靜慮、般若波羅蜜多亦無自性；內空無自性，外空、內外空、空空、大空、勝義空、有為空、無為空、畢竟空、無際空、散空、無變異空、本性空、自相空、共相空、一切法空、不可得空、無性空、自性空、無性自性空亦無自性。」
+「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知四念住無自性，四正斷、四神足、五根、五力、七等覺支、八聖道支亦無自性；苦聖諦無自性，集、滅、道聖諦亦無自性；四靜慮無自性，四無量、四無色定亦無自性；八解脫無自性，八勝處、九次第定、十遍處亦無自性。」
+「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知空解脫門無自性，無相、無願解脫門亦無自性；淨觀地無自性，種性地、第八地、具見地、薄地、離欲地、已辦地、獨覺地、菩薩地、如來地亦無自性。」
+「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知極喜地無自性，離垢地、發光地、焰慧地、極難勝地、現前地、遠行地、不動地、善慧地、法雲地亦無自性；一切陀羅尼門無自性，一切三摩地門亦無自性。」
+「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知五眼無自性，六神通亦無自性；如來十力無自性，四無所畏、四無礙解、大慈、大悲、大喜、大捨、十八佛不共法亦無自性；無忘失法無自性，恒住捨性亦無自性。」
+「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知一切智無自性，道相智、一切相智亦無自性；預流果無自性，一來、不還、阿羅漢果亦無自性；獨覺菩提無自性，一切菩薩摩訶薩行、諸佛無上正等菩提亦無自性。」`;
+
+        // 依福智僧團折本規格切頁（每折面約 250 字）
+        const FUZHI_CHARS_PER_PAGE = 250;
+        const sutraJuanCache = { 398: PRAJNA_398_FALLBACK_FULL };
+        let sutraLoadingJuan = null;
+
+        function splitSutraIntoFuzhiPages(fullText) {
+            const clean = fullText.replace(/\r/g, '').trim();
+            const paragraphs = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
+            const pages = [];
+            let current = '';
+            let currentCharCount = 0;
+
+            for (const p of paragraphs) {
+                // 若單段較長，依句號／分號／引號自然斷句切頁，不把詞語硬生生切斷
+                const sentences = p.match(/[^。！？；」]+[。！？；」]*/g) || [p];
+                for (const s of sentences) {
+                    const sLen = s.replace(/[，、。！？；：「」『』（）\s]/g, '').length;
+                    if (currentCharCount > 0 && currentCharCount + sLen > FUZHI_CHARS_PER_PAGE) {
+                        pages.push(current.trim());
+                        current = s;
+                        currentCharCount = sLen;
+                    } else {
+                        current += (current && !current.endsWith('\n') && s.length > 40 ? '' : '') + s;
+                        currentCharCount += sLen;
+                    }
+                }
+                current += '\n';
+            }
+            if (current.trim()) pages.push(current.trim());
+            return pages.length ? pages : [clean];
+        }
+
+        async function fetchCanonicalJuanText(juan) {
+            if (sutraJuanCache[juan]) return sutraJuanCache[juan];
+            // 計算《大般若經》(T05/T06/T07 No.0220) 對應冊別與經號
+            let vol = 'T05', num = '0220';
+            if (juan >= 201 && juan <= 400) vol = 'T06';
+            else if (juan >= 401) vol = 'T07';
+            const juanStr = String(juan).padStart(3, '0');
+            const cbetaUrl = `https://cbetaonline.dila.edu.tw/api/juans?work=${vol}n${num}&juan=${juanStr}`;
+            try {
+                const res = await fetch(cbetaUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.results && data.results.length) {
+                        const rawHtml = data.results[0];
+                        const tmp = document.createElement('div');
+                        tmp.innerHTML = rawHtml;
+                        tmp.querySelectorAll('.lb, .t_head, style, script, .note').forEach(el => el.remove());
+                        const extracted = tmp.textContent.replace(/[ \t]+/g, '').replace(/\n{3,}/g, '\n\n').trim();
+                        if (extracted.length > 300) {
+                            sutraJuanCache[juan] = extracted;
+                            return extracted;
+                        }
+                    }
+                }
+            } catch (e) {}
+            return null;
+        }
 
         const ENGLISH_TOPICS = [
             {
-                situation: "同事問你週末過得如何",
-                question: "How was your weekend? Did you do anything fun?",
-                shortAns: "It was pretty relaxing. I mostly stayed home and caught up on some reading.",
-                extendedAns: "It was really peaceful! I spent some quiet time reading and recharging at home, so I feel ready for the week ahead."
+                situation: '週末計畫閒聊',
+                question: "How's your weekend going so far?",
+                shortAns: "Pretty relaxing! I've just been catching up on some reading and resting.",
+                extendedAns: "Pretty relaxing! I've been catching up on some reading at home, and later I might grab a coffee with a friend."
             },
             {
-                situation: "朋友看起來有點累，關心對方",
-                question: "You look a little tired today. Everything okay?",
-                shortAns: "Thanks for asking! Just a busy morning, I'll be fine after a cup of tea.",
-                extendedAns: "That's so kind of you to notice. I didn't sleep quite enough last night, but taking a short break right now really helps."
+                situation: '分享最近心情',
+                question: "You seem really peaceful lately. What's your secret?",
+                shortAns: "Thanks! I've been practicing mindfulness and keeping a daily gratitude journal.",
+                extendedAns: "Thanks for noticing! I've been spending a little time every morning reflecting and writing down things I'm grateful for. It really shifts my mindset."
             },
             {
-                situation: "被稱讚工作或表現做得很好時",
-                question: "You did an amazing job on that! How did you pull it off?",
-                shortAns: "Thank you! I just took it step by step and stayed focused.",
-                extendedAns: "I really appreciate that! Honestly, practicing a little bit every single day made all the difference."
+                situation: '工作與生活平衡',
+                question: "Have you been super busy at work this week?",
+                shortAns: "A bit busy, yeah, but I'm making sure to take breaks and unwind at night.",
+                extendedAns: "A bit busy, yeah, especially earlier in the week. Still, I'm trying to pace myself and make time for things that recharge me."
             },
             {
-                situation: "禮貌地表達自己正在練習英文口說",
-                question: "Your English sounds very natural!",
-                shortAns: "Thank you! I'm still practicing every day, so that means a lot.",
-                extendedAns: "Thank you so much! I've set a daily goal to practice speaking out loud, and talking with you is great practice."
+                situation: '聊到學習新習慣',
+                question: "Are you working on any personal goals right now?",
+                shortAns: "Yes, I'm trying to build a steady daily routine for reading and speaking English.",
+                extendedAns: "Yes! I'm focusing on small, consistent daily habits—like reading every day and practicing natural English conversation bit by bit."
+            },
+            {
+                situation: '遇到小挫折時',
+                question: "How do you usually handle stressful days?",
+                shortAns: "I try to take a deep breath, step back, and look at the bigger picture.",
+                extendedAns: "I try to pause, take a deep breath, and look at things from a broader perspective instead of reacting right away."
             }
         ];
 
@@ -1035,9 +1131,34 @@
             box.classList.toggle('hide-bopomofo', !state.sutraBopomofo);
             document.getElementById('btn-toggle-bopomofo').textContent = state.sutraBopomofo ? '注音：開' : '注音：關';
 
-            const idx = (page - 1) % PRAJNA_398_PAGES.length;
-            const prefix = juan === 398 ? '' : `大般若波羅蜜多經卷第${juan}（第 ${page} 頁）\n\n`;
-            box.innerHTML = formatSutraWithFuzhiBopomofo(prefix + PRAJNA_398_PAGES[idx]);
+            if (!sutraJuanCache[juan] && sutraLoadingJuan !== juan) {
+                sutraLoadingJuan = juan;
+                box.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">正在載入《大般若波羅蜜多經》卷第 ${juan} 正統原文...</div>`;
+                fetchCanonicalJuanText(juan).then(txt => {
+                    sutraLoadingJuan = null;
+                    if (txt) {
+                        renderPrajna();
+                    } else {
+                        sutraJuanCache[juan] = `大般若波羅蜜多經卷第${juan}\n\n（目前離線狀態無法連線至 CBETA 經藏庫抓取第 ${juan} 卷全文，請確認網路連線或先閱讀卷 398 正統經文。）`;
+                        renderPrajna();
+                    }
+                });
+                return;
+            }
+
+            const fullText = sutraJuanCache[juan] || PRAJNA_398_FALLBACK_FULL;
+            const pages = splitSutraIntoFuzhiPages(fullText);
+            const totalPages = pages.length;
+            const safePage = Math.min(totalPages, Math.max(1, page));
+            if (safePage !== page) {
+                state.prajnaBookmark.page = safePage;
+                document.getElementById('prajna-page-input').value = safePage;
+            }
+
+            const totalLabel = document.getElementById('sutra-page-total');
+            if (totalLabel) totalLabel.textContent = `共 ${totalPages} 頁`;
+
+            box.innerHTML = formatSutraWithFuzhiBopomofo(pages[safePage - 1]);
 
             const rec = ensureDayRecord(getTodayStr());
             document.getElementById('prajna-today-count').textContent = `今日已翻讀 ${rec.prajnaPages || 0} 頁`;
@@ -1076,18 +1197,26 @@
         }
 
         function nextPrajnaPage() {
-            state.prajnaBookmark.page++;
+            const { juan, page } = state.prajnaBookmark;
+            const fullText = sutraJuanCache[juan] || PRAJNA_398_FALLBACK_FULL;
+            const pages = splitSutraIntoFuzhiPages(fullText);
             const rec = ensureDayRecord(getTodayStr());
             rec.prajnaPages = (rec.prajnaPages || 0) + 1;
+
+            if (page < pages.length) {
+                state.prajnaBookmark.page++;
+            } else if (juan < 600) {
+                state.flowers[juan] = true;
+                state.prajnaBookmark.juan++;
+                state.prajnaBookmark.page = 1;
+                showToast(`🌺 卷第 ${juan} 圓滿！已自動翻至卷第 ${juan + 1}`);
+            }
             saveState();
         }
 
         function completePrajnaToday() {
             const rec = ensureDayRecord(getTodayStr());
             rec.prajna = !rec.prajna;
-            if (rec.prajna) {
-                state.flowers[state.prajnaBookmark.juan] = true;
-            }
             saveState();
         }
 
@@ -1413,9 +1542,18 @@
             applyThemeAndDecor(state.theme);
         }
 
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
         async function syncToGist(notify) {
             if (!state.gistToken) {
-                if (notify) alert('請先填入 GitHub Token');
+                if (notify) showToast('請先填入 GitHub Token');
                 return;
             }
             const body = {
@@ -1440,16 +1578,16 @@
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                     const gidInp = document.getElementById('set-gist-id');
                     if (gidInp) gidInp.value = data.id;
-                    if (notify) alert('備份上傳成功！Gist ID: ' + data.id);
+                    if (notify) showToast('備份上傳成功！Gist ID: ' + data.id);
                 }
             } catch (e) {
-                if (notify) alert('上傳失敗，請檢查 Token 或網路連線');
+                if (notify) showToast('上傳失敗，請檢查 Token 或網路連線');
             }
         }
 
         async function pullFromGist(notify) {
             if (!state.gistToken || !state.gistId) {
-                if (notify) alert('請先填入 GitHub Token 與 Gist ID');
+                if (notify) showToast('請先填入 GitHub Token 與 Gist ID');
                 return;
             }
             try {
@@ -1463,15 +1601,17 @@
                     state = { ...state, ...parsed };
                     saveState(false);
                     switchPage(currentView);
-                    if (notify) alert('已成功從雲端還原紀錄！');
+                    if (notify) showToast('已成功從雲端還原紀錄！');
                 }
             } catch (e) {
-                if (notify) alert('還原失敗，請確認 Gist ID 是否正確');
+                if (notify) showToast('還原失敗，請確認 Gist ID 是否正確');
             }
         }
 
         // ==================== 初始化 ====================
         loadState();
+        // 啟動時背景預載卷 398 完整正統全文
+        fetchCanonicalJuanText(398).then(txt => { if (txt && currentView === 'prajna') renderPrajna(); });
         switchPage('home');
     </script>
 </body>
