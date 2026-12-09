@@ -15,9 +15,14 @@ const DEFAULT_STATE = {
     dailyGoalConfirmedDate: "",
     totalStars: 0,
     sutra: {
+        currentVolume: 401,
         lastReadPage: 1,
         dailyStartPage: 1,
-        todayGoalPages: 5
+        todayGoalPages: 4,
+        todayCompletedPages: 0,
+        lastResetDate: TODAY_STR,
+        fontScale: 100,
+        showBopomofo: true
     },
     wisdom: {
         wisdom1: { title: "廣論課", lastNoteDate: "", progress: 40, teacherPoints: "1. 聽聞軌理：斷器三過、具六想。\n2. 思惟修習所聞法義。", note: "" },
@@ -72,6 +77,12 @@ function loadWhaleState() {
             state.awareness.items.forEach(i => i.todayCount = 0);
             saveWhaleState(state);
         }
+        if (state.sutra.lastResetDate !== TODAY_STR) {
+            state.sutra.lastResetDate = TODAY_STR;
+            state.sutra.todayCompletedPages = 0;
+            state.sutra.dailyStartPage = state.sutra.lastReadPage || 1;
+            saveWhaleState(state);
+        }
         return state;
     } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -85,7 +96,7 @@ function calculateAllPcts(state) {
     const jianPct = Math.round((wDone / wKeys.length) * 100);
 
     // 2. 方（日日般若 + 日日覺察 + 日日皈依 + 日日祈求）
-    const readToday = Math.max(0, state.sutra.lastReadPage - state.sutra.dailyStartPage);
+    const readToday = state.sutra.todayCompletedPages || 0;
     const sutraRatio = Math.min(1, readToday / Math.max(1, state.sutra.todayGoalPages));
     const totalAw = state.awareness.items.reduce((s, i) => s + (i.todayCount || 0), 0);
     const awRatio = Math.min(1, totalAw / Math.max(1, state.awareness.todayGoalCount));
