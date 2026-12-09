@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>日日般若・大般若經讀誦 - 鯨鯨成長計畫</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="./shared-sync.js"></script>
     <style>
@@ -18,114 +19,281 @@
         .sketch-card {
             background-color: #ffffff;
             border: 2.5px solid #3d4451;
-            border-radius: 26px;
-            box-shadow: 0 5px 0 #3d4451;
+            border-radius: 22px;
+            box-shadow: 0 4px 0 #3d4451;
         }
         .sketch-btn {
             border: 2px solid #3d4451;
-            box-shadow: 0 3px 0 #3d4451;
+            box-shadow: 0 2px 0 #3d4451;
             transition: all 0.1s ease;
         }
         .sketch-btn:active {
             transform: translateY(2px);
-            box-shadow: 0 1px 0 #3d4451;
+            box-shadow: 0 0 0 #3d4451;
         }
-        .circle-progress {
-            transition: stroke-dashoffset 0.5s ease;
-            transform: rotate(-90deg);
-            transform-origin: 50% 50%;
+        /* 疊加在 PDF 罕見字正上方的注音標籤 */
+        .bopo-pin {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            background: rgba(255, 251, 235, 0.94);
+            color: #d9480f;
+            border: 1px solid #f59f00;
+            border-radius: 4px;
+            padding: 0 3px;
+            font-weight: 900;
+            line-height: 1.15;
+            white-space: nowrap;
+            pointer-events: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
         }
-        ruby { ruby-position: over; ruby-align: center; }
-        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
-        .hide-bopomofo rt { visibility: hidden; }
+        .hide-bopo .bopo-pin {
+            display: none;
+        }
     </style>
 </head>
-<body class="min-h-screen pb-14">
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
+<body class="min-h-screen pb-10">
+    <!-- 精簡手機頂部導覽 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-3 py-2">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <a href="./merit.html" class="px-3 py-1.5 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542]">← 功德總覽</a>
-            <div class="text-xs font-black text-[#57606f] truncate">日日般若・大般若經讀誦</div>
-            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+            <a href="./merit.html" class="px-2.5 py-1 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542] shrink-0">← 功德</a>
+            <div class="text-xs sm:text-sm font-black text-[#2f3542] truncate">📖 日日般若</div>
+            <a href="./index.html" class="px-2.5 py-1 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309] shrink-0">🏠 主頁</a>
         </div>
     </header>
 
-    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
-        
-        <section class="sketch-card p-5 space-y-4">
-            <div class="bg-[#fdf9e7] p-3.5 rounded-2xl border-2 border-[#3d4451] flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs space-y-0.5">
-                    <div>上次讀到：<strong id="prevPage" class="text-[#2f3542]">第 1 頁</strong></div>
-                    <div class="text-[#1d4ed8] font-extrabold">今日目標：<span id="goalPages">5</span> 頁（至第 <span id="targetEnd">6</span> 頁）</div>
+    <main class="max-w-lg mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
+        <!-- 極簡雙列控制列（手機版單手輕鬆操作） -->
+        <section class="sketch-card p-2.5 sm:p-3 bg-[#fdf9e7] space-y-2">
+            <!-- 第一列：卷數、頁數切換 ＋ 今日預計頁數 -->
+            <div class="flex items-center justify-between gap-1 text-xs">
+                <div class="flex items-center gap-1">
+                    <span class="font-black">卷</span>
+                    <input id="inVol" type="number" min="1" class="w-12 sm:w-14 px-1 py-1 rounded-lg border-2 border-[#3d4451] text-center font-black bg-white">
+                    <span class="font-black ml-0.5">頁</span>
+                    <input id="inPage" type="number" min="1" class="w-12 sm:w-14 px-1 py-1 rounded-lg border-2 border-[#3d4451] text-center font-black bg-white">
+                    <button onclick="applyJump()" class="sketch-btn px-2 py-1 rounded-lg bg-white font-black text-[11px]">切換</button>
                 </div>
-                <div class="flex items-center gap-2">
-                    <input id="curPageInput" type="number" min="1" class="w-20 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] text-center font-black text-sm">
-                    <button onclick="savePage()" class="sketch-btn px-3 py-1.5 rounded-xl bg-[#ffd43b] text-xs font-black">記錄頁碼</button>
+                <div class="px-2 py-1 rounded-lg bg-[#dbeafe] border border-[#93c5fd] text-[11px] sm:text-xs font-black text-[#1d4ed8] shrink-0">
+                    今日 <span id="donePages">0</span>/<span id="goalPages">4</span> 頁
                 </div>
             </div>
 
-            <!-- 自動載入 GitHub 根目錄的 ./sutra.pdf，同時支援本機選取備援 -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="font-black text-[#2f3542]">📄 經文閱讀器（預設讀取 GitHub <code>./sutra.pdf</code>）</span>
-            <!-- 自動讀取 GitHub 根目錄的 ./rare-words.pdf -->
-            <div class="bg-[#fff9db] p-3.5 rounded-2xl border-2 border-[#f59f00]/60 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-black text-[#b45309]">🔍 罕見字注音表 PDF（讀取 <code>./rare-words.pdf</code>）</span>
-                    <div class="flex items-center gap-2">
-                        <button onclick="toggleRarePdf()" id="rareToggleBtn" class="px-2.5 py-1 rounded-lg bg-[#2f3542] text-white text-[11px] font-bold">展開罕見字表</button>
-                        <label class="text-[#b45309] text-[11px] font-bold underline cursor-pointer">
-                            改選本機 PDF
-                            <input type="file" accept="application/pdf" onchange="loadLocalRarePdf(event)" class="hidden">
-                        </label>
-                    </div>
+            <!-- 第二列：字型縮放、注音開關、完成這頁 -->
+            <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-[#e9e2ce]">
+                <div class="flex items-center gap-1">
+                    <button onclick="changeFont(-10)" class="px-2 py-1 rounded-lg bg-white border-2 border-[#3d4451] text-xs font-black">A-</button>
+                    <button onclick="changeFont(10)" class="px-2 py-1 rounded-lg bg-white border-2 border-[#3d4451] text-xs font-black">A+</button>
+                    <button onclick="toggleBopomofoMode()" id="bopoBtn" class="px-2.5 py-1 rounded-lg bg-[#fff3bf] border-2 border-[#3d4451] text-xs font-black text-[#b45309]">注音：開</button>
                 </div>
-                <div id="rarePdfContainer" class="hidden space-y-2">
-                    <iframe id="rarePdfViewer" src="./rare-words.pdf" class="w-full h-80 rounded-xl border border-[#3d4451] bg-white"></iframe>
+                <button onclick="completeCurrentPage()" class="sketch-btn px-3 py-1.5 rounded-xl bg-[#22c55e] text-white text-xs font-black shrink-0">
+                    ✓ 完成這頁
+                </button>
+            </div>
+        </section>
+
+        <!-- 經文 PDF 閱讀器（注音直接疊加顯示在經文罕見字正上方，無多餘區塊） -->
+        <section class="sketch-card overflow-hidden bg-white">
+            <div id="pdfScrollContainer" class="w-full overflow-x-auto bg-white">
+                <div id="pdfStage" class="relative mx-auto">
+                    <canvas id="pdfCanvas" class="block w-full h-auto"></canvas>
+                    <div id="bopoOverlay" class="absolute inset-0 pointer-events-none"></div>
                 </div>
+            </div>
+            <div id="pdfLoadingHint" class="p-6 text-center text-xs font-bold text-[#747d8c]">
+                正在載入《大般若經》第 <span id="loadingPageNum">1</span> 頁...
             </div>
         </section>
     </main>
 
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
 
     <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // 內建大般若經罕見字注音字典（直接比對經文並將注音疊在生字正上方）
+        const RARE_DICT = {
+            "縹": "ㄆㄧㄠˇ", "窣": "ㄙㄨˋ", "蠱": "ㄍㄨˇ", "魅": "ㄇㄟˋ", "魍": "ㄨㄤˇ",
+            "魎": "ㄌㄧㄤˇ", "旃": "ㄓㄢ", "咄": "ㄉㄨㄛˋ", "捺": "ㄋㄚˋ", "馥": "ㄈㄨˋ",
+            "苾": "ㄅㄧˋ", "芻": "ㄔㄨˊ", "鄔": "ㄨ", "跏": "ㄐㄧㄚ", "趺": "ㄈㄨ",
+            "殑": "ㄑㄧㄥˊ", "伽": "ㄑㄧㄝˊ", "涅": "ㄋㄧㄝˋ", "槃": "ㄆㄢˊ", "薩": "ㄙㄚˋ",
+            "埵": "ㄉㄨㄛˇ", "般": "ㄅㄛ", "若": "ㄖㄜˇ", "波": "ㄅㄛ", "羅": "ㄌㄨㄛˊ",
+            "蜜": "ㄇㄧˋ", "多": "ㄉㄨㄛ", "梵": "ㄈㄢˋ", "釋": "ㄕˋ", "迦": "ㄐㄧㄚ",
+            "牟": "ㄇㄡˊ", "尼": "ㄋㄧˊ", "舍": "ㄕㄜˋ", "利": "ㄌㄧˋ", "弗": "ㄈㄨˊ",
+            "須": "ㄒㄩ", "菩": "ㄆㄨˊ", "提": "ㄊㄧˊ", "阿": "ㄚ", "耨": "ㄋㄡˋ",
+            "藐": "ㄇㄧㄠˇ", "菩": "ㄆㄨˊ", "提": "ㄊㄧˊ", "陀": "ㄊㄨㄛˊ", "羅": "ㄌㄨㄛˊ",
+            "尼": "ㄋㄧˊ", "懺": "ㄔㄢˋ", "悔": "ㄏㄨㄟˇ", "瞻": "ㄓㄢ", "仰": "ㄧㄤˇ",
+            "踊": "ㄩㄥˇ", "躍": "ㄩㄝˋ", "諦": "ㄉㄧˋ", "聽": "ㄊㄧㄥ", "譬": "ㄆㄧˋ",
+            "喻": "ㄩˋ", "刹": "ㄔㄚˋ", "那": "ㄋㄚˋ", "劫": "ㄐㄧㄝˊ", "恒": "ㄏㄥˊ",
+            "沙": "ㄕㄚ", "竭": "ㄐㄧㄝˊ", "羅": "ㄌㄨㄛˊ", "毗": "ㄆㄧˊ", "盧": "ㄌㄨˊ",
+            "遮": "ㄓㄜ", "那": "ㄋㄚˋ", "彌": "ㄇㄧˊ", "勒": "ㄌㄜˋ", "文": "ㄨㄣˊ",
+            "殊": "ㄕㄨ", "師": "ㄕ", "利": "ㄌㄧˋ", "普": "ㄆㄨˇ", "賢": "ㄒㄧㄢˊ",
+            "觀": "ㄍㄨㄢ", "自": "ㄗˋ", "在": "ㄗㄞˋ", "勢": "ㄕˋ", "至": "ㄓˋ",
+            "閻": "ㄧㄢˊ", "浮": "ㄈㄨˊ", "提": "ㄊㄧˊ", "鬱": "ㄩˋ", "單": "ㄉㄢ",
+            "越": "ㄩㄝˋ", "弗": "ㄈㄨˊ", "婆": "ㄆㄛˊ", "提": "ㄊㄧˊ", "瞿": "ㄑㄩˊ",
+            "耶": "ㄧㄝ", "尼": "ㄋㄧˊ", "須": "ㄒㄩ", "彌": "ㄇㄧˊ", "山": "ㄕㄢ",
+            "鐵": "ㄊㄧㄝˇ", "圍": "ㄨㄟˊ", "金": "ㄐㄧㄣ", "剛": "ㄍㄤ", "輪": "ㄌㄨㄣˊ",
+            "醯": "ㄒㄧ", "羅": "ㄌㄨㄛˊ", "栴": "ㄓㄢ", "檀": "ㄊㄢˊ", "沈": "ㄔㄣˊ",
+            "水": "ㄕㄨㄟˇ", "香": "ㄒㄧㄤ", "末": "ㄇㄛˋ", "塗": "ㄊㄨˊ", "燒": "ㄕㄠ",
+            "瓔": "ㄧㄥ", "珞": "ㄌㄨㄛˋ", "幢": "ㄔㄨㄤˊ", "幡": "ㄈㄢ", "寶": "ㄅㄠˇ",
+            "蓋": "ㄍㄞˋ", "伎": "ㄐㄧˋ", "樂": "ㄩㄝˋ", "歌": "ㄍㄜ", "頌": "ㄙㄨㄥˋ"
+        };
+
+        const state = loadWhaleState();
+        let pdfDoc = null;
+        let renderTask = null;
+
         function showToast(msg) {
             const el = document.getElementById('toast');
             el.textContent = msg;
             el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2500);
+            setTimeout(() => el.classList.add('hidden'), 2200);
         }
-        
-        const state = loadWhaleState();
-        const p = state.sutra.lastReadPage || 1;
-        document.getElementById('prevPage').textContent = '第 ' + p + ' 頁';
-        document.getElementById('goalPages').textContent = state.sutra.todayGoalPages;
-        document.getElementById('targetEnd').textContent = state.sutra.dailyStartPage + state.sutra.todayGoalPages;
-        document.getElementById('curPageInput').value = p;
-        document.getElementById('pdfViewer').src = './sutra.pdf#page=' + p;
 
-        function savePage() {
-            const np = Math.max(1, parseInt(document.getElementById('curPageInput').value) || 1);
+        function updateToolbarUI() {
+            const v = state.sutra.currentVolume || 401;
+            const p = state.sutra.lastReadPage || 1;
+            const done = state.sutra.todayCompletedPages || 0;
+            const goal = state.sutra.todayGoalPages || 4;
+            const scale = state.sutra.fontScale || 100;
+            const showBopo = state.sutra.showBopomofo !== false;
+
+            document.getElementById('inVol').value = v;
+            document.getElementById('inPage').value = p;
+            document.getElementById('donePages').textContent = done;
+            document.getElementById('goalPages').textContent = goal;
+
+            const stage = document.getElementById('pdfStage');
+            stage.style.width = scale + '%';
+
+            const bopoBtn = document.getElementById('bopoBtn');
+            const overlay = document.getElementById('bopoOverlay');
+            if (showBopo) {
+                bopoBtn.textContent = '注音：開';
+                bopoBtn.className = 'px-2.5 py-1 rounded-lg bg-[#fff3bf] border-2 border-[#3d4451] text-xs font-black text-[#b45309]';
+                overlay.classList.remove('hide-bopo');
+            } else {
+                bopoBtn.textContent = '注音：關';
+                bopoBtn.className = 'px-2.5 py-1 rounded-lg bg-[#f1f5f9] border-2 border-[#3d4451] text-xs font-black text-[#64748b]';
+                overlay.classList.add('hide-bopo');
+            }
+        }
+
+        async function renderPdfPage(pageNum) {
+            const hint = document.getElementById('pdfLoadingHint');
+            document.getElementById('loadingPageNum').textContent = pageNum;
+            hint.classList.remove('hidden');
+
+            try {
+                if (!pdfDoc) {
+                    pdfDoc = await pdfjsLib.getDocument('./sutra.pdf').promise;
+                }
+                const targetPage = Math.min(Math.max(1, pageNum), pdfDoc.numPages);
+                if (targetPage !== pageNum) {
+                    state.sutra.lastReadPage = targetPage;
+                    document.getElementById('inPage').value = targetPage;
+                    saveWhaleState(state);
+                }
+
+                const page = await pdfDoc.getPage(targetPage);
+                const containerWidth = document.getElementById('pdfScrollContainer').clientWidth || 360;
+                const baseViewport = page.getViewport({ scale: 1 });
+                // 高解析度渲染（兼顧手機清晰度與注音精準定位）
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const cssScale = containerWidth / baseViewport.width;
+                const viewport = page.getViewport({ scale: cssScale * dpr });
+
+                const canvas = document.getElementById('pdfCanvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                if (renderTask) {
+                    try { renderTask.cancel(); } catch (e) {}
+                }
+                renderTask = page.render({ canvasContext: ctx, viewport: viewport });
+                await renderTask.promise;
+
+                // 解析文字層座標，直接將注音疊加在罕見字正上方
+                const textContent = await page.getTextContent();
+                const overlay = document.getElementById('bopoOverlay');
+                overlay.innerHTML = '';
+
+                const unscaledW = baseViewport.width;
+                const unscaledH = baseViewport.height;
+
+                textContent.items.forEach(item => {
+                    const str = item.str;
+                    if (!str) return;
+                    // item.transform = [scaleX, skewY, skewX, scaleY, x, y]（PDF座標原點在左下角）
+                    const tx = item.transform[4];
+                    const ty = item.transform[5];
+                    const fontHeight = Math.hypot(item.transform[2], item.transform[3]) || 12;
+                    const charW = (item.width || (fontHeight * str.length)) / Math.max(1, str.length);
+
+                    for (let i = 0; i < str.length; i++) {
+                        const ch = str[i];
+                        const bopo = RARE_DICT[ch];
+                        if (bopo) {
+                            const charCenterX = tx + charW * (i + 0.5);
+                            const charTopY = unscaledH - (ty + fontHeight * 0.85);
+                            const leftPct = (charCenterX / unscaledW) * 100;
+                            const topPct = (charTopY / unscaledH) * 100;
+
+                            const pin = document.createElement('span');
+                            pin.className = 'bopo-pin';
+                            pin.textContent = bopo;
+                            pin.style.left = leftPct + '%';
+                            pin.style.top = Math.max(0.5, topPct) + '%';
+                            pin.style.fontSize = Math.max(8, Math.round((fontHeight / unscaledW) * containerWidth * 0.42)) + 'px';
+                            overlay.appendChild(pin);
+                        }
+                    }
+                });
+
+                hint.classList.add('hidden');
+            } catch (err) {
+                hint.innerHTML = '⚠️ 無法載入 <code>./sutra.pdf</code>，請確認檔案已上傳至 GitHub 根目錄。';
+            }
+        }
+
+        function applyJump() {
+            const nv = Math.max(1, parseInt(document.getElementById('inVol').value) || 401);
+            const np = Math.max(1, parseInt(document.getElementById('inPage').value) || 1);
+            state.sutra.currentVolume = nv;
             state.sutra.lastReadPage = np;
             saveWhaleState(state);
-            document.getElementById('prevPage').textContent = '第 ' + np + ' 頁';
-            showToast('已記錄讀至第 ' + np + ' 頁！');
+            updateToolbarUI();
+            renderPdfPage(np);
+            showToast(`第 ${nv} 卷・第 ${np} 頁`);
         }
-        function loadLocalPdf(e) {
-            const f = e.target.files[0]; if (!f) return;
-            document.getElementById('pdfViewer').src = URL.createObjectURL(f) + '#page=' + (state.sutra.lastReadPage || 1);
+
+        function completeCurrentPage() {
+            state.sutra.todayCompletedPages = (state.sutra.todayCompletedPages || 0) + 1;
+            state.sutra.lastReadPage = (state.sutra.lastReadPage || 1) + 1;
+            saveWhaleState(state);
+            updateToolbarUI();
+            renderPdfPage(state.sutra.lastReadPage);
+            document.getElementById('pdfScrollContainer').scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`已完成 ${state.sutra.todayCompletedPages}/${state.sutra.todayGoalPages} 頁！`);
         }
-        function loadLocalRarePdf(e) {
-            const f = e.target.files[0]; if (!f) return;
-            document.getElementById('rarePdfViewer').src = URL.createObjectURL(f);
-            document.getElementById('rarePdfContainer').classList.remove('hidden');
-            document.getElementById('rareToggleBtn').textContent = '收合罕見字表';
+
+        function changeFont(delta) {
+            const nextScale = Math.min(180, Math.max(100, (state.sutra.fontScale || 100) + delta));
+            state.sutra.fontScale = nextScale;
+            saveWhaleState(state);
+            updateToolbarUI();
+            showToast(`經文縮放：${nextScale}%`);
         }
-        function toggleRarePdf() {
-            const box = document.getElementById('rarePdfContainer');
-            const isHidden = box.classList.toggle('hidden');
-            document.getElementById('rareToggleBtn').textContent = isHidden ? '展開罕見字表' : '收合罕見字表';
+
+        function toggleBopomofoMode() {
+            state.sutra.showBopomofo = !(state.sutra.showBopomofo !== false);
+            saveWhaleState(state);
+            updateToolbarUI();
         }
+
+        updateToolbarUI();
+        renderPdfPage(state.sutra.lastReadPage || 1);
     </script>
 </body>
 </html>
