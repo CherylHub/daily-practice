@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日日般若・大般若經讀誦 - 鯨鯨成長計畫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="./shared-sync.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #fdf9e7;
+            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #2f3542;
+        }
+        .sketch-card {
+            background-color: #ffffff;
+            border: 2.5px solid #3d4451;
+            border-radius: 26px;
+            box-shadow: 0 5px 0 #3d4451;
+        }
+        .sketch-btn {
+            border: 2px solid #3d4451;
+            box-shadow: 0 3px 0 #3d4451;
+            transition: all 0.1s ease;
+        }
+        .sketch-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3d4451;
+        }
+        .circle-progress {
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        ruby { ruby-position: over; ruby-align: center; }
+        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
+        .hide-bopomofo rt { visibility: hidden; }
+    </style>
+</head>
+<body class="min-h-screen pb-14">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <a href="./merit.html" class="px-3 py-1.5 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542]">← 功德總覽</a>
+            <div class="text-xs font-black text-[#57606f] truncate">日日般若・大般若經讀誦</div>
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+        
+        <section class="sketch-card p-5 space-y-4">
+            <div class="bg-[#fdf9e7] p-3.5 rounded-2xl border-2 border-[#3d4451] flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs space-y-0.5">
+                    <div>上次讀到：<strong id="prevPage" class="text-[#2f3542]">第 1 頁</strong></div>
+                    <div class="text-[#1d4ed8] font-extrabold">今日目標：<span id="goalPages">5</span> 頁（至第 <span id="targetEnd">6</span> 頁）</div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="curPageInput" type="number" min="1" class="w-20 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] text-center font-black text-sm">
+                    <button onclick="savePage()" class="sketch-btn px-3 py-1.5 rounded-xl bg-[#ffd43b] text-xs font-black">記錄頁碼</button>
+                </div>
+            </div>
+
+            <!-- 自動載入 GitHub 根目錄的 ./sutra.pdf，同時支援本機選取備援 -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-black text-[#2f3542]">📄 經文閱讀器（預設讀取 GitHub <code>./sutra.pdf</code>）</span>
+                    <label class="text-[#3b82f6] font-bold underline cursor-pointer">
+                        改選本機 PDF
+                        <input type="file" accept="application/pdf" onchange="loadLocalPdf(event)" class="hidden">
+                    </label>
+                </div>
+                <iframe id="pdfViewer" class="w-full h-96 rounded-2xl border-2 border-[#3d4451] bg-white"></iframe>
+            </div>
+
+            <!-- 自動讀取 GitHub 根目錄的 ./rare-words.json -->
+            <div class="bg-[#fff9db] p-3.5 rounded-2xl border border-[#f59f00]/50 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-[#b45309]">🔍 罕見字注音表（讀取 <code>./rare-words.json</code>）</span>
+                    <button onclick="toggleBopo()" id="bopoBtn" class="px-2.5 py-1 rounded-lg bg-[#2f3542] text-white text-[11px] font-bold">注音：顯示</button>
+                </div>
+                <div id="rareGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+    <script>
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+        
+        const state = loadWhaleState();
+        const p = state.sutra.lastReadPage || 1;
+        document.getElementById('prevPage').textContent = '第 ' + p + ' 頁';
+        document.getElementById('goalPages').textContent = state.sutra.todayGoalPages;
+        document.getElementById('targetEnd').textContent = state.sutra.dailyStartPage + state.sutra.todayGoalPages;
+        document.getElementById('curPageInput').value = p;
+        document.getElementById('pdfViewer').src = './sutra.pdf#page=' + p;
+
+        function savePage() {
+            const np = Math.max(1, parseInt(document.getElementById('curPageInput').value) || 1);
+            state.sutra.lastReadPage = np;
+            saveWhaleState(state);
+            document.getElementById('prevPage').textContent = '第 ' + np + ' 頁';
+            showToast('已記錄讀至第 ' + np + ' 頁！');
+        }
+        function loadLocalPdf(e) {
+            const f = e.target.files[0]; if (!f) return;
+            document.getElementById('pdfViewer').src = URL.createObjectURL(f) + '#page=' + (state.sutra.lastReadPage || 1);
+        }
+        let showB = true;
+        function toggleBopo() {
+            showB = !showB;
+            document.getElementById('bopoBtn').textContent = showB ? '注音：顯示' : '注音：隱藏';
+            document.getElementById('rareGrid').classList.toggle('hide-bopomofo', !showB);
+        }
+        fetch('./rare-words.json').then(r => r.json()).then(list => {
+            document.getElementById('rareGrid').innerHTML = list.map(i => `<div class="p-1.5 rounded-xl bg-white border flex justify-between items-center text-xs"><ruby class="font-black text-base">${i.char}<rt>${i.bopomofo}</rt></ruby><span class="text-[10px] text-[#747d8c]">${i.vol}</span></div>`).join('');
+        }).catch(() => {
+            document.getElementById('rareGrid').innerHTML = '<div class="col-span-3 text-xs text-[#747d8c]">請將 rare-words.json 上傳至 GitHub 根目錄即可自動顯示！</div>';
+        });
+    </script>
+</body>
+</html>

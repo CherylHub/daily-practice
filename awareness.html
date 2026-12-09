@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日日覺察練習 - 鯨鯨成長計畫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="./shared-sync.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #fdf9e7;
+            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #2f3542;
+        }
+        .sketch-card {
+            background-color: #ffffff;
+            border: 2.5px solid #3d4451;
+            border-radius: 26px;
+            box-shadow: 0 5px 0 #3d4451;
+        }
+        .sketch-btn {
+            border: 2px solid #3d4451;
+            box-shadow: 0 3px 0 #3d4451;
+            transition: all 0.1s ease;
+        }
+        .sketch-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3d4451;
+        }
+        .circle-progress {
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        ruby { ruby-position: over; ruby-align: center; }
+        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
+        .hide-bopomofo rt { visibility: hidden; }
+    </style>
+</head>
+<body class="min-h-screen pb-14">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <a href="./merit.html" class="px-3 py-1.5 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542]">← 功德總覽</a>
+            <div class="text-xs font-black text-[#57606f] truncate">日日覺察練習</div>
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+        
+        <section class="sketch-card p-5 space-y-4">
+            <div class="bg-[#f0fdf4] p-4 rounded-2xl border-2 border-[#3d4451] flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-bold text-[#166534]">今日覺察累計</div>
+                    <div class="text-2xl font-black text-[#15803d]"><span id="awCur">0</span> / <span id="awGoal">20</span> 則</div>
+                </div>
+                <button onclick="addAwItem()" class="px-3 py-1.5 rounded-xl bg-white border-2 border-[#3d4451] text-xs font-black">➕ 新增覺察點</button>
+            </div>
+            <div id="awList" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+    <script>
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+        
+        const state = loadWhaleState();
+        function render() {
+            const total = state.awareness.items.reduce((s, i) => s + (i.todayCount || 0), 0);
+            document.getElementById('awCur').textContent = total;
+            document.getElementById('awGoal').textContent = state.awareness.todayGoalCount;
+            document.getElementById('awList').innerHTML = state.awareness.items.map(it => `
+                <div class="p-4 rounded-2xl bg-[#f8fafc] border-2 border-[#3d4451] flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-sm font-black text-[#14532d]">${it.title}</div>
+                        <div class="text-xs text-[#64748b]">${it.desc}</div>
+                        <div class="text-xs font-bold text-[#16a34a] mt-1">今日：${it.todayCount || 0} 則</div>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button onclick="step('${it.id}', -1)" class="w-8 h-8 rounded-xl bg-white border border-[#3d4451] font-black">-1</button>
+                        <button onclick="step('${it.id}', 1)" class="sketch-btn px-3 h-8 rounded-xl bg-[#22c55e] text-white font-black text-xs">+1</button>
+                    </div>
+                </div>`).join('');
+        }
+        function step(id, d) {
+            const it = state.awareness.items.find(x => x.id === id);
+            it.todayCount = Math.max(0, (it.todayCount || 0) + d);
+            saveWhaleState(state); render();
+        }
+        function addAwItem() {
+            if (state.awareness.items.length >= 12) return showToast('已達 12 點上限');
+            const n = state.awareness.items.length + 1;
+            state.awareness.items.push({ id: 'aw-' + Date.now(), title: `第 ${n} 點：新增日常覺察`, desc: '觀照自心起心動念', todayCount: 0 });
+            saveWhaleState(state); render();
+        }
+        render();
+    </script>
+</body>
+</html>

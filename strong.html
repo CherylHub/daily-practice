@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英・英文情境對話（49天） - 鯨鯨成長計畫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="./shared-sync.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #fdf9e7;
+            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #2f3542;
+        }
+        .sketch-card {
+            background-color: #ffffff;
+            border: 2.5px solid #3d4451;
+            border-radius: 26px;
+            box-shadow: 0 5px 0 #3d4451;
+        }
+        .sketch-btn {
+            border: 2px solid #3d4451;
+            box-shadow: 0 3px 0 #3d4451;
+            transition: all 0.1s ease;
+        }
+        .sketch-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3d4451;
+        }
+        .circle-progress {
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        ruby { ruby-position: over; ruby-align: center; }
+        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
+        .hide-bopomofo rt { visibility: hidden; }
+    </style>
+</head>
+<body class="min-h-screen pb-14">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542]">← 回主頁</a>
+            <div class="text-xs font-black text-[#57606f] truncate">英・英文情境對話（49天）</div>
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+        
+        <section class="sketch-card p-5 space-y-4">
+            <div class="bg-[#fdf2f8] p-4 rounded-2xl border-2 border-[#3d4451] space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-black text-[#831843]">49天挑戰進度（6天學 + 1天複習）</span>
+                    <span id="engProgText" class="text-sm font-black text-[#db2777]">0 / 49 天</span>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <button onclick="moveDay(-1)" class="px-2.5 py-1 rounded-lg bg-white border border-[#3d4451] text-xs font-bold">‹ 上一天</button>
+                    <span id="dayTitleBadge" class="text-xs font-black text-[#9d174d]">Week 1・Day 1</span>
+                    <button onclick="moveDay(1)" class="px-2.5 py-1 rounded-lg bg-white border border-[#3d4451] text-xs font-bold">下一天 ›</button>
+                </div>
+            </div>
+
+            <div id="storyBox" class="p-4 rounded-2xl bg-white border-2 border-[#3d4451] space-y-2.5 text-xs"></div>
+
+            <!-- 點擊單字即時發音與解釋卡 -->
+            <div id="wordCard" class="hidden p-3 rounded-xl bg-[#fffbeb] border-2 border-[#f59f00] flex items-center justify-between">
+                <div>
+                    <div class="font-black text-sm text-[#92400e]"><span id="wWord"></span> <span id="wIpa" class="font-mono text-xs text-[#b45309]"></span></div>
+                    <div id="wZh" class="text-xs text-[#2f3542] font-bold"></div>
+                </div>
+                <div class="flex gap-1.5">
+                    <button onclick="speakWord(1.0)" class="px-2.5 py-1 rounded-lg bg-[#f59f00] text-white text-xs font-bold">🔊</button>
+                    <button onclick="speakWord(0.65)" class="px-2.5 py-1 rounded-lg bg-white border border-[#f59f00] text-xs font-bold">🐢</button>
+                </div>
+            </div>
+
+            <textarea id="engNote" rows="3" oninput="saveNote(this.value)" placeholder="記錄本日跟讀心得或生字..." class="w-full p-3 rounded-xl border-2 border-[#3d4451] text-xs"></textarea>
+            <button id="engDoneBtn" onclick="toggleEngDone()" class="sketch-btn w-full py-3 rounded-2xl bg-[#ffd43b] font-black text-sm">✓ 完成本日英文短文打卡</button>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+    <script>
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+        
+        const state = loadWhaleState();
+        let curDay = Math.min(49, (state.english.completedDays?.length || 0) + 1);
+        let curWord = '';
+        const dict = {
+            "medium": { ipa: "/ˈmiːdiəm/", zh: "中杯的" }, "iced": { ipa: "/aɪst/", zh: "加冰的" },
+            "oat": { ipa: "/oʊt/", zh: "燕麥" }, "latte": { ipa: "/ˈlɑːteɪ/", zh: "拿鐵" },
+            "croissants": { ipa: "/krwɑːˈsɑːnz/", zh: "可頌麵包" }, "wonderful": { ipa: "/ˈwʌndərfl/", zh: "美好的" },
+            "weekend": { ipa: "/ˈwiːkend/", zh: "週末" }, "amazing": { ipa: "/əˈmeɪzɪŋ/", zh: "驚艷的" },
+            "library": { ipa: "/ˈlaɪbreri/", zh: "圖書館" }, "neighborhood": { ipa: "/ˈneɪbərhʊd/", zh: "街區" },
+            "salmon": { ipa: "/ˈsæmən/", zh: "鮭魚" }, "vegetables": { ipa: "/ˈvedʒtəblz/", zh: "蔬菜" }
+        };
+        const stories = [
+            { title: "情境 1：咖啡廳點餐", en: "Hi there! Could I get a medium iced oat milk latte, please? Also, do you happen to have any fresh croissants left? Thanks so much, have a wonderful morning!", zh: "嗨！可以給我一杯中杯冰燕麥拿鐵嗎？另外還有新鮮可頌嗎？謝謝，祝你有個美好的早晨！" },
+            { title: "情境 2：早晨寒暄", en: "Good morning! How was your weekend? I finally tried that new noodle place down the street, and the soup was amazing.", zh: "早安！週末過得如何？我終於去吃了街角那家新開的麵店，湯頭超棒。" },
+            { title: "情境 3：問路搭車", en: "Excuse me, could you tell me if this bus goes to the city library? I am not very familiar with this neighborhood.", zh: "不好意思，請問這班公車有到市立圖書館嗎？我對這附近不太熟。" },
+            { title: "情境 4：餐廳點餐", en: "We are ready to order now. I would like the grilled salmon with steamed vegetables on the side. Could you make it less salty?", zh: "我們可以點餐了。我想要香煎鮭魚配清蒸蔬菜，可以做少鹽嗎？" },
+            { title: "情境 5：服飾店挑尺寸", en: "I really like the color of this jacket, but it feels a bit tight around the shoulders. Do you have this in a large?", zh: "我很喜歡這件外套的顏色，但肩膀有點緊，請問有 L 號嗎？" },
+            { title: "情境 6：週末邀約", en: "Are you free this Saturday afternoon? A few of us are planning to go for a walk in the park and grab some tea afterward.", zh: "這週六下午有空嗎？我們幾個人打算去公園散步，之後一起喝個茶。" }
+        ];
+        function speak(txt, rate=1.0) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = rate;
+            window.speechSynthesis.speak(u);
+        }
+        function lookup(w) {
+            curWord = w;
+            const info = dict[w.toLowerCase()] || { ipa: "", zh: "點擊右側喇叭聽發音" };
+            document.getElementById('wWord').textContent = w;
+            document.getElementById('wIpa').textContent = info.ipa;
+            document.getElementById('wZh').textContent = info.zh;
+            document.getElementById('wordCard').classList.remove('hidden');
+            speak(w, 0.9);
+        }
+        function speakWord(r) { if (curWord) speak(curWord, r); }
+        function wrapWords(s) {
+            return s.split(/(\s+)/).map(t => {
+                const c = t.replace(/[^a-zA-Z]/g, '');
+                return c ? `<span onclick="lookup('${c}')" class="cursor-pointer underline decoration-dotted decoration-[#db2777] hover:bg-[#fce7f3] px-0.5 rounded">${t}</span>` : t;
+            }).join('');
+        }
+        function render() {
+            const doneList = state.english.completedDays || [];
+            document.getElementById('engProgText').textContent = `${doneList.length} / 49 天`;
+            const w = Math.ceil(curDay / 7), d = ((curDay - 1) % 7) + 1, isRev = (d === 7);
+            document.getElementById('dayTitleBadge').textContent = `Week ${w}・Day ${d}（第${curDay}天${isRev ? '・週總複習' : ''}）`;
+            const sc = stories[((w - 1) * 6 + (isRev ? 0 : d - 1)) % stories.length];
+            const safeEn = sc.en.replace(/'/g, "\\'");
+            document.getElementById('storyBox').innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="font-black text-[#831843] text-sm">${isRev ? '🔄 本週情境總複習' : sc.title}</span>
+                    <div class="flex gap-1.5">
+                        <button onclick="speak('${safeEn}', 1.0)" class="px-2.5 py-1 rounded-full bg-[#db2777] text-white font-bold">🔊 原速</button>
+                        <button onclick="speak('${safeEn}', 0.72)" class="px-2.5 py-1 rounded-full bg-[#fce7f3] text-[#9d174d] font-bold">🐢 慢速</button>
+                    </div>
+                </div>
+                <p class="text-sm leading-relaxed bg-[#fdf2f8] p-3 rounded-xl">"${wrapWords(sc.en)}"</p>
+                <p class="text-[#64748b]">${sc.zh}</p>`;
+            document.getElementById('engNote').value = state.english.notesByDay?.[curDay] || '';
+            const isDone = doneList.includes(curDay);
+            const btn = document.getElementById('engDoneBtn');
+            btn.textContent = isDone ? `✓ 第 ${curDay} 天已完成（點擊取消）` : `✓ 完成第 ${curDay} 天英文短文打卡`;
+            btn.className = isDone ? 'sketch-btn w-full py-3 rounded-2xl bg-[#dcfce7] text-[#15803d] font-black text-sm' : 'sketch-btn w-full py-3 rounded-2xl bg-[#ffd43b] font-black text-sm';
+        }
+        function moveDay(delta) { curDay = Math.max(1, Math.min(49, curDay + delta)); render(); }
+        function saveNote(v) { if (!state.english.notesByDay) state.english.notesByDay = {}; state.english.notesByDay[curDay] = v; saveWhaleState(state); }
+        function toggleEngDone() {
+            const idx = state.english.completedDays.indexOf(curDay);
+            if (idx >= 0) state.english.completedDays.splice(idx, 1);
+            else state.english.completedDays.push(curDay);
+            saveWhaleState(state); render(); showToast('已更新英文挑戰進度！');
+        }
+        render();
+    </script>
+</body>
+</html>

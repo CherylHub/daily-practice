@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日日皈依 - 鯨鯨成長計畫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="./shared-sync.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #fdf9e7;
+            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #2f3542;
+        }
+        .sketch-card {
+            background-color: #ffffff;
+            border: 2.5px solid #3d4451;
+            border-radius: 26px;
+            box-shadow: 0 5px 0 #3d4451;
+        }
+        .sketch-btn {
+            border: 2px solid #3d4451;
+            box-shadow: 0 3px 0 #3d4451;
+            transition: all 0.1s ease;
+        }
+        .sketch-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3d4451;
+        }
+        .circle-progress {
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        ruby { ruby-position: over; ruby-align: center; }
+        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
+        .hide-bopomofo rt { visibility: hidden; }
+    </style>
+</head>
+<body class="min-h-screen pb-14">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <a href="./merit.html" class="px-3 py-1.5 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542]">← 功德總覽</a>
+            <div class="text-xs font-black text-[#57606f] truncate">日日皈依</div>
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+        
+        <section class="sketch-card p-6 text-center space-y-4">
+            <div class="text-5xl">🙏</div>
+            <h2 class="text-xl font-black text-[#14532d]">日日皈依</h2>
+            <p class="text-xs text-[#475569] leading-relaxed bg-[#f0fdf4] p-4 rounded-2xl border border-[#bbf7d0]">至誠皈依佛、皈依法、皈依僧。願我與一切眾生皆得三寶慈悲攝受。</p>
+            <button id="doneBtn" onclick="toggleDone()" class="sketch-btn w-full py-3.5 rounded-2xl bg-[#ffd43b] font-black text-sm">✓ 完成今日日日皈依</button>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+    <script>
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+        
+        const state = loadWhaleState();
+        function render() {
+            const done = state.meritToggles['refugeDate'] === TODAY_STR;
+            const btn = document.getElementById('doneBtn');
+            btn.textContent = done ? '✓ 今日已完成（點擊可取消）' : '✓ 完成今日日日皈依';
+            btn.className = done ? 'sketch-btn w-full py-3.5 rounded-2xl bg-[#dcfce7] text-[#15803d] font-black text-sm' : 'sketch-btn w-full py-3.5 rounded-2xl bg-[#ffd43b] font-black text-sm';
+        }
+        function toggleDone() {
+            state.meritToggles['refugeDate'] = (state.meritToggles['refugeDate'] === TODAY_STR) ? '' : TODAY_STR;
+            saveWhaleState(state); render(); showToast('已更新狀態！');
+        }
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>方・功德累積總覽 - 鯨鯨成長計畫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="./shared-sync.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #fdf9e7;
+            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #2f3542;
+        }
+        .sketch-card {
+            background-color: #ffffff;
+            border: 2.5px solid #3d4451;
+            border-radius: 26px;
+            box-shadow: 0 5px 0 #3d4451;
+        }
+        .sketch-btn {
+            border: 2px solid #3d4451;
+            box-shadow: 0 3px 0 #3d4451;
+            transition: all 0.1s ease;
+        }
+        .sketch-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3d4451;
+        }
+        .circle-progress {
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        ruby { ruby-position: over; ruby-align: center; }
+        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
+        .hide-bopomofo rt { visibility: hidden; }
+    </style>
+</head>
+<body class="min-h-screen pb-14">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542]">← 回主頁</a>
+            <div class="text-xs font-black text-[#57606f] truncate">方・功德累積總覽</div>
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+        
+        <section class="sketch-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-black text-[#14532d]">🌿 方・功德累積清單</h2>
+                <span id="mPctBadge" class="px-3 py-1 rounded-full bg-[#dcfce7] text-xs font-black text-[#166534]">0%</span>
+            </div>
+            <div id="meritList" class="space-y-2.5 pt-1"></div>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+
+    <script>
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+        
+        const state = loadWhaleState();
+        const stats = calculateAllPcts(state);
+        document.getElementById('mPctBadge').textContent = '今日功德 ' + stats.fangPct + '%';
+
+        const readToday = Math.max(0, state.sutra.lastReadPage - state.sutra.dailyStartPage);
+        const totalAw = state.awareness.items.reduce((s, i) => s + (i.todayCount || 0), 0);
+
+        const list = [
+            { href: './prajna.html', icon: '📖', title: '日日般若', sub: `大般若經 第 ${state.sutra.lastReadPage} 頁（今日 ${readToday}/${state.sutra.todayGoalPages} 頁）`, done: readToday >= state.sutra.todayGoalPages },
+            { href: './awareness.html', icon: '🧘', title: `日日覺察 (${totalAw}/${state.awareness.todayGoalCount})`, sub: '第一堂課覺察練習計數器', done: totalAw >= state.awareness.todayGoalCount },
+            { href: './refuge.html', icon: '🙏', title: '日日皈依', sub: '至誠皈依佛法僧三寶', done: state.meritToggles.refugeDate === TODAY_STR },
+            { href: './prayer.html', icon: '🕯️', title: '日日祈求', sub: '祈求師長三寶加持攝受', done: state.meritToggles.prayerDate === TODAY_STR }
+        ];
+
+        document.getElementById('meritList').innerHTML = list.map(it => `
+            <a href="${it.href}" class="flex items-center justify-between p-3.5 rounded-2xl bg-[#f8fafc] border-2 border-[#3d4451] hover:bg-[#f0fdf4] transition">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">${it.icon}</span>
+                    <div>
+                        <div class="text-sm font-black text-[#14532d]">${it.title}</div>
+                        <div class="text-xs text-[#64748b]">${it.sub}</div>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-black ${it.done ? 'bg-[#dcfce7] text-[#15803d]' : 'bg-[#f1f5f9] text-[#64748b]'}">${it.done ? '圓滿 ✓' : '進入 ›'}</span>
+            </a>`).join('');
+    </script>
+</body>
+</html>
