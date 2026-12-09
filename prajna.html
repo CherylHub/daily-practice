@@ -27,6 +27,7 @@
             border: 2px solid #3d4451;
             box-shadow: 0 2px 0 #3d4451;
             transition: all 0.1s ease;
+            cursor: pointer;
         }
         .sketch-btn:active {
             transform: translateY(2px);
@@ -76,7 +77,7 @@
 
     <main class="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
 
-        <!-- 雙列手機操作列（簡潔版） -->
+        <!-- 雙列手機操作列 -->
         <section class="sketch-card p-2.5 sm:p-3 bg-[#fdf9e7] space-y-2">
             <!-- 第一列：卷數 / 頁數直接輸入切換 ＋ 今日預計頁數 -->
             <div class="flex items-center justify-between gap-1 text-xs">
@@ -87,7 +88,7 @@
                     <span class="font-black">第</span>
                     <input id="inPage" type="number" min="1" value="1" class="w-12 px-1.5 py-1 rounded-lg border-2 border-[#3d4451] text-center font-black bg-white">
                     <span class="font-black">頁</span>
-                    <button onclick="applyJump()" class="sketch-btn px-2.5 py-1 rounded-lg bg-white font-black text-[11px]">切換</button>
+                    <button type="button" onclick="applyJump()" class="sketch-btn px-2.5 py-1 rounded-lg bg-white font-black text-[11px]">切換</button>
                 </div>
                 <div class="px-2 py-1 rounded-lg bg-[#dbeafe] border border-[#93c5fd] text-[11px] font-black text-[#1d4ed8] shrink-0">
                     今日 <span id="donePages">0</span>/<span id="goalPages">5</span> 頁
@@ -97,11 +98,11 @@
             <!-- 第二列：字型縮放、內文注音開關 ＋ 完成這頁 -->
             <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-[#e9e2ce]">
                 <div class="flex items-center gap-1.5">
-                    <button onclick="changeFont(-2)" class="px-2.5 py-1 rounded-lg bg-white border-2 border-[#3d4451] text-xs font-black">A-</button>
-                    <button onclick="changeFont(2)" class="px-2.5 py-1 rounded-lg bg-white border-2 border-[#3d4451] text-xs font-black">A+</button>
-                    <button onclick="toggleBopomofoMode()" id="bopoBtn" class="px-2.5 py-1 rounded-lg bg-[#fff3bf] border-2 border-[#3d4451] text-xs font-black text-[#b45309]">內文注音：開</button>
+                    <button type="button" onclick="changeFont(-2)" class="sketch-btn px-2.5 py-1 rounded-lg bg-white text-xs font-black">A-</button>
+                    <button type="button" onclick="changeFont(2)" class="sketch-btn px-2.5 py-1 rounded-lg bg-white text-xs font-black">A+</button>
+                    <button type="button" onclick="toggleBopomofoMode()" id="bopoBtn" class="sketch-btn px-2.5 py-1 rounded-lg bg-[#fff3bf] text-xs font-black text-[#b45309]">內文注音：開</button>
                 </div>
-                <button onclick="completeCurrentPage()" class="sketch-btn px-3 py-1.5 rounded-xl bg-[#22c55e] text-white text-xs font-black shrink-0">
+                <button type="button" onclick="completeCurrentPage()" class="sketch-btn px-3 py-1.5 rounded-xl bg-[#22c55e] text-white text-xs font-black shrink-0">
                     ✓ 完成這頁
                 </button>
             </div>
@@ -121,13 +122,13 @@
 
         <!-- 底部前後翻頁輔助列 -->
         <div class="flex items-center justify-between gap-2 pt-1">
-            <button onclick="goPrevPage()" class="sketch-btn flex-1 py-2 rounded-xl bg-white text-xs font-black text-[#2f3542]">
+            <button type="button" onclick="goPrevPage()" class="sketch-btn flex-1 py-2.5 rounded-xl bg-white text-xs font-black text-[#2f3542]">
                 ← 上一頁
             </button>
-            <div class="text-xs font-black text-[#57606f] px-2" id="pageIndicatorText">
+            <div class="text-xs font-black text-[#57606f] px-2 text-center" id="pageIndicatorText">
                 第 398 卷 ・ 第 1 頁
             </div>
-            <button onclick="goNextPage()" class="sketch-btn flex-1 py-2 rounded-xl bg-white text-xs font-black text-[#2f3542]">
+            <button type="button" onclick="goNextPage()" class="sketch-btn flex-1 py-2.5 rounded-xl bg-white text-xs font-black text-[#2f3542]">
                 下一頁 →
             </button>
         </div>
@@ -139,7 +140,7 @@
 
     <script>
         // ==========================================
-        // 1. 安全動態載入 PDF.js 與 Tesseract.js（繁中直排掃描辨識）
+        // 1. 安全動態載入 PDF.js（多節點自動備援，防止全域報錯）
         // ==========================================
         let pdfjsReadyPromise = null;
         function ensurePdfJs() {
@@ -197,150 +198,158 @@
             return pdfjsReadyPromise;
         }
 
-        let tesseractReadyPromise = null;
-        function ensureTesseract() {
-            if (window.Tesseract) return Promise.resolve(window.Tesseract);
-            if (tesseractReadyPromise) return tesseractReadyPromise;
-
-            const urls = [
-                'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
-                'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
-            ];
-
-            tesseractReadyPromise = new Promise((resolve, reject) => {
-                let idx = 0;
-                function tryNext() {
-                    if (window.Tesseract) return resolve(window.Tesseract);
-                    if (idx >= urls.length) {
-                        tesseractReadyPromise = null;
-                        return reject(new Error('辨識引擎載入失敗'));
-                    }
-                    const script = document.createElement('script');
-                    script.src = urls[idx++];
-                    script.async = true;
-                    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : tryNext();
-                    script.onerror = () => tryNext();
-                    document.head.appendChild(script);
-                }
-                tryNext();
-            });
-
-            return tesseractReadyPromise;
-        }
-
-        let ocrWorkerPromise = null;
-        async function getOcrWorker() {
-            if (ocrWorkerPromise) return ocrWorkerPromise;
-            ocrWorkerPromise = (async () => {
-                const Tesseract = await ensureTesseract();
-                // 載入繁體中文直排語言包（chi_tra_vert 專精古籍直排印經）
-                const worker = await Tesseract.createWorker('chi_tra_vert');
-                return worker;
-            })();
-            return ocrWorkerPromise;
-        }
-
         // ==========================================
         // 2. 8 個 PDF 檔案無縫銜接設定（398~400 + sutra1~5）
         // ==========================================
         const SINGLE_VOL_FILES = {
-            398: { file: './sutra398.pdf', totalPages: 36 },
-            399: { file: './sutra399.pdf', totalPages: 36 },
-            400: { file: './sutra400.pdf', totalPages: 36 }
+            398: { file: './sutra398.pdf', pages: 36 },
+            399: { file: './sutra399.pdf', pages: 36 },
+            400: { file: './sutra400.pdf', pages: 36 }
         };
 
-        const BOOK_LIST = [
-            { key: 'book1', file: './sutra1.pdf', startVol: 401, endVol: 416, firstVolPdfPage: 7, pagesPerVol: 36 },
-            { key: 'book2', file: './sutra2.pdf', startVol: 417, endVol: 432, firstVolPdfPage: 7, pagesPerVol: 36 },
-            { key: 'book3', file: './sutra3.pdf', startVol: 433, endVol: 448, firstVolPdfPage: 7, pagesPerVol: 36 },
-            { key: 'book4', file: './sutra4.pdf', startVol: 449, endVol: 464, firstVolPdfPage: 7, pagesPerVol: 36 },
-            { key: 'book5', file: './sutra5.pdf', startVol: 465, endVol: 478, firstVolPdfPage: 7, pagesPerVol: 36 }
+        const BUNDLE_BOOKS = [
+            { id: 1, file: './sutra1.pdf', startVol: 401, endVol: 416, startPdfPage: 7, pagesPerVol: 36 },
+            { id: 2, file: './sutra2.pdf', startVol: 417, endVol: 432, startPdfPage: 7, pagesPerVol: 36 },
+            { id: 3, file: './sutra3.pdf', startVol: 433, endVol: 448, startPdfPage: 7, pagesPerVol: 36 },
+            { id: 4, file: './sutra4.pdf', startVol: 449, endVol: 464, startPdfPage: 7, pagesPerVol: 36 },
+            { id: 5, file: './sutra5.pdf', startVol: 465, endVol: 478, startPdfPage: 7, pagesPerVol: 36 }
         ];
 
+        function getMaxPagesForVol(vol) {
+            if (SINGLE_VOL_FILES[vol]) return SINGLE_VOL_FILES[vol].pages;
+            const book = BUNDLE_BOOKS.find(b => vol >= b.startVol && vol <= b.endVol);
+            return book ? book.pagesPerVol : 36;
+        }
+
         function resolvePdfSource(vol, volPage) {
-            if (SINGLE_VOL_FILES[vol]) {
+            const safeVol = Math.max(398, Math.min(478, parseInt(vol, 10) || 398));
+            const maxP = getMaxPagesForVol(safeVol);
+            const safePage = Math.max(1, Math.min(maxP, parseInt(volPage, 10) || 1));
+
+            if (SINGLE_VOL_FILES[safeVol]) {
                 return {
-                    key: 'vol_' + vol,
-                    file: SINGLE_VOL_FILES[vol].file,
-                    pdfPage: volPage,
-                    maxVolPage: SINGLE_VOL_FILES[vol].totalPages
+                    key: `single_${safeVol}`,
+                    file: SINGLE_VOL_FILES[safeVol].file,
+                    pdfPage: safePage,
+                    vol: safeVol,
+                    volPage: safePage,
+                    maxPages: maxP
                 };
             }
-            for (const book of BOOK_LIST) {
-                if (vol >= book.startVol && vol <= book.endVol) {
-                    const offsetVol = vol - book.startVol;
-                    const pdfPage = book.firstVolPdfPage + offsetVol * book.pagesPerVol + (volPage - 1);
-                    return {
-                        key: book.key,
-                        file: book.file,
-                        pdfPage: pdfPage,
-                        maxVolPage: book.pagesPerVol
-                    };
-                }
-            }
+
+            const book = BUNDLE_BOOKS.find(b => safeVol >= b.startVol && safeVol <= b.endVol) || BUNDLE_BOOKS[0];
+            const pdfPage = book.startPdfPage + (safeVol - book.startVol) * book.pagesPerVol + (safePage - 1);
             return {
-                key: 'vol_398',
-                file: './sutra398.pdf',
-                pdfPage: 1,
-                maxVolPage: 36
+                key: `bundle_${book.id}`,
+                file: book.file,
+                pdfPage,
+                vol: safeVol,
+                volPage: safePage,
+                maxPages: maxP
             };
         }
 
         // ==========================================
-        // 3. 佛經罕見字注音字典（直接嵌在內文該字上方）
+        // 3. 罕見字內文注音對照表
         // ==========================================
         const RARE_BOPOMOFO = {
-            '欻': 'ㄔㄨㄚ', '赧': 'ㄋㄢˇ', '頗': 'ㄆㄛ', '胝': 'ㄓ', '亘': 'ㄍㄥˋ',
-            '箜': 'ㄎㄨㄥ', '篌': 'ㄏㄡˊ', '苾': 'ㄅㄧˋ', '芻': 'ㄔㄨˊ', '耨': 'ㄋㄡˋ',
-            '藐': 'ㄇㄧㄠˇ', '涅': 'ㄋㄧㄝˋ', '槃': 'ㄆㄢˊ', '刹': 'ㄔㄚˋ', '剎': 'ㄔㄚˋ',
-            '諦': 'ㄉㄧˋ', '蘊': 'ㄩㄣˋ', '瞋': 'ㄔㄣ', '癡': 'ㄔ', '懺': 'ㄔㄢˋ',
-            '悔': 'ㄏㄨㄟˇ', '迦': 'ㄐㄧㄚ', '旃': 'ㄓㄢ', '檀': 'ㄊㄢˊ', '瓔': 'ㄧㄥ',
-            '珞': 'ㄌㄨㄛˋ', '幢': 'ㄔㄨㄤˊ', '幡': 'ㄈㄢ', '鬘': 'ㄇㄢˊ', '鍱': 'ㄧㄝˋ',
-            '氎': 'ㄉㄧㄝˊ', '繒': 'ㄗㄥ', '蓋': 'ㄍㄞˋ', '偈': 'ㄐㄧˋ', '頌': 'ㄙㄨㄥˋ',
-            '譬': 'ㄆㄧˋ', '喻': 'ㄩˋ', '諂': 'ㄔㄢˇ', '誑': 'ㄎㄨㄤˊ', '憍': 'ㄐㄧㄠ',
-            '慢': 'ㄇㄢˋ', '懈': 'ㄒㄧㄝˋ', '怠': 'ㄉㄞˋ', '怯': 'ㄑㄩㄝˋ', '弱': 'ㄖㄨㄛˋ',
-            '迥': 'ㄐㄩㄥˇ', '邃': 'ㄙㄨㄟˋ', '湛': 'ㄓㄢˋ', '寂': 'ㄐㄧˋ', '馨': 'ㄒㄧㄣ',
-            '馥': 'ㄈㄨˋ', '氤': 'ㄧㄣ', '氳': 'ㄩㄣ', '贍': 'ㄕㄢˋ', '部': 'ㄅㄨˋ',
-            '洲': 'ㄓㄡ', '湧': 'ㄩㄥˇ', '啼': 'ㄊㄧˊ', '誡': 'ㄐㄧㄝˋ', '誨': 'ㄏㄨㄟˋ',
-            '既': 'ㄐㄧˋ', '畢竟': 'ㄅㄧˋ', '竟': 'ㄐㄧㄥˋ', '壽': 'ㄕㄡˋ', '詔': 'ㄓㄠˋ'
+            '欻': 'ㄔㄨㄚ', '赧': 'ㄋㄢˇ', '頗': 'ㄆㄛ', '胝': 'ㄓ',
+            '亘': 'ㄍㄥˋ', '箜': 'ㄎㄨㄥ', '篌': 'ㄏㄡˊ', '苾': 'ㄅㄧˋ',
+            '芻': 'ㄔㄨˊ', '踰': 'ㄩˊ', '繕': 'ㄕㄢˋ', '那': 'ㄋㄨㄛˊ',
+            '諦': 'ㄉㄧˋ', '訶': 'ㄏㄜ', '薩': 'ㄙㄚˋ', '耨': 'ㄋㄡˋ',
+            '藐': 'ㄇㄧㄠˇ', '菩': 'ㄆㄨˊ', '提': 'ㄊㄧˊ', '涅': 'ㄋㄧㄝˋ',
+            '槃': 'ㄆㄢˊ', '毗': 'ㄆㄧˊ', '盧': 'ㄌㄨˊ', '遮': 'ㄓㄜ',
+            '迦': 'ㄐㄧㄚ', '旃': 'ㄓㄢ', '檀': 'ㄊㄢˊ', '硨': 'ㄔㄜ',
+            '磲': 'ㄑㄩˊ', '瑪': 'ㄇㄚˇ', '瑙': 'ㄋㄠˇ', '玻': 'ㄅㄛ',
+            '瓈': 'ㄌㄧˊ', '琥': 'ㄏㄨˇ', '珀': 'ㄆㄛˋ', '幢': 'ㄔㄨㄤˊ',
+            '幡': 'ㄈㄢ', '瓔': 'ㄧㄥ', '珞': 'ㄌㄨㄛˋ', '髻': 'ㄐㄧˋ',
+            '醯': 'ㄒㄧ', '羅': 'ㄌㄨㄛˊ', '伽': 'ㄑㄧㄝˊ', '陀': 'ㄊㄨㄛˊ',
+            '吒': 'ㄓㄚˋ', '跋': 'ㄅㄚˊ', '折': 'ㄓㄜˊ', '羯': 'ㄐㄧㄝˊ',
+            '磨': 'ㄇㄛˊ', '刹': 'ㄔㄚˋ', '塵': 'ㄔㄣˊ', '劫': 'ㄐㄧㄝˊ',
+            '闇': 'ㄢˋ', '垢': 'ㄍㄡˋ', '瞋': 'ㄔㄣ', '恚': 'ㄏㄨㄟˋ',
+            '癡': 'ㄔ', '憍': 'ㄐㄧㄠ', '慢': 'ㄇㄢˋ', '嫉': 'ㄐㄧˊ',
+            '妒': 'ㄉㄨˋ', '慳': 'ㄑㄧㄢ', '吝': 'ㄌㄧㄣˋ', '懈': 'ㄒㄧㄝˋ',
+            '怠': 'ㄉㄞˋ', '怯': 'ㄑㄧㄝˋ', '弱': 'ㄖㄨㄛˋ', '怖': 'ㄅㄨˋ',
+            '畏': 'ㄨㄟˋ', '惶': 'ㄏㄨㄤˊ', '遽': 'ㄐㄩˋ', '踊': 'ㄩㄥˇ',
+            '躍': 'ㄩㄝˋ', '殷': 'ㄧㄣ', '勤': 'ㄑㄧㄣˊ', '諮': 'ㄗ',
+            '稟': 'ㄅㄧㄥˇ', '闡': 'ㄔㄢˇ', '揚': 'ㄧㄤˊ', '演': 'ㄧㄢˇ',
+            '宣': 'ㄒㄩㄢ', '暢': 'ㄔㄤˋ', '敷': 'ㄈㄨ', '演': 'ㄧㄢˇ',
+            '譬': 'ㄆㄧˋ', '喻': 'ㄩˋ', '偈': 'ㄐㄧˋ', '頌': 'ㄙㄨㄥˋ',
+            '諷': 'ㄈㄥˋ', '誦': 'ㄙㄨㄥˋ', '受': 'ㄕㄡˋ', '持': 'ㄔˊ',
+            '書': 'ㄕㄨ', '寫': 'ㄒㄧㄝˇ', '供': 'ㄍㄨㄥˋ', '養': 'ㄧㄤˋ',
+            '恭': 'ㄍㄨㄥ', '敬': 'ㄐㄧㄥˋ', '讚': 'ㄗㄢˋ', '歎': 'ㄊㄢˋ',
+            '隨': 'ㄙㄨㄟˊ', '喜': 'ㄒㄧˇ', '迴': 'ㄏㄨㄟˊ', '向': 'ㄒㄧㄤˋ',
+            '發': 'ㄈㄚ', '願': 'ㄩㄢˋ', '證': 'ㄓㄥˋ', '得': 'ㄉㄜˊ',
+            '究竟': 'ㄐㄧㄡˋ ㄐㄧㄥˋ', '圓滿': 'ㄩㄢˊ ㄇㄢˇ',
+            '堞': 'ㄉㄧㄝˊ', '雉': 'ㄓˋ', '塹': 'ㄑㄧㄢˋ', '垣': 'ㄩㄢˊ',
+            '楯': 'ㄕㄨㄣˇ', '欄': 'ㄌㄢˊ', '鐸': 'ㄉㄨㄛˊ', '綴': 'ㄓㄨㄟˋ',
+            '氎': 'ㄉㄧㄝˊ', '褥': 'ㄖㄨˋ', '茵': 'ㄧㄣ', '綺': 'ㄑㄧˇ',
+            '幔': 'ㄇㄢˋ', '帷': 'ㄨㄟˊ', '鳧': 'ㄈㄨˊ', '鴈': 'ㄧㄢˋ',
+            '鴛': 'ㄩㄢ', '鴦': 'ㄧㄤ', '鵜': 'ㄊㄧˊ', '鶘': 'ㄏㄨˊ',
+            '髀': 'ㄅㄧˋ', '髓': 'ㄙㄨㄟˇ', '刺': 'ㄘˋ', '割': 'ㄍㄜ',
+            '鬻': 'ㄩˋ', '售': 'ㄕㄡˋ', '酬': 'ㄔㄡˊ', '價': 'ㄐㄧㄚˋ',
+            '匱': 'ㄎㄨㄟˋ', '乏': 'ㄈㄚˊ', '惆': 'ㄔㄡˊ', '悵': 'ㄔㄤˋ',
+            '佇': 'ㄓㄨˋ', '立': 'ㄌㄧˋ', '涕': 'ㄊㄧˋ', '泣': 'ㄑㄧˋ',
+            '嗥': 'ㄏㄠˊ', '號': 'ㄏㄠˊ', '須': 'ㄒㄩ', '臾': 'ㄩˊ',
+            '頃': 'ㄑㄧㄥˇ', '審': 'ㄕㄣˇ', '諦': 'ㄉㄧˋ', '觀': 'ㄍㄨㄢ',
+            '籌': 'ㄔㄡˊ', '量': 'ㄌㄧㄤˊ', '思': 'ㄙ', '惟': 'ㄨㄟˊ',
+            '抉': 'ㄐㄩㄝˊ', '擇': 'ㄗㄜˊ', '通': 'ㄊㄨㄥ', '達': 'ㄉㄚˊ',
+            '無礙': 'ㄨˊ ㄞˋ', '辯才': 'ㄅㄧㄢˋ ㄘㄞˊ',
+            '罥': 'ㄐㄩㄢˋ', '網': 'ㄨㄤˇ', '羅': 'ㄌㄨㄛˊ', '罝': 'ㄐㄩ',
+            '罟': 'ㄍㄨˇ', '陷阱': 'ㄒㄧㄢˋ ㄐㄧㄥˇ',
+            '曠': 'ㄎㄨㄤˋ', '野': 'ㄧㄝˇ', '險': 'ㄒㄧㄢˇ', '阻': 'ㄗㄨˇ',
+            '瘴': 'ㄓㄤˋ', '癘': 'ㄌㄧˋ', '毒': 'ㄉㄨˊ', '螫': 'ㄕˋ',
+            '蝮': 'ㄈㄨˋ', '蠍': 'ㄒㄧㄝ', '豺': 'ㄔㄞˊ', '狼': 'ㄌㄤˊ',
+            '虎': 'ㄏㄨˇ', '豹': 'ㄅㄠˋ', '熊': 'ㄒㄩㄥˊ', '羆': 'ㄆㄧˊ',
+            '饑': 'ㄐㄧ', '饉': 'ㄐㄧㄣˇ', '渴': 'ㄎㄜˇ', '乏': 'ㄈㄚˊ',
+            '疲': 'ㄆㄧˊ', '倦': 'ㄐㄩㄢˋ', '困': 'ㄎㄨㄣˋ', '頓': 'ㄉㄨㄣˋ',
+            '眠': 'ㄇㄧㄢˊ', '睡': 'ㄕㄨㄟˋ', '惛': 'ㄏㄨㄣ', '沈': 'ㄔㄣˊ',
+            '掉': 'ㄉㄧㄠˋ', '舉': 'ㄐㄩˇ', '散': 'ㄙㄢˇ', '亂': 'ㄌㄨㄢˋ',
+            '疑': 'ㄧˊ', '惑': 'ㄏㄨㄛˋ', '猶': 'ㄧㄡˊ', '豫': 'ㄩˋ',
+            '誹': 'ㄈㄟˇ', '謗': 'ㄅㄤˋ', '輕': 'ㄑㄧㄥ', '毀': 'ㄏㄨㄟˇ',
+            '嫉': 'ㄐㄧˊ', '妬': 'ㄉㄨˋ', '憎': 'ㄗㄥ', '惡': 'ㄨˋ',
+            '怨': 'ㄩㄢˋ', '恨': 'ㄏㄣˋ', '惱': 'ㄋㄠˇ', '害': 'ㄏㄞˋ',
+            '凌': 'ㄌㄧㄥˊ', '辱': 'ㄖㄨˇ', '罵': 'ㄇㄚˋ', '詈': 'ㄌㄧˋ',
+            '鞭': 'ㄅㄧㄢ', '杖': 'ㄓㄤˋ', '楚': 'ㄔㄨˇ', '撻': 'ㄊㄚˋ',
+            '牢': 'ㄌㄠˊ', '獄': 'ㄩˋ', '枷': 'ㄐㄧㄚ', '鎖': 'ㄙㄨㄛˇ',
+            '繫': 'ㄒㄧˋ', '縛': 'ㄈㄨˊ', '斬': 'ㄓㄢˇ', '截': 'ㄐㄧㄝˊ',
+            '支': 'ㄓ', '節': 'ㄐㄧㄝˊ', '分': 'ㄈㄣ', '解': 'ㄐㄧㄝˇ',
+            '忍': 'ㄖㄣˇ', '辱': 'ㄖㄨˇ', '精': 'ㄐㄧㄥ', '進': 'ㄐㄧㄣˋ',
+            '禪': 'ㄔㄢˊ', '定': 'ㄉㄧㄥˋ', '智': 'ㄓˋ', '慧': 'ㄏㄨㄟˋ',
+            '方': 'ㄈㄤ', '便': 'ㄅㄧㄢˋ', '願': 'ㄩㄢˋ', '力': 'ㄌㄧˋ',
+            '神': 'ㄕㄣˊ', '通': 'ㄊㄨㄥ', '慈': 'ㄘˊ', '悲': 'ㄅㄟ',
+            '喜': 'ㄒㄧˇ', '捨': 'ㄕㄜˇ', '空': 'ㄎㄨㄥ', '性': 'ㄒㄧㄥˋ',
+            '無相': 'ㄨˊ ㄒㄧㄤˋ', '無願': 'ㄨˊ ㄩㄢˋ',
+            '真如': 'ㄓㄣ ㄖㄨˊ', '法界': 'ㄈㄚˇ ㄐㄧㄝˋ',
+            '實際': 'ㄕˊ ㄐㄧˋ', '畢竟': 'ㄅㄧˋ ㄐㄧㄥˋ',
+            '不可得': 'ㄅㄨˋ ㄎㄜˇ ㄉㄜˊ'
         };
 
         // ==========================================
         // 4. 狀態管理與快取（每次最多預讀 5 頁）
         // ==========================================
         const STORAGE_KEY = 'prajna_reader_state_v398_exact';
-        const TEXT_CACHE_KEY = 'prajna_ocr_page_cache_v1';
+        const TEXT_CACHE_KEY = 'prajna_vertical_text_cache_v3';
         const PRELOAD_LIMIT = 5;
 
         let state = {
             vol: 398,
             page: 1,
-            fontSizePx: 21,
-            showBopo: true,
+            fontSize: 21,
+            showBopomofo: true,
             goalPages: 5,
-            doneToday: 0,
-            totalDone: 0,
-            lastDate: new Date().toISOString().slice(0, 10)
+            todayDate: getTodayStr(),
+            todayDonePages: 0,
+            completedKeys: []
         };
 
-        const pdfDocCache = {};
-        const inFlightTasks = {};
+        let pdfDocCache = {};
         let pageTextCache = {};
+        let inFlightTasks = {};
 
-        try {
-            const savedCache = localStorage.getItem(TEXT_CACHE_KEY);
-            if (savedCache) pageTextCache = JSON.parse(savedCache);
-        } catch (e) {}
-
-        function saveTextCache() {
-            try {
-                // 最多保留最近 60 頁辨識結果，避免佔滿空間
-                const keys = Object.keys(pageTextCache);
-                if (keys.length > 60) {
-                    delete pageTextCache[keys[0]];
-                }
-                localStorage.setItem(TEXT_CACHE_KEY, JSON.stringify(pageTextCache));
-            } catch (e) {}
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         function loadState() {
@@ -350,13 +359,25 @@
                     const parsed = JSON.parse(raw);
                     state = { ...state, ...parsed };
                 }
+                const today = getTodayStr();
+                if (state.todayDate !== today) {
+                    state.todayDate = today;
+                    state.todayDonePages = 0;
+                }
+                if (!Array.isArray(state.completedKeys)) {
+                    state.completedKeys = [];
+                }
+                state.vol = Math.max(398, Math.min(478, parseInt(state.vol, 10) || 398));
+                state.page = Math.max(1, Math.min(getMaxPagesForVol(state.vol), parseInt(state.page, 10) || 1));
             } catch (e) {}
 
-            const today = new Date().toISOString().slice(0, 10);
-            if (state.lastDate !== today) {
-                state.doneToday = 0;
-                state.lastDate = today;
-                saveState();
+            try {
+                const cacheRaw = localStorage.getItem(TEXT_CACHE_KEY);
+                if (cacheRaw) {
+                    pageTextCache = JSON.parse(cacheRaw) || {};
+                }
+            } catch (e) {
+                pageTextCache = {};
             }
         }
 
@@ -366,82 +387,88 @@
             } catch (e) {}
         }
 
+        function saveTextCache() {
+            try {
+                const keys = Object.keys(pageTextCache);
+                if (keys.length > 80) {
+                    keys.slice(0, keys.length - 80).forEach(k => delete pageTextCache[k]);
+                }
+                localStorage.setItem(TEXT_CACHE_KEY, JSON.stringify(pageTextCache));
+            } catch (e) {}
+        }
+
         function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(el._timer);
-            el._timer = setTimeout(() => {
-                el.classList.add('hidden');
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
             }, 2200);
         }
 
         // ==========================================
-        // 5. 介面同步與翻頁控制
+        // 5. UI 同步與操作按鈕功能
         // ==========================================
         function syncUIControls() {
-            document.getElementById('inVol').value = state.vol;
-            document.getElementById('inPage').value = state.page;
-            document.getElementById('donePages').textContent = state.doneToday;
-            document.getElementById('goalPages').textContent = state.goalPages;
-            document.getElementById('totalDoneBadge').textContent = state.totalDone;
-            document.getElementById('pageIndicatorText').textContent = `第 ${state.vol} 卷 ・ 第 ${state.page} 頁`;
-
+            const inVol = document.getElementById('inVol');
+            const inPage = document.getElementById('inPage');
+            const donePages = document.getElementById('donePages');
+            const goalPages = document.getElementById('goalPages');
+            const totalDoneBadge = document.getElementById('totalDoneBadge');
+            const pageIndicatorText = document.getElementById('pageIndicatorText');
             const bopoBtn = document.getElementById('bopoBtn');
-            if (state.showBopo) {
-                bopoBtn.textContent = '內文注音：開';
-                bopoBtn.classList.remove('bg-white', 'text-[#57606f]');
-                bopoBtn.classList.add('bg-[#fff3bf]', 'text-[#b45309]');
-                document.body.classList.remove('hide-bopo');
-            } else {
-                bopoBtn.textContent = '內文注音：關';
-                bopoBtn.classList.remove('bg-[#fff3bf]', 'text-[#b45309]');
-                bopoBtn.classList.add('bg-white', 'text-[#57606f]');
-                document.body.classList.add('hide-bopo');
+            const textBody = document.getElementById('sutraTextBody');
+
+            if (inVol) inVol.value = state.vol;
+            if (inPage) inPage.value = state.page;
+            if (donePages) donePages.textContent = state.todayDonePages;
+            if (goalPages) goalPages.textContent = state.goalPages;
+            if (totalDoneBadge) totalDoneBadge.textContent = state.completedKeys.length;
+            if (pageIndicatorText) {
+                pageIndicatorText.textContent = `第 ${state.vol} 卷 ・ 第 ${state.page} 頁`;
             }
 
-            const textBody = document.getElementById('sutraTextBody');
-            textBody.style.fontSize = state.fontSizePx + 'px';
+            if (textBody) {
+                textBody.style.fontSize = `${state.fontSize}px`;
+            }
+
+            if (state.showBopomofo) {
+                document.body.classList.remove('hide-bopo');
+                if (bopoBtn) bopoBtn.textContent = '內文注音：開';
+            } else {
+                document.body.classList.add('hide-bopo');
+                if (bopoBtn) bopoBtn.textContent = '內文注音：關';
+            }
         }
 
         function applyJump() {
-            let v = parseInt(document.getElementById('inVol').value, 10);
-            let p = parseInt(document.getElementById('inPage').value, 10);
-            if (isNaN(v) || v < 398) v = 398;
-            if (v > 478) v = 478;
-            if (isNaN(p) || p < 1) p = 1;
-            const src = resolvePdfSource(v, 1);
-            if (p > src.maxVolPage) p = src.maxVolPage;
+            const inVol = document.getElementById('inVol');
+            const inPage = document.getElementById('inPage');
+            const targetVol = Math.max(398, Math.min(478, parseInt(inVol.value, 10) || 398));
+            const maxP = getMaxPagesForVol(targetVol);
+            const targetPage = Math.max(1, Math.min(maxP, parseInt(inPage.value, 10) || 1));
 
-            state.vol = v;
-            state.page = p;
+            state.vol = targetVol;
+            state.page = targetPage;
             saveState();
+            syncUIControls();
             renderCurrentPage();
+            showToast(`已切換至第 ${state.vol} 卷 第 ${state.page} 頁`);
         }
 
         function changeFont(delta) {
-            state.fontSizePx = Math.min(34, Math.max(15, state.fontSizePx + delta));
+            state.fontSize = Math.max(15, Math.min(34, (state.fontSize || 21) + delta));
             saveState();
-            document.getElementById('sutraTextBody').style.fontSize = state.fontSizePx + 'px';
-            showToast(`字體大小：${state.fontSizePx}px`);
+            syncUIControls();
         }
 
         function toggleBopomofoMode() {
-            state.showBopo = !state.showBopo;
+            state.showBopomofo = !state.showBopomofo;
             saveState();
             syncUIControls();
-            showToast(state.showBopo ? '已開啟內文罕見字注音' : '已隱藏內文注音');
-        }
-
-        function getNextStep(vol, page) {
-            const src = resolvePdfSource(vol, page);
-            if (page < src.maxVolPage) {
-                return { vol, page: page + 1 };
-            }
-            if (vol < 478) {
-                return { vol: vol + 1, page: 1 };
-            }
-            return null;
+            showToast(state.showBopomofo ? '已開啟內文罕見字注音' : '已隱藏內文注音');
         }
 
         function goPrevPage() {
@@ -449,94 +476,69 @@
                 state.page -= 1;
             } else if (state.vol > 398) {
                 state.vol -= 1;
-                const prevSrc = resolvePdfSource(state.vol, 1);
-                state.page = prevSrc.maxVolPage;
+                state.page = getMaxPagesForVol(state.vol);
             } else {
-                showToast('已經是第 398 卷第 1 頁囉！');
+                showToast('已經是第 398 卷第 1 頁囉');
                 return;
             }
             saveState();
+            syncUIControls();
             renderCurrentPage();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function goNextPage() {
-            const next = getNextStep(state.vol, state.page);
-            if (!next) {
-                showToast('恭喜！已讀完第 478 卷最後一頁！');
+            const maxP = getMaxPagesForVol(state.vol);
+            if (state.page < maxP) {
+                state.page += 1;
+            } else if (state.vol < 478) {
+                state.vol += 1;
+                state.page = 1;
+            } else {
+                showToast('隨喜讚歎！已達第 478 卷最後一頁');
                 return;
             }
-            state.vol = next.vol;
-            state.page = next.page;
             saveState();
+            syncUIControls();
             renderCurrentPage();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function completeCurrentPage() {
-            state.doneToday += 1;
-            state.totalDone += 1;
+            const key = `${state.vol}_${state.page}`;
+            if (!state.completedKeys.includes(key)) {
+                state.completedKeys.push(key);
+                state.todayDonePages += 1;
+                showToast(`隨喜讚歎！完成第 ${state.vol} 卷第 ${state.page} 頁`);
+            } else {
+                showToast(`本頁已紀錄過，為您翻至下一頁`);
+            }
             saveState();
             syncUIControls();
-            showToast(`隨喜讚歎！已完成第 ${state.vol} 卷第 ${state.page} 頁`);
             goNextPage();
         }
 
         // ==========================================
-        // 6. 單頁文字抽取（文字層優先，掃描圖自動啟用繁中直排 OCR）
+        // 6. 單頁文字抽取（PDF 文字層由右至左、由上至下直排座標精準重組）
         // ==========================================
         function escapeHtml(str) {
-            return str
+            return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
-        function formatTextWithBopomofo(rawText) {
+        function formatTextWithBopomofo(text) {
             let html = '';
-            for (const ch of Array.from(rawText)) {
-                const bopo = RARE_BOPOMOFO[ch];
-                if (bopo) {
-                    html += `<ruby class="rare-word">${escapeHtml(ch)}<rt>${bopo}</rt></ruby>`;
+            for (const ch of Array.from(text)) {
+                if (RARE_BOPOMOFO[ch]) {
+                    html += `<ruby class="rare-word">${escapeHtml(ch)}<rt>${escapeHtml(RARE_BOPOMOFO[ch])}</rt></ruby>`;
                 } else {
                     html += escapeHtml(ch);
                 }
             }
             return html;
-        }
-
-        // 裁切掃描版印經內文框（去除左外側書耳「大般若波羅蜜多經卷...」與上下黑框線）並二值化增強清晰度
-        function renderCroppedSutraCanvas(page) {
-            const viewport = page.getViewport({ scale: 2.2 });
-            const fullCanvas = document.createElement('canvas');
-            fullCanvas.width = viewport.width;
-            fullCanvas.height = viewport.height;
-            const fullCtx = fullCanvas.getContext('2d');
-
-            return page.render({ canvasContext: fullCtx, viewport }).promise.then(() => {
-                // 依照版面比例裁去左側書耳(約16%)、右側白邊(約6%)、上下邊框(各約7%)
-                const cropX = Math.floor(fullCanvas.width * 0.16);
-                const cropY = Math.floor(fullCanvas.height * 0.07);
-                const cropW = Math.floor(fullCanvas.width * 0.78);
-                const cropH = Math.floor(fullCanvas.height * 0.86);
-
-                const cropCanvas = document.createElement('canvas');
-                cropCanvas.width = cropW;
-                cropCanvas.height = cropH;
-                const cropCtx = cropCanvas.getContext('2d');
-                cropCtx.drawImage(fullCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-
-                // 灰階與高對比二值化處理，大幅提升木刻/印經字辨識準確率
-                const imgData = cropCtx.getImageData(0, 0, cropW, cropH);
-                const d = imgData.data;
-                for (let i = 0; i < d.length; i += 4) {
-                    const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                    const bw = gray < 175 ? 0 : 255;
-                    d[i] = d[i + 1] = d[i + 2] = bw;
-                }
-                cropCtx.putImageData(imgData, 0, 0);
-                return cropCanvas;
-            });
         }
 
         async function extractSinglePageData(vol, volPage) {
@@ -553,7 +555,6 @@
                 const src = resolvePdfSource(vol, volPage);
 
                 if (!pdfDocCache[src.key]) {
-                    // disableAutoFetch: true 確保只分段抓需要的頁面，不一次下載整本大檔
                     pdfDocCache[src.key] = await pdfjs.getDocument({
                         url: src.file,
                         disableWorker: true,
@@ -566,44 +567,65 @@
                 const safePdfPage = Math.min(Math.max(1, src.pdfPage), doc.numPages);
                 const page = await doc.getPage(safePdfPage);
                 const viewport = page.getViewport({ scale: 1.0 });
+                const pageW = viewport.width;
+                const pageH = viewport.height;
 
-                // 先嘗試讀取 PDF 內嵌文字層
                 const textContent = await page.getTextContent();
                 const items = (textContent.items || []).filter(it => (it.str || '').trim().length > 0);
 
-                let rawLines = [];
+                // 將每個字元拆出精確座標，並過濾左側書耳（x < 14% 頁面寬度）與底部頁碼區（y > 93.5% 頁面高度）
+                const charTokens = [];
+                for (const item of items) {
+                    const tx = pdfjs.Util.transform(viewport.transform, item.transform);
+                    const baseX = tx[4];
+                    const baseY = tx[5];
+                    const itemW = Math.abs(item.width || 16);
+                    const itemH = Math.abs(item.height || Math.hypot(tx[2], tx[3]) || 16);
 
-                if (items.length >= 15) {
-                    // 若為文字版 PDF，依座標還原原本每一行
-                    const mapped = items.map(item => {
-                        const tx = pdfjs.Util.transform(viewport.transform, item.transform);
-                        return { str: item.str.trim(), x: tx[4], y: tx[5], h: Math.hypot(tx[2], tx[3]) || 16 };
-                    });
-                    mapped.sort((a, b) => Math.abs(a.y - b.y) > a.h * 0.55 ? a.y - b.y : a.x - b.x);
-                    let lineBuf = '';
-                    let lastY = mapped[0].y;
-                    for (const m of mapped) {
-                        if (Math.abs(m.y - lastY) > m.h * 0.65) {
-                            if (lineBuf) rawLines.push(lineBuf);
-                            lineBuf = m.str;
-                            lastY = m.y;
-                        } else {
-                            lineBuf += m.str;
-                        }
+                    if (baseX < pageW * 0.14 || baseY > pageH * 0.935 || baseY < pageH * 0.04) {
+                        continue;
                     }
-                    if (lineBuf) rawLines.push(lineBuf);
-                } else {
-                    // 若為掃描圖片版 PDF（如 sutra398~400），啟動繁中直排 OCR 逐字辨識該頁全部約 250 字
-                    const croppedCanvas = await renderCroppedSutraCanvas(page);
-                    const worker = await getOcrWorker();
-                    const { data } = await worker.recognize(croppedCanvas);
-                    const cleaned = (data.text || '')
-                        .replace(/[ \t\r]+/g, '')
-                        .replace(/[|｜丨\[\]【】()（）<>《》「」『』]/g, '');
-                    rawLines = cleaned.split('\n').map(s => s.trim()).filter(Boolean);
+
+                    const chars = Array.from(item.str.trim());
+                    const isVerticalSpan = itemH > itemW * 1.3 && chars.length > 1;
+                    chars.forEach((ch, idx) => {
+                        if (/[\s|｜丨\[\]【】()（）<>《》「」『』。、，；：！？\.\,\-\_\d]/.test(ch)) return;
+                        charTokens.push({
+                            ch,
+                            x: isVerticalSpan ? baseX : baseX + (idx * (itemW / Math.max(1, chars.length))),
+                            y: isVerticalSpan ? baseY + (idx * (itemH / chars.length)) : baseY,
+                            size: Math.max(12, Math.min(itemW, itemH))
+                        });
+                    });
                 }
 
-                // 萃取卷品小標籤（若該頁首行有卷名或品名）
+                // 依照直排閱讀順序：先依 X 座標由右至左分欄，再依 Y 座標由上至下排列
+                charTokens.sort((a, b) => b.x - a.x);
+                const columns = [];
+                const colThreshold = pageW * 0.045;
+
+                for (const tok of charTokens) {
+                    let placed = false;
+                    for (const col of columns) {
+                        if (Math.abs(tok.x - col.avgX) <= colThreshold) {
+                            col.tokens.push(tok);
+                            col.avgX = (col.avgX * (col.tokens.length - 1) + tok.x) / col.tokens.length;
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) {
+                        columns.push({ avgX: tok.x, tokens: [tok] });
+                    }
+                }
+
+                columns.sort((a, b) => b.avgX - a.avgX);
+                const rawLines = columns.map(col => {
+                    col.tokens.sort((a, b) => a.y - b.y);
+                    return col.tokens.map(t => t.ch).join('');
+                }).filter(Boolean);
+
+                // 萃取卷品小標籤（若該頁首欄有卷名或品名）
                 let headerTag = '';
                 const bodyLines = [];
                 for (const line of rawLines) {
@@ -614,7 +636,6 @@
                     }
                 }
 
-                // 嚴格保留該頁原本全部字數（一頁對一頁，不截斷也不跨頁合併）
                 const fullPageText = bodyLines.join('');
                 const result = { headerTag, fullPageText };
 
@@ -631,73 +652,99 @@
         }
 
         // 背景最多預讀接下來的 4 頁（連同當前頁共 5 頁），不一次讀整本
-        async function preloadNextPages(startVol, startPage) {
-            let cur = { vol: startVol, page: startPage };
+        function schedulePreloadNextPages(startVol, startPage) {
+            let v = startVol;
+            let p = startPage;
+            const targets = [];
+
             for (let i = 1; i < PRELOAD_LIMIT; i++) {
-                cur = getNextStep(cur.vol, cur.page);
-                if (!cur) break;
-                try {
-                    await extractSinglePageData(cur.vol, cur.page);
-                } catch (e) {
+                const maxP = getMaxPagesForVol(v);
+                if (p < maxP) {
+                    p += 1;
+                } else if (v < 478) {
+                    v += 1;
+                    p = 1;
+                } else {
                     break;
                 }
+                targets.push({ vol: v, page: p });
             }
+
+            (async () => {
+                for (const t of targets) {
+                    try {
+                        await extractSinglePageData(t.vol, t.page);
+                    } catch (e) {
+                        break;
+                    }
+                }
+            })();
         }
 
-        async function renderCurrentPage() {
-            syncUIControls();
+        // ==========================================
+        // 7. 渲染當前頁經文（含離線預覽備援）
+        // ==========================================
+        let renderRequestId = 0;
 
+        async function renderCurrentPage() {
+            const reqId = ++renderRequestId;
             const loadingHint = document.getElementById('pdfLoadingHint');
             const textBody = document.getElementById('sutraTextBody');
 
             loadingHint.textContent = '經文載入中...';
             loadingHint.classList.remove('hidden');
             textBody.classList.add('hidden');
-            textBody.innerHTML = '';
 
             try {
-                const pageData = await extractSinglePageData(state.vol, state.page);
+                const data = await extractSinglePageData(state.vol, state.page);
+                if (reqId !== renderRequestId) return;
+
+                if (!data || !data.fullPageText) {
+                    renderOfflinePreview(loadingHint, textBody);
+                    return;
+                }
 
                 loadingHint.classList.add('hidden');
                 textBody.classList.remove('hidden');
 
-                let html = '';
-                // 小巧秀氣的卷品標籤（不佔版面）
-                if (pageData.headerTag) {
-                    html += `<div class="text-xs sm:text-sm font-black text-[#9a6700] tracking-normal pb-1 border-b border-[#f1ead7]">〔${formatTextWithBopomofo(pageData.headerTag)}〕</div>`;
-                }
+                const tagText = data.headerTag || `第 ${state.vol} 卷・第 ${state.page} 頁`;
+                textBody.innerHTML = `
+                    <div class="text-xs sm:text-sm font-black text-[#9a6700] tracking-normal pb-1 border-b border-[#f1ead7]">〔${formatTextWithBopomofo(tagText)}〕</div>
+                    <div class="text-justify leading-[2.25] tracking-[0.06em]">${formatTextWithBopomofo(data.fullPageText)}</div>
+                `;
 
-                // 該頁原本約 250 字完整呈現（一頁對一頁，字數與原書完全對齊）
-                if (pageData.fullPageText) {
-                    html += `<div class="text-justify leading-[2.25] tracking-[0.06em]">${formatTextWithBopomofo(pageData.fullPageText)}</div>`;
-                } else {
-                    html += `<div class="text-center text-sm text-[#747d8c] py-6">此頁無可辨識的經文內容。</div>`;
-                }
-
-                textBody.innerHTML = html;
-
-                // 背景最多預讀接下來 4 頁（共 5 頁）
-                preloadNextPages(state.vol, state.page);
-
+                schedulePreloadNextPages(state.vol, state.page);
             } catch (err) {
+                if (reqId !== renderRequestId) return;
                 renderOfflinePreview(loadingHint, textBody);
             }
         }
 
-        // 預覽視窗尚未放入 PDF 檔案時的完整一頁（約250字）排版示意
+        // 預覽視窗尚未放入 PDF 檔案時的完整一頁排版示意（各卷各頁自動變化，方便測試上下頁與任意卷數）
         function renderOfflinePreview(loadingHint, textBody) {
             loadingHint.classList.add('hidden');
             textBody.classList.remove('hidden');
 
-            const sampleHeader = `卷${state.vol}・初分常啼菩薩品第七十七之一`;
-            const sample250Chars = `爾時具壽善現復白佛言：世尊！云何菩薩摩訶薩欲求般若波羅蜜多？佛告善現：若菩薩摩訶薩欲求般若波羅蜜多，應如常啼菩薩摩訶薩求。是菩薩摩訶薩求時，不惜身命，不顧財寶，專心一意求善知識，欲聞般若波羅蜜多甚深經典。時常啼菩薩摩訶薩，欻然見彼諸大菩薩，心生歡喜，無有懈怠怯弱之心，復以旃檀、瓔珞、幢幡、寶蓋而為供養，於阿耨多羅三藐三菩提得不退轉，具足菩薩摩訶薩行，如實了知一切法自性畢竟皆空，先既非有，後亦非無，自性常空無有變異，如是教授教誡初業菩薩，令其信解諸法自性畢竟皆空。`;
+            const samplePages = [
+                `爾時具壽善現復白佛言世尊云何教授教誡初業菩薩令其信解諸法自性畢竟皆空佛告善現豈一切法先有後無然一切法非有非無無自性無他性先既非有後亦非無自性常空無所怖畏應當如是教授教誡初業菩薩令其信解諸法自性畢竟皆空復次善現若菩薩摩訶薩欲求般若波羅蜜多應如常啼菩薩摩訶薩求是菩薩摩訶薩今在大雲雷音`,
+                `佛所修行梵行具壽善現白佛言世尊常啼菩薩摩訶薩云何求般若波羅蜜多佛告善現常啼菩薩摩訶薩本求般若波羅蜜多時不惜身命不顧珍財不徇名譽不希恭敬而求般若波羅蜜多彼常樂居阿練若處欻然聞有空中聲曰咄善男子汝可東行決定得聞甚深般若波羅蜜多汝當行時莫辭疲倦莫念睡眠莫思飲食不想晝夜莫怖寒熱於內外法心莫散亂`,
+                `處勿動眼界勿動耳鼻舌身意界勿動色界勿動聲香味觸法界勿動眼識界勿動耳鼻舌身意識界勿動眼觸勿動耳鼻舌身意觸勿動眼觸為緣所生諸受勿動耳鼻舌身意觸為緣所生諸受勿動地界勿動水火風空識界勿動因緣勿動等無間緣所緣緣增上緣勿動從緣所生諸法勿動無明勿動行識名色六處觸受愛取有生老死愁歎苦憂惱`,
+                `勝義空有為空無為空畢竟空無際空散空無變異空本性空自相空共相空一切法空不可得空無性空自性空無性自性空勿動真如勿動法界法性不虛妄性不變異性平等性離生性法定法住實際虛空界不思議界勿動苦聖諦勿動集滅道聖諦勿動四靜慮勿動四無量四無色定勿動八解脫勿動八勝處九次第定十遍處勿動一切陀羅尼門`
+            ];
+
+            const sampleHeader = (state.vol === 398 && state.page === 1)
+                ? `大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之一`
+                : `大般若波羅蜜多經・第 ${state.vol} 卷 第 ${state.page} 頁`;
+            const sampleIndex = ((state.vol - 398) * 3 + (state.page - 1)) % samplePages.length;
+            const sampleText = samplePages[Math.abs(sampleIndex)];
 
             textBody.innerHTML = `
                 <div class="text-xs sm:text-sm font-black text-[#9a6700] tracking-normal pb-1 border-b border-[#f1ead7]">〔${formatTextWithBopomofo(sampleHeader)}〕</div>
-                <div class="text-justify leading-[2.25] tracking-[0.06em]">${formatTextWithBopomofo(sample250Chars)}</div>
+                <div class="text-justify leading-[2.25] tracking-[0.06em]">${formatTextWithBopomofo(sampleText)}</div>
             `;
         }
 
+        // 支援在卷數與頁數輸入框直接按 Enter 跳轉
         document.getElementById('inVol').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') applyJump();
         });
@@ -705,8 +752,10 @@
             if (e.key === 'Enter') applyJump();
         });
 
+        // 頁面載入完成後初始化
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+            syncUIControls();
             renderCurrentPage();
         });
     </script>
