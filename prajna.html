@@ -67,21 +67,21 @@
             <div class="space-y-2">
                 <div class="flex items-center justify-between text-xs">
                     <span class="font-black text-[#2f3542]">📄 經文閱讀器（預設讀取 GitHub <code>./sutra.pdf</code>）</span>
-                    <label class="text-[#3b82f6] font-bold underline cursor-pointer">
-                        改選本機 PDF
-                        <input type="file" accept="application/pdf" onchange="loadLocalPdf(event)" class="hidden">
-                    </label>
+            <!-- 自動讀取 GitHub 根目錄的 ./rare-words.pdf -->
+            <div class="bg-[#fff9db] p-3.5 rounded-2xl border-2 border-[#f59f00]/60 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-black text-[#b45309]">🔍 罕見字注音表 PDF（讀取 <code>./rare-words.pdf</code>）</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleRarePdf()" id="rareToggleBtn" class="px-2.5 py-1 rounded-lg bg-[#2f3542] text-white text-[11px] font-bold">展開罕見字表</button>
+                        <label class="text-[#b45309] text-[11px] font-bold underline cursor-pointer">
+                            改選本機 PDF
+                            <input type="file" accept="application/pdf" onchange="loadLocalRarePdf(event)" class="hidden">
+                        </label>
+                    </div>
                 </div>
-                <iframe id="pdfViewer" class="w-full h-96 rounded-2xl border-2 border-[#3d4451] bg-white"></iframe>
-            </div>
-
-            <!-- 自動讀取 GitHub 根目錄的 ./rare-words.json -->
-            <div class="bg-[#fff9db] p-3.5 rounded-2xl border border-[#f59f00]/50 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-black text-[#b45309]">🔍 罕見字注音表（讀取 <code>./rare-words.json</code>）</span>
-                    <button onclick="toggleBopo()" id="bopoBtn" class="px-2.5 py-1 rounded-lg bg-[#2f3542] text-white text-[11px] font-bold">注音：顯示</button>
+                <div id="rarePdfContainer" class="hidden space-y-2">
+                    <iframe id="rarePdfViewer" src="./rare-words.pdf" class="w-full h-80 rounded-xl border border-[#3d4451] bg-white"></iframe>
                 </div>
-                <div id="rareGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto"></div>
             </div>
         </section>
     </main>
@@ -115,17 +115,17 @@
             const f = e.target.files[0]; if (!f) return;
             document.getElementById('pdfViewer').src = URL.createObjectURL(f) + '#page=' + (state.sutra.lastReadPage || 1);
         }
-        let showB = true;
-        function toggleBopo() {
-            showB = !showB;
-            document.getElementById('bopoBtn').textContent = showB ? '注音：顯示' : '注音：隱藏';
-            document.getElementById('rareGrid').classList.toggle('hide-bopomofo', !showB);
+        function loadLocalRarePdf(e) {
+            const f = e.target.files[0]; if (!f) return;
+            document.getElementById('rarePdfViewer').src = URL.createObjectURL(f);
+            document.getElementById('rarePdfContainer').classList.remove('hidden');
+            document.getElementById('rareToggleBtn').textContent = '收合罕見字表';
         }
-        fetch('./rare-words.json').then(r => r.json()).then(list => {
-            document.getElementById('rareGrid').innerHTML = list.map(i => `<div class="p-1.5 rounded-xl bg-white border flex justify-between items-center text-xs"><ruby class="font-black text-base">${i.char}<rt>${i.bopomofo}</rt></ruby><span class="text-[10px] text-[#747d8c]">${i.vol}</span></div>`).join('');
-        }).catch(() => {
-            document.getElementById('rareGrid').innerHTML = '<div class="col-span-3 text-xs text-[#747d8c]">請將 rare-words.json 上傳至 GitHub 根目錄即可自動顯示！</div>';
-        });
+        function toggleRarePdf() {
+            const box = document.getElementById('rarePdfContainer');
+            const isHidden = box.classList.toggle('hidden');
+            document.getElementById('rareToggleBtn').textContent = isHidden ? '展開罕見字表' : '收合罕見字表';
+        }
     </script>
 </body>
 </html>
