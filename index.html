@@ -1,1618 +1,251 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>鯊鯊成長計畫｜每日修煉定課本</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鯨鯨成長計畫 - 鯨鯨成長計畫</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="./shared-sync.js"></script>
     <style>
-        :root {
-            --bg-main: #ffffff;
-            --bg-card: #ffffff;
-            --bg-soft: #fef9c3;
-            --text-main: #111827;
-            --text-muted: #52525b;
-            --accent: #eab308;
-            --accent-soft: #fef08a;
-            --accent-border: #18181b;
-            --border-card: #18181b;
-            --shadow-card: 0 3px 0 #18181b;
-            --radius-card: 1.5rem;
-            --font-body: 'Noto Sans TC', sans-serif;
-            --font-serif: 'Noto Serif TC', serif;
-        }
-
-        body[data-theme="default"] .btn-primary-theme {
-            background-color: #facc15;
-            color: #111827;
-            border: 1.5px solid #18181b;
-            font-weight: 700;
-        }
-        body[data-theme="default"] .btn-primary-theme:hover {
-            background-color: #eab308;
-            filter: none;
-        }
-        body[data-theme="default"] .soft-badge {
-            background-color: #fef08a;
-            color: #111827;
-            border: 1px solid #18181b;
-        }
-
-        /* 1. 空性風格（湛藍色系） */
-        body[data-theme="morandi"] {
-            --bg-main: #edf3f7;
-            --bg-card: rgba(255, 255, 255, 0.86);
-            --bg-soft: rgba(226, 236, 243, 0.72);
-            --text-main: #2c4254;
-            --text-muted: #5d768a;
-            --accent: #4c7596;
-            --accent-soft: #dce8f2;
-            --accent-border: #b6cde0;
-            --border-card: rgba(182, 205, 224, 0.65);
-            --shadow-card: 0 8px 28px -4px rgba(76, 117, 150, 0.10);
-            background-image:
-                radial-gradient(circle at 12% 14%, rgba(164, 198, 224, 0.36) 0%, transparent 45%),
-                radial-gradient(circle at 88% 22%, rgba(185, 212, 226, 0.34) 0%, transparent 48%),
-                radial-gradient(circle at 50% 88%, rgba(173, 202, 225, 0.30) 0%, transparent 52%);
-            background-attachment: fixed;
-        }
-        body[data-theme="morandi"] .theme-card {
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-
-        /* 2. 中國風格（米白／水墨青色系） */
-        body[data-theme="chinese"] {
-            --bg-main: #f6f4ee;
-            --bg-card: #fcfbf7;
-            --bg-soft: #efece3;
-            --text-main: #2d3836;
-            --text-muted: #657370;
-            --accent: #456966;
-            --accent-soft: #e3ecea;
-            --accent-border: #bfd1ce;
-            --border-card: #d5ddd9;
-            --shadow-card: 0 6px 22px -4px rgba(45, 56, 54, 0.08);
-            --font-body: 'Noto Serif TC', serif;
-            background-image:
-                radial-gradient(circle at 85% 12%, rgba(122, 156, 152, 0.14) 0%, transparent 42%),
-                radial-gradient(circle at 15% 80%, rgba(145, 168, 164, 0.14) 0%, transparent 45%);
-        }
-        body[data-theme="chinese"] .theme-card {
-            box-shadow: inset 0 0 0 1px rgba(69, 105, 102, 0.12), var(--shadow-card);
-        }
-
-        /* 3. 歐美風格（乾燥玫瑰粉色系） */
-        body[data-theme="western"] {
-            --bg-main: #f9f1f2;
-            --bg-card: #fffbfc;
-            --bg-soft: #f4e4e7;
-            --text-main: #54323b;
-            --text-muted: #8a646e;
-            --accent: #b56576;
-            --accent-soft: #f7e4e8;
-            --accent-border: #e5bfc7;
-            --border-card: #ebd0d6;
-            --shadow-card: 0 8px 24px -4px rgba(181, 101, 118, 0.10);
-            --font-body: 'Noto Serif TC', serif;
-            background-image:
-                radial-gradient(circle at 15% 15%, rgba(229, 184, 194, 0.28) 0%, transparent 45%),
-                radial-gradient(circle at 85% 82%, rgba(224, 176, 188, 0.25) 0%, transparent 48%);
-        }
-        body[data-theme="western"] .theme-card {
-            box-shadow: inset 0 0 0 1px rgba(181, 101, 118, 0.14), var(--shadow-card);
-        }
-
-        /* 4. 卡通風格（保留一百分原設計） */
-        body[data-theme="cartoon"] {
-            --bg-main: #fff9e6;
-            --bg-card: #ffffff;
-            --bg-soft: #fef3c7;
-            --text-main: #334155;
-            --text-muted: #64748b;
-            --accent: #f59e0b;
-            --accent-soft: #fef3c7;
-            --accent-border: #fcd34d;
-            --border-card: #334155;
-            --shadow-card: 4px 4px 0px #334155;
-            --radius-card: 1.75rem;
-            background-image: radial-gradient(#fde047 1.6px, transparent 1.6px);
-            background-size: 24px 24px;
-        }
-        body[data-theme="cartoon"] .theme-card {
-            border-width: 2.5px !important;
-            border-color: #334155 !important;
-            box-shadow: 4px 4px 0px #334155 !important;
-        }
-        body[data-theme="cartoon"] .btn-primary-theme {
-            border: 2px solid #334155 !important;
-            box-shadow: 2px 2px 0px #334155 !important;
-            color: #1e293b !important;
-            background-color: #fbbf24 !important;
-            font-weight: 700 !important;
-        }
-        body[data-theme="cartoon"] .btn-primary-theme:hover {
-            background-color: #f59e0b !important;
-            color: #1e293b !important;
-        }
-
         body {
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            font-family: var(--font-body);
-            transition: background-color 0.3s ease, color 0.3s ease;
-            -webkit-tap-highlight-color: transparent;
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #fdf9e7;
+            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #2f3542;
         }
-
-        .theme-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-card);
-            border-radius: var(--radius-card);
-            box-shadow: var(--shadow-card);
-            transition: all 0.25s ease;
+        .sketch-card {
+            background-color: #ffffff;
+            border: 2.5px solid #3d4451;
+            border-radius: 26px;
+            box-shadow: 0 5px 0 #3d4451;
         }
-
-        .btn-primary-theme {
-            background-color: var(--accent);
-            color: #ffffff;
-            transition: all 0.2s ease;
+        .sketch-btn {
+            border: 2px solid #3d4451;
+            box-shadow: 0 3px 0 #3d4451;
+            transition: all 0.1s ease;
         }
-        .btn-primary-theme:hover {
-            filter: brightness(0.94);
+        .sketch-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3d4451;
         }
-
-        .soft-badge {
-            background-color: var(--accent-soft);
-            color: var(--accent);
-            border: 1px solid var(--accent-border);
+        .circle-progress {
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
         }
-
-        /* 經文連貫折本閱讀與福智難字注音 */
-        .sutra-flow {
-            font-family: var(--font-serif);
-            line-height: 2.15;
-            letter-spacing: 0.03em;
-            text-align: justify;
-        }
-        .sutra-flow ruby {
-            ruby-align: center;
-        }
-        .sutra-flow rt {
-            font-family: 'Noto Sans TC', sans-serif;
-            font-size: 0.56em;
-            font-weight: 500;
-            color: var(--accent);
-            letter-spacing: 0;
-        }
-        .sutra-flow.hide-bopomofo rt {
-            display: none;
-        }
-
-        textarea {
-            resize: none;
-            overflow-y: hidden;
-        }
+        ruby { ruby-position: over; ruby-align: center; }
+        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
+        .hide-bopomofo rt { visibility: hidden; }
     </style>
 </head>
-<body data-theme="default" class="min-h-screen pb-16">
-
-    <!-- 頂部極簡導覽列 -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-slate-200/70">
-        <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
-            <div id="nav-left" class="flex items-center gap-2.5 min-w-0">
-                <span id="nav-icon" class="text-xl flex-shrink-0">🦈</span>
-                <div class="truncate">
-                    <h1 id="nav-title" class="font-bold text-base tracking-tight truncate">鯊鯊成長計畫</h1>
-                    <p id="nav-subtitle" class="text-[11px] text-slate-500 truncate">每日修煉定課本</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-                <button onclick="openStarCalendarModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition flex items-center gap-1 text-xs font-medium" title="全滿星星月曆">
-                    <span>⭐</span>
-                    <span id="header-star-count" class="font-bold">0</span>
-                </button>
-                <button onclick="openSettingsModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition text-base" title="設定">
-                    ⚙️
-                </button>
-            </div>
+<body class="min-h-screen pb-14">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2"><span class="text-2xl">🐳</span><div><h1 id="hdrTitle" class="text-base font-black text-[#2f3542]">鯨鯨成長計畫</h1><p id="hdrSub" class="text-xs text-[#747d8c]">每日修練定課本</p></div></div>
+            <div class="text-xs font-black text-[#57606f] truncate"></div>
+            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
         </div>
     </header>
 
-    <!-- 主容器 -->
-    <main class="max-w-xl mx-auto px-4 pt-4">
-
-        <!-- 主題專屬裝飾插畫列（僅在對應主題顯示） -->
-        <!-- 1. 空性風格（湛藍色系） -->
-        <div id="decor-morandi" class="hidden items-center justify-between px-2 py-2.5 mb-3 select-none">
-            <!-- 左側：莫蘭迪藍小蓮花與水波紋 -->
-            <svg width="64" height="44" viewBox="0 0 64 44" fill="none" stroke="#4c7596" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M32 10C28 16 28 22 32 26C36 22 36 16 32 10Z" fill="#dce8f2"/>
-                <path d="M25 14C20 18 20 23 26 26C28 22 28 18 25 14Z" fill="#e9f1f7"/>
-                <path d="M39 14C44 18 44 23 38 26C36 22 36 18 39 14Z" fill="#e9f1f7"/>
-                <path d="M16 31C21 29 26 33 32 31C38 29 43 33 48 31"/>
-                <path d="M21 36C25 34.5 29 37.5 32 36C35 34.5 39 37.5 43 36" opacity="0.65"/>
-            </svg>
-
-            <div class="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider" style="background: rgba(255,255,255,0.75); border: 1.5px solid #9bb8cf; color: #395c78;">
-                用廣論思考。向內調伏
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+        
+        <section class="sketch-card p-5">
+            <div class="flex items-start justify-between">
+                <div>
+                    <span id="todayBadge" class="inline-block px-3 py-1 rounded-full bg-[#fff3bf] text-xs font-black text-[#b45309] mb-2"></span>
+                    <h2 class="text-xl font-black text-[#2f3542]">今日修練儀式</h2>
+                    <p class="text-xs text-[#747d8c]">點擊四大圓圈進入專屬修練分頁</p>
+                </div>
+                <button onclick="openSettings()" class="px-3 py-1.5 rounded-full bg-[#fff9db] border-2 border-[#3d4451] text-xs font-black">⚙️ 設定</button>
             </div>
 
-            <!-- 右側：可愛小水滴與微風線條 -->
-            <svg width="64" height="44" viewBox="0 0 64 44" fill="none" stroke="#4c7596" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 12C22 12 16 20 16 24C16 27.3 18.7 30 22 30C25.3 30 28 27.3 28 24C28 20 22 12 22 12Z" fill="#dce8f2"/>
-                <path d="M36 18C41 18 44 15 48 15C51 15 53 17 53 19"/>
-                <path d="M34 25C40 25 44 23 50 23"/>
-                <path d="M38 31C42 31 45 30 48 30" opacity="0.65"/>
-            </svg>
-        </div>
-
-        <!-- 2. 中國風格（米白／水墨青色系） -->
-        <div id="decor-chinese" class="hidden items-center justify-between px-2 py-2.5 mb-3 select-none">
-            <!-- 左側：極簡柔和遠山剪影配一朵小捲雲 -->
-            <svg width="66" height="44" viewBox="0 0 66 44" fill="none" stroke="#456966" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 34L22 16L33 28L43 20L56 34" fill="#e3ecea"/>
-                <path d="M36 13C38 11 41 11 42.5 13C44.5 12.5 47 13.8 47 16C47 17.8 45.5 19 43.5 19H35.5C33.8 19 32.5 17.8 32.5 16.2C32.5 14.6 34 13.4 36 13Z" fill="#fcfbf7"/>
-            </svg>
-
-            <div class="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider" style="background: #fcfbf7; border: 1.5px solid #9cb5b1; color: #365451;">
-                認識苦因。積極造善
-            </div>
-
-            <!-- 右側：一彎柔和月亮與兩片極簡竹葉 -->
-            <svg width="66" height="44" viewBox="0 0 66 44" fill="none" stroke="#456966" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M24 12C19 14 16 19 17 25C18 30.5 23 34 28.5 33.5C24.5 31.5 22 27.5 22.5 22.5C23 18 25.5 14.5 29 12.5C27.3 12 25.6 11.8 24 12Z" fill="#e3ecea"/>
-                <path d="M40 24C44 19 49 17 53 17C52 21 49 25 44 27C42.2 27.6 40.6 26.2 40 24Z" fill="#dce8e5"/>
-                <path d="M38 31C42 29 47 29 51 31C48 34 44 35 40 34C38.5 33.6 37.6 32.2 38 31Z" fill="#dce8e5"/>
-            </svg>
-        </div>
-
-        <!-- 3. 歐美風格（乾燥玫瑰粉色系） -->
-        <div id="decor-western" class="hidden items-center justify-between px-2 py-2.5 mb-3 select-none">
-            <!-- 左側：線條圓潤可愛的極簡小皇冠 -->
-            <svg width="64" height="44" viewBox="0 0 64 44" fill="none" stroke="#b56576" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 30L14 17L23 23L32 14L41 23L50 17L48 30H16Z" fill="#f7e4e8"/>
-                <circle cx="14" cy="14" r="1.8" fill="#b56576"/>
-                <circle cx="32" cy="11" r="2" fill="#b56576"/>
-                <circle cx="50" cy="14" r="1.8" fill="#b56576"/>
-                <path d="M18 34H46"/>
-            </svg>
-
-            <div class="px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wider" style="background: #fffbfc; border: 1.5px solid #dba8b3; color: #8f4757;">
-                痛苦轉歡喜。忌妒變隨喜
-            </div>
-
-            <!-- 右側：兩顆精緻四角星芒與一片小葉子 -->
-            <svg width="64" height="44" viewBox="0 0 64 44" fill="none" stroke="#b56576" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 12C22 17 24 19 29 19C24 19 22 21 22 26C22 21 20 19 15 19C20 19 22 17 22 12Z" fill="#f7e4e8"/>
-                <path d="M35 24C35 27 36.5 28.5 39.5 28.5C36.5 28.5 35 30 35 33C35 30 33.5 28.5 30.5 28.5C33.5 28.5 35 27 35 24Z" fill="#f7e4e8"/>
-                <path d="M43 22C45 16 50 13 54 13C54 18 51 23 45 25C43.5 25.5 42.5 24 43 22Z" fill="#f7e4e8"/>
-            </svg>
-        </div>
-
-        <!-- 4. 卡通風格（保留一百分原設計） -->
-        <div id="decor-cartoon" class="hidden items-center justify-between px-2 py-2.5 mb-3 select-none">
-            <svg width="64" height="44" viewBox="0 0 64 44" fill="none">
-                <path d="M18 34H46C51.5 34 55 30.2 55 25.5C55 21.2 51.8 17.8 47.6 17.3C46.1 11.4 40.8 7 34.5 7C27.5 7 21.8 12.2 21.1 19C16.5 19.6 13 23.4 13 28C13 31.5 15.2 34 18 34Z" fill="#e0f2fe" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
-                <circle cx="29" cy="24" r="1.8" fill="#334155"/>
-                <circle cx="39" cy="24" r="1.8" fill="#334155"/>
-                <path d="M32 26.5C33 28 35 28 36 26.5" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="25.5" cy="26.5" r="2" fill="#fda4af"/>
-                <circle cx="42.5" cy="26.5" r="2" fill="#fda4af"/>
-            </svg>
-
-            <div class="px-4 py-1.5 rounded-full text-xs font-bold tracking-wide" style="background: #fef3c7; border: 2px solid #334155; color: #92400e;">
-                加油！每天一點點 ✨
-            </div>
-
-            <div class="flex items-center gap-1">
-                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                    <path d="M18 4L21.8 12.2L30.8 13.3L24.1 19.5L25.9 28.4L18 24L10.1 28.4L11.9 19.5L5.2 13.3L14.2 12.2L18 4Z" fill="#fed7aa" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
-                    <circle cx="15.5" cy="17.5" r="1.3" fill="#334155"/>
-                    <circle cx="20.5" cy="17.5" r="1.3" fill="#334155"/>
-                    <path d="M17 19.5C17.6 20.3 18.4 20.3 19 19.5" stroke="#334155" stroke-width="1.6" stroke-linecap="round"/>
-                </svg>
-                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                    <circle cx="18" cy="18" r="8" fill="#fde047" stroke="#334155" stroke-width="2.2"/>
-                    <path d="M18 4V7M18 29V32M4 18H7M29 18H32M8.1 8.1L10.2 10.2M25.8 25.8L27.9 27.9M27.9 8.1L25.8 10.2M10.2 25.8L8.1 27.9" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
-                    <circle cx="15.5" cy="17" r="1.2" fill="#334155"/>
-                    <circle cx="20.5" cy="17" r="1.2" fill="#334155"/>
-                    <path d="M16.5 19.5C17.4 20.6 18.6 20.6 19.5 19.5" stroke="#334155" stroke-width="1.6" stroke-linecap="round"/>
-                </svg>
-            </div>
-        </div>
-
-        <!-- ==================== 總覽主頁 ==================== -->
-        <section id="view-home" class="space-y-4">
-            <!-- 圓環進度與日期儀表板 -->
-            <div class="theme-card p-5">
-                <div class="flex items-center justify-between gap-4">
-                    <div class="space-y-1.5 min-w-0">
-                        <div class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full soft-badge">
-                            <span>📅</span>
-                            <span id="home-today-str">今日進度</span>
-                        </div>
-                        <h2 class="text-xl font-bold tracking-tight">今日修煉儀式</h2>
-                        <p id="home-encouragement" class="text-xs text-slate-500 leading-relaxed">一步一腳印，把心安住在清淨的定課裡。</p>
-                        <div class="pt-1 flex items-center gap-3 text-xs">
-                            <span class="font-semibold text-amber-600">🔥 連續全滿 <strong id="home-streak">0</strong> 天</span>
-                            <span class="text-slate-300">|</span>
-                            <span class="font-semibold" style="color: var(--accent);">⭐ 累計 <strong id="home-total-stars">0</strong> 顆星</span>
-                        </div>
-                    </div>
-
-                    <!-- SVG 圓環進度圈 -->
-                    <div class="relative w-24 h-24 flex-shrink-0 flex items-center justify-center">
-                        <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="9" fill="transparent" class="text-slate-200/70"/>
-                            <circle id="home-ring-circle" cx="50" cy="50" r="40" stroke="currentColor" stroke-width="9" fill="transparent"
-                                stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round"
-                                style="color: var(--accent); transition: stroke-dashoffset 0.5s ease;"/>
+            <!-- 見・方・其・英 四大圓圈（各自超連結至獨立 HTML 頁面） -->
+            <div class="grid grid-cols-4 gap-2 my-5">
+                <a href="./wisdom.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#eef6ff] border-2 border-[#3d4451] hover:scale-105 transition">
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="32" stroke="#dbeafe" stroke-width="7" fill="white" />
+                            <circle id="c-jian" class="circle-progress" cx="40" cy="40" r="32" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
                         </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center">
-                            <span id="home-ring-text" class="text-lg font-bold">0/5</span>
-                            <span class="text-[10px] text-slate-400">已完成</span>
-                        </div>
+                        <span id="p-jian" class="absolute text-xs font-black text-[#1d4ed8]">0%</span>
                     </div>
-                </div>
+                    <span class="mt-1 text-xs font-black text-[#1e3a8a]">見・見解</span>
+                </a>
+
+                <a href="./merit.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#f0fdf4] border-2 border-[#3d4451] hover:scale-105 transition">
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="32" stroke="#dcfce7" stroke-width="7" fill="white" />
+                            <circle id="c-fang" class="circle-progress" cx="40" cy="40" r="32" stroke="#16a34a" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
+                        </svg>
+                        <span id="p-fang" class="absolute text-xs font-black text-[#15803d]">0%</span>
+                    </div>
+                    <span class="mt-1 text-xs font-black text-[#14532d]">方・功德</span>
+                </a>
+
+                <a href="./virtue.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#fffbeb] border-2 border-[#3d4451] hover:scale-105 transition">
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="32" stroke="#fef3c7" stroke-width="7" fill="white" />
+                            <circle id="c-qi" class="circle-progress" cx="40" cy="40" r="32" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
+                        </svg>
+                        <span id="p-qi" class="absolute text-xs font-black text-[#b45309]">0%</span>
+                    </div>
+                    <span class="mt-1 text-xs font-black text-[#78350f]">其・善行</span>
+                </a>
+
+                <a href="./strong.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#fdf2f8] border-2 border-[#3d4451] hover:scale-105 transition">
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="32" stroke="#fce7f3" stroke-width="7" fill="white" />
+                            <circle id="c-eng" class="circle-progress" cx="40" cy="40" r="32" stroke="#db2777" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
+                        </svg>
+                        <span id="p-eng" class="absolute text-xs font-black text-[#be185d]">0%</span>
+                    </div>
+                    <span class="mt-1 text-xs font-black text-[#831843]">英・英文</span>
+                </a>
             </div>
 
-            <!-- 五項定課入口清單（簡潔不重複） -->
-            <div class="theme-card divide-y divide-slate-100 overflow-hidden">
-                <button onclick="switchPage('prajna')" class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50/70 transition text-left">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0 soft-badge">📖</span>
-                        <div class="truncate">
-                            <div class="font-bold text-sm">日日般若</div>
-                            <div id="home-sub-prajna" class="text-xs text-slate-500 truncate">大般若經誦讀</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <span id="home-badge-prajna" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">未完成</span>
-                        <span class="text-slate-300 text-sm">›</span>
-                    </div>
-                </button>
-
-                <button onclick="switchPage('refuge')" class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50/70 transition text-left">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0 soft-badge">🙏</span>
-                        <div class="truncate">
-                            <div class="font-bold text-sm">日日皈依</div>
-                            <div id="home-sub-refuge" class="text-xs text-slate-500 truncate">四步驟思惟修心</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <span id="home-badge-refuge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">未完成</span>
-                        <span class="text-slate-300 text-sm">›</span>
-                    </div>
-                </button>
-
-                <button onclick="switchPage('guru')" class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50/70 transition text-left">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0 soft-badge">🤝</span>
-                        <div class="truncate">
-                            <div class="font-bold text-sm">與師有約</div>
-                            <div id="home-sub-guru" class="text-xs text-slate-500 truncate">廣論十法經思惟</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <span id="home-badge-guru" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">未完成</span>
-                        <span class="text-slate-300 text-sm">›</span>
-                    </div>
-                </button>
-
-                <button onclick="switchPage('gratitude')" class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50/70 transition text-left">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0 soft-badge">✨</span>
-                        <div class="truncate">
-                            <div class="font-bold text-sm">日日感恩</div>
-                            <div id="home-sub-gratitude" class="text-xs text-slate-500 truncate">十件感恩隨喜紀錄</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <span id="home-badge-gratitude" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">未完成</span>
-                        <span class="text-slate-300 text-sm">›</span>
-                    </div>
-                </button>
-
-                <button onclick="switchPage('english')" class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50/70 transition text-left">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0 soft-badge">🔤</span>
-                        <div class="truncate">
-                            <div class="font-bold text-sm">英文練習</div>
-                            <div id="home-sub-english" class="text-xs text-slate-500 truncate">每日三句自然口說</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <span id="home-badge-english" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">未完成</span>
-                        <span class="text-slate-300 text-sm">›</span>
-                    </div>
-                </button>
-            </div>
-
-            <!-- 近 7 日修煉軌跡（點擊可快速補登） -->
-            <div class="theme-card p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-bold text-slate-600">近 7 日全滿星星軌跡</span>
-                    <button onclick="openStarCalendarModal()" class="text-xs font-medium" style="color: var(--accent);">檢視月曆 ›</button>
-                </div>
-                <div id="home-week-track" class="grid grid-cols-7 gap-1.5 text-center"></div>
+            <div class="pt-3 border-t border-dashed border-[#dfe4ea] flex items-center justify-between text-xs font-bold text-[#57606f]">
+                <span>⭐ 累計全滿星星：<strong id="starTotal" class="text-[#d97706]">0</strong> 顆</span>
+                <span id="engDaysBadge" class="text-[#db2777]">英文 0/49 天</span>
             </div>
         </section>
 
-        <!-- ==================== 1. 日日般若 ==================== -->
-        <section id="view-prajna" class="hidden space-y-4">
-            <div class="theme-card p-4 space-y-3">
-                <!-- 精簡控制列：進度書籤 + 精短目標倒數 -->
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 text-xs">
-                        <span class="font-bold">卷</span>
-                        <input id="prajna-juan-input" type="number" min="1" max="600" value="398" onchange="jumpPrajnaJuan()"
-                            class="w-14 px-2 py-1 rounded-lg border border-slate-200 text-center font-bold bg-white">
-                        <span class="font-bold">第</span>
-                        <input id="prajna-page-input" type="number" min="1" max="99" value="1" onchange="jumpPrajnaPage()"
-                            class="w-12 px-2 py-1 rounded-lg border border-slate-200 text-center font-bold bg-white">
-                        <span class="font-bold">頁</span>
-                    </div>
-                    <span id="goal-pill-prajna" class="text-[11px] font-semibold px-2.5 py-1 rounded-full soft-badge whitespace-nowrap">目標100・剩100天</span>
-                </div>
-
-                <!-- 閱讀工具列：字級調整 + 福智難字注音開關 + 總頁數 + 小紅花表 -->
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                    <div class="flex items-center gap-1">
-                        <button onclick="changeSutraFontSize(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700" title="縮小文字">A-</button>
-                        <button onclick="changeSutraFontSize(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700" title="放大文字">A+</button>
-                        <button id="btn-toggle-bopomofo" onclick="toggleSutraBopomofo()" class="px-2.5 py-1 rounded-lg soft-badge text-xs font-semibold ml-1">
-                            注音：開
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span id="sutra-page-total" class="text-[11px] text-slate-400">共 -- 頁</span>
-                        <button onclick="openFlowerModal()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
-                            🌺 小紅花表
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 連貫折本經文區（無格子切割、福智誦經本極簡難字注音） -->
-                <div id="sutra-content-box" class="sutra-flow pt-2 px-1 text-slate-800 select-text min-h-[220px]" style="font-size: 19px;"></div>
-
-                <!-- 翻頁與打卡按鈕 -->
-                <div class="flex items-center justify-between gap-2 pt-2">
-                    <button onclick="prevPrajnaPage()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">‹ 上一頁</button>
-                    <span id="prajna-today-count" class="text-xs text-slate-500">今日已誦 0 頁</span>
-                    <button onclick="nextPrajnaPage()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">下一頁 ›</button>
-                </div>
-
-                <button id="btn-complete-prajna" onclick="completePrajnaToday()" class="w-full py-3 rounded-2xl btn-primary-theme font-bold text-sm">
-                    完成今日般若誦讀 ✓
-                </button>
-            </div>
-
-            <div class="flex justify-between items-center px-1">
-                <button onclick="switchPage('home')" class="text-xs text-slate-500 hover:text-slate-800">← 回總覽</button>
-                <button onclick="switchPage('refuge')" class="text-xs font-bold" style="color: var(--accent);">下一項：日日皈依 →</button>
-            </div>
+        <!-- 快速入口導覽卡片 -->
+        <section class="sketch-card p-5 space-y-2.5">
+            <h3 class="text-sm font-black text-[#2f3542]">🗂️ 修練模組快速入口</h3>
+            <a href="./wisdom.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#eef6ff] border border-[#bfdbfe]">
+                <span class="text-sm font-black text-[#1e3a8a]">📘 見・見解分（廣論/戒學/全廣/念死/提升）</span>
+                <span class="font-bold">›</span>
+            </a>
+            <a href="./merit.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#f0fdf4] border border-[#bbf7d0]">
+                <span class="text-sm font-black text-[#14532d]">🌿 方・功德累積（般若/覺察/皈依/祈求）</span>
+                <span class="font-bold">›</span>
+            </a>
+            <a href="./virtue.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#fffbeb] border border-[#fde68a]">
+                <span class="text-sm font-black text-[#78350f]">🌅 其・其他善行（晨起發願/餐餐供養/夜間迴向）</span>
+                <span class="font-bold">›</span>
+            </a>
+            <a href="./strong.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#fdf2f8] border border-[#fbcfe8]">
+                <span class="text-sm font-black text-[#831843]">🗣️ 英・49天英文情境短文（語音跟讀＋點字查義）</span>
+                <span class="font-bold">›</span>
+            </a>
         </section>
 
-        <!-- ==================== 2. 日日皈依（無前言，直接四步驟獨立填寫） ==================== -->
-        <section id="view-refuge" class="hidden space-y-4">
-            <div class="theme-card p-4 space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <input id="refuge-date" type="date" onchange="loadRefugeDate()" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white">
-                    <span id="goal-pill-refuge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full soft-badge whitespace-nowrap">目標100・剩100天</span>
-                </div>
-
-                <div class="space-y-3">
-                    <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-1.5">
-                        <label class="block text-xs font-bold" style="color: var(--accent);">1. 境界</label>
-                        <textarea id="refuge-step-1" rows="2" oninput="autoGrow(this); saveRefugeDraft();" placeholder="寫下今天遇到的境界或內心波動..."
-                            class="w-full bg-transparent text-sm leading-relaxed focus:outline-none"></textarea>
-                    </div>
-
-                    <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-1.5">
-                        <label class="block text-xs font-bold" style="color: var(--accent);">2. 正確離苦得樂（改業）</label>
-                        <textarea id="refuge-step-2" rows="2" oninput="autoGrow(this); saveRefugeDraft();" placeholder="依師長教誡，如何轉念造善、正確改業..."
-                            class="w-full bg-transparent text-sm leading-relaxed focus:outline-none"></textarea>
-                    </div>
-
-                    <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-1.5">
-                        <label class="block text-xs font-bold" style="color: var(--accent);">3. 沒有師長會怎麼樣（重點思考過患）</label>
-                        <textarea id="refuge-step-3" rows="2" oninput="autoGrow(this); saveRefugeDraft();" placeholder="若沒有師長引導，我會繼續隨煩惱造惡、輪迴受苦..."
-                            class="w-full bg-transparent text-sm leading-relaxed focus:outline-none"></textarea>
-                    </div>
-
-                    <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-1.5">
-                        <label class="block text-xs font-bold" style="color: var(--accent);">4. 發願回向</label>
-                        <textarea id="refuge-step-4" rows="2" oninput="autoGrow(this); saveRefugeDraft();" placeholder="至心皈依三寶師長，願生生世世永不離師..."
-                            class="w-full bg-transparent text-sm leading-relaxed focus:outline-none"></textarea>
-                    </div>
-                </div>
-
-                <button id="btn-complete-refuge" onclick="completeRefugeToday()" class="w-full py-3 rounded-2xl btn-primary-theme font-bold text-sm">
-                    完成今日皈依思惟 ✓
-                </button>
-            </div>
-
-            <div class="flex justify-between items-center px-1">
-                <button onclick="switchPage('prajna')" class="text-xs text-slate-500 hover:text-slate-800">← 上一項</button>
-                <button onclick="switchPage('guru')" class="text-xs font-bold" style="color: var(--accent);">下一項：與師有約 →</button>
-            </div>
+        <!-- 近 7 日星星軌跡 -->
+        <section class="sketch-card p-5">
+            <h3 class="text-sm font-black text-[#2f3542] mb-3">📅 近 7 日修練軌跡</h3>
+            <div id="weekGrid" class="grid grid-cols-7 gap-1 text-center"></div>
         </section>
 
-        <!-- ==================== 3. 與師有約（廣論第 31 頁《十法經》） ==================== -->
-        <section id="view-guru" class="hidden space-y-4">
-            <div class="theme-card p-4 space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <input id="guru-date" type="date" onchange="loadGuruDate()" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white">
-                    <span id="goal-pill-guru" class="text-[11px] font-semibold px-2.5 py-1 rounded-full soft-badge whitespace-nowrap">目標100・剩100天</span>
+        <!-- 設定與跨裝置同步代碼彈窗 -->
+        <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+            <div class="bg-white border-2 border-[#3d4451] rounded-3xl max-w-md w-full p-5 space-y-4 text-xs">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 class="text-base font-black">⚙️ 主頁設定與手機電腦同步</h3>
+                    <button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="font-bold">✕</button>
                 </div>
-
-                <!-- 廣論31頁《十法經》原文引導 -->
-                <div class="p-3.5 rounded-2xl soft-badge space-y-1.5">
-                    <div class="text-[11px] font-bold tracking-wider opacity-85">《菩提道次第廣論》卷一・第 31 頁</div>
-                    <p class="text-sm leading-relaxed font-medium" style="font-family: var(--font-serif);">
-                        《十法經》云：「於長夜中，馳騁生死尋覓我者；於長夜中為愚癡覆而重睡眠，醒覺我者；沉溺有海，拔濟我者；我入惡道示善道者；繫縛有獄，解釋我者；我於長夜，病所逼惱為作醫王；貧窮熾然，為作財寶；燒煩惱火，為作雲雨。」
-                    </p>
-                </div>
-
-                <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-1.5">
-                    <label class="block text-xs font-bold" style="color: var(--accent);">今日念恩與心行筆記</label>
-                    <textarea id="guru-note" rows="4" oninput="autoGrow(this); saveGuruDraft();" placeholder="對照《十法經》經文，思惟師長對我的深恩與今日相應之處..."
-                        class="w-full bg-transparent text-sm leading-relaxed focus:outline-none"></textarea>
-                </div>
-
-                <button id="btn-complete-guru" onclick="completeGuruToday()" class="w-full py-3 rounded-2xl btn-primary-theme font-bold text-sm">
-                    完成今日與師有約 ✓
-                </button>
-            </div>
-
-            <div class="flex justify-between items-center px-1">
-                <button onclick="switchPage('refuge')" class="text-xs text-slate-500 hover:text-slate-800">← 上一項</button>
-                <button onclick="switchPage('gratitude')" class="text-xs font-bold" style="color: var(--accent);">下一項：日日感恩 →</button>
-            </div>
-        </section>
-
-        <!-- ==================== 4. 日日感恩 ==================== -->
-        <section id="view-gratitude" class="hidden space-y-4">
-            <div class="theme-card p-4 space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <input id="gratitude-date" type="date" onchange="loadGratitudeDate()" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white">
-                        <button onclick="openGratitudeBookModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
-                            📒 回顧本
-                        </button>
+                <div class="space-y-2">
+                    <label class="font-bold block">主頁大標題</label>
+                    <input id="inMainTitle" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] font-bold">
+                    <label class="font-bold block">主頁小標題</label>
+                    <input id="inSubTitle" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451]">
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <div>
+                            <label class="font-bold block">今日大般若經（頁）</label>
+                            <input id="inSutraGoal" type="number" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] font-black">
+                        </div>
+                        <div>
+                            <label class="font-bold block">今日自我覺察（則）</label>
+                            <input id="inAwGoal" type="number" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] font-black">
+                        </div>
                     </div>
-                    <span id="goal-pill-gratitude" class="text-[11px] font-semibold px-2.5 py-1 rounded-full soft-badge whitespace-nowrap">目標500・剩500天</span>
                 </div>
-
-                <div id="gratitude-inputs-list" class="space-y-2"></div>
-
-                <button id="btn-complete-gratitude" onclick="completeGratitudeToday()" class="w-full py-3 rounded-2xl btn-primary-theme font-bold text-sm">
-                    完成今日十件感恩 ✓
-                </button>
-            </div>
-
-            <div class="flex justify-between items-center px-1">
-                <button onclick="switchPage('guru')" class="text-xs text-slate-500 hover:text-slate-800">← 上一項</button>
-                <button onclick="switchPage('english')" class="text-xs font-bold" style="color: var(--accent);">下一項：英文練習 →</button>
-            </div>
-        </section>
-
-        <!-- ==================== 5. 英文練習 ==================== -->
-        <section id="view-english" class="hidden space-y-4">
-            <div class="theme-card p-4 space-y-3.5">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5">
-                        <input id="english-date" type="date" onchange="loadEnglishDate()" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white">
-                        <button onclick="nextEnglishTopic()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
-                            🔄 換一題
-                        </button>
+                <div class="p-3 rounded-xl bg-[#f8fafc] border space-y-2">
+                    <div class="font-black">📱💻 跨裝置備份同步碼（可從電腦複製貼到手機）</div>
+                    <div class="flex gap-2">
+                        <input id="syncExportBox" readonly class="flex-1 px-2 py-1 rounded border bg-white font-mono text-[10px]">
+                        <button onclick="copySync()" class="px-3 py-1 rounded bg-[#2f3542] text-white font-bold">複製</button>
                     </div>
-                    <span id="goal-pill-english" class="text-[11px] font-semibold px-2.5 py-1 rounded-full soft-badge whitespace-nowrap">目標90・剩90天</span>
+                    <div class="flex gap-2">
+                        <input id="syncImportBox" placeholder="貼上同步碼還原..." class="flex-1 px-2 py-1 rounded border bg-white font-mono text-[10px]">
+                        <button onclick="applySync()" class="px-3 py-1 rounded bg-[#3b82f6] text-white font-bold">匯入</button>
+                    </div>
                 </div>
-
-                <div id="english-card-box" class="space-y-3"></div>
-
-                <button id="btn-complete-english" onclick="completeEnglishToday()" class="w-full py-3 rounded-2xl btn-primary-theme font-bold text-sm">
-                    完成今日英文跟讀 ✓
-                </button>
+                <button onclick="saveSettings()" class="sketch-btn w-full py-2.5 rounded-xl bg-[#ffd43b] font-black text-sm">儲存設定 ✨</button>
             </div>
-
-            <div class="flex justify-between items-center px-1">
-                <button onclick="switchPage('gratitude')" class="text-xs text-slate-500 hover:text-slate-800">← 上一項</button>
-                <button onclick="switchPage('home')" class="text-xs font-bold" style="color: var(--accent);">完成全部・回總覽 ⭐</button>
-            </div>
-        </section>
+        </div>
     </main>
 
-    <!-- ==================== 全滿星星月曆 Modal ==================== -->
-    <div id="modal-calendar" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between">
-                <h3 class="font-bold text-base">⭐ 全滿星星月曆（點擊日期可補登）</h3>
-                <button onclick="closeModal('modal-calendar')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500">✕</button>
-            </div>
-            <div class="flex items-center justify-between text-sm font-bold">
-                <button onclick="changeCalendarMonth(-1)" class="px-3 py-1 rounded-lg bg-slate-100">‹ 上月</button>
-                <span id="cal-month-label">2026 年 12 月</span>
-                <button onclick="changeCalendarMonth(1)" class="px-3 py-1 rounded-lg bg-slate-100">下月 ›</button>
-            </div>
-            <div class="grid grid-cols-7 text-center text-[11px] text-slate-400 font-bold">
-                <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-            </div>
-            <div id="cal-grid" class="grid grid-cols-7 gap-1.5 text-center"></div>
-            <div id="cal-day-detail" class="p-3 rounded-2xl bg-slate-50 text-xs space-y-2 hidden"></div>
-        </div>
-    </div>
-
-    <!-- ==================== 小紅花進度表 Modal ==================== -->
-    <div id="modal-flowers" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[82vh] flex flex-col">
-            <div class="flex items-center justify-between">
-                <h3 class="font-bold text-base">🌺《大般若經》600 卷小紅花表</h3>
-                <button onclick="closeModal('modal-flowers')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500">✕</button>
-            </div>
-            <p class="text-xs text-slate-500">點擊卷數可標記／取消圓滿小紅花（每卷圓滿即綻放一朵小紅花）。</p>
-            <div id="flower-grid" class="grid grid-cols-6 gap-1.5 overflow-y-auto pr-1 text-xs"></div>
-        </div>
-    </div>
-
-    <!-- ==================== 感恩回顧本 Modal ==================== -->
-    <div id="modal-gratitude-book" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[82vh] flex flex-col">
-            <div class="flex items-center justify-between">
-                <h3 class="font-bold text-base">📒 日日感恩回顧本</h3>
-                <button onclick="closeModal('modal-gratitude-book')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500">✕</button>
-            </div>
-            <div id="gratitude-history-list" class="space-y-3 overflow-y-auto pr-1 text-xs"></div>
-        </div>
-    </div>
-
-    <!-- ==================== 設定總控制台 Modal ==================== -->
-    <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
-            <div class="flex items-center justify-between">
-                <h3 class="font-bold text-base">⚙️ 計畫與外觀設定</h3>
-                <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500">✕</button>
-            </div>
-
-            <!-- 一、版面樣式切換 -->
-            <div class="space-y-2">
-                <label class="block text-xs font-bold text-slate-600">一、版面風格樣式</label>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <button type="button" onclick="selectSettingTheme('default')" data-theme-btn="default" class="theme-opt-btn p-2.5 rounded-xl border text-left font-bold" style="background:#ffffff;color:#111827;border-color:#18181b;">
-                        ⚡ 清晰簡潔（黑白黃）
-                    </button>
-                    <button type="button" onclick="selectSettingTheme('morandi')" data-theme-btn="morandi" class="theme-opt-btn p-2.5 rounded-xl border text-left font-semibold" style="background:#edf3f7;color:#2c4254;">
-                        🌊 1. 空性風格（湛藍）
-                    </button>
-                    <button type="button" onclick="selectSettingTheme('chinese')" data-theme-btn="chinese" class="theme-opt-btn p-2.5 rounded-xl border text-left font-semibold" style="background:#f6f4ee;color:#2d3836;">
-                        🎋 2. 中國風格（水墨青）
-                    </button>
-                    <button type="button" onclick="selectSettingTheme('western')" data-theme-btn="western" class="theme-opt-btn p-2.5 rounded-xl border text-left font-semibold" style="background:#f9f1f2;color:#54323b;">
-                        👑 3. 歐美風格（乾燥玫瑰）
-                    </button>
-                    <button type="button" onclick="selectSettingTheme('cartoon')" data-theme-btn="cartoon" class="theme-opt-btn col-span-2 p-2.5 rounded-xl border text-left font-bold" style="background:#fff9e6;color:#334155;">
-                        🧸 4. 卡通風格（可愛插畫）
-                    </button>
-                </div>
-            </div>
-
-            <!-- 二、計畫名稱與小圖案 -->
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-                <label class="block text-xs font-bold text-slate-600">二、計畫標題與專屬小圖案</label>
-                <div class="grid grid-cols-3 gap-2">
-                    <input id="set-plan-icon" type="text" maxlength="4" placeholder="🦈" class="px-3 py-2 rounded-xl border border-slate-200 text-center text-base">
-                    <input id="set-plan-title" type="text" placeholder="鯊鯊成長計畫" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
-                </div>
-                <input id="set-plan-subtitle" type="text" placeholder="每日修煉定課本" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
-            </div>
-
-            <!-- 三、五項定課目標設定 -->
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-                <label class="block text-xs font-bold text-slate-600">三、五項定課目標天數（設 0 隱藏）</label>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
-                        <span>📖 日日般若</span>
-                        <input id="set-goal-prajna" type="number" min="0" class="w-14 text-right font-bold bg-white border border-slate-200 rounded-lg px-1.5 py-0.5">
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
-                        <span>🙏 日日皈依</span>
-                        <input id="set-goal-refuge" type="number" min="0" class="w-14 text-right font-bold bg-white border border-slate-200 rounded-lg px-1.5 py-0.5">
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
-                        <span>🤝 與師有約</span>
-                        <input id="set-goal-guru" type="number" min="0" class="w-14 text-right font-bold bg-white border border-slate-200 rounded-lg px-1.5 py-0.5">
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
-                        <span>✨ 日日感恩</span>
-                        <input id="set-goal-gratitude" type="number" min="0" class="w-14 text-right font-bold bg-white border border-slate-200 rounded-lg px-1.5 py-0.5">
-                    </div>
-                    <div class="col-span-2 flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl">
-                        <span>🔤 英文練習</span>
-                        <input id="set-goal-english" type="number" min="0" class="w-14 text-right font-bold bg-white border border-slate-200 rounded-lg px-1.5 py-0.5">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 四、GitHub Gist 跨裝置自動同步 -->
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-                <label class="block text-xs font-bold text-slate-600">四、GitHub Gist 跨裝置同步（選填）</label>
-                <input id="set-gist-token" type="password" placeholder="GitHub Personal Access Token (gist 權限)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
-                <input id="set-gist-id" type="text" placeholder="Gist ID（首次留空會自動建立）" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
-                <div class="flex gap-2">
-                    <button type="button" onclick="syncToGist(true)" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold">⬆️ 上傳備份</button>
-                    <button type="button" onclick="pullFromGist(true)" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold">⬇️ 下載還原</button>
-                </div>
-            </div>
-
-            <button onclick="saveSettings()" class="w-full py-3 rounded-2xl btn-primary-theme font-bold text-sm">
-                儲存設定 ✓
-            </button>
-        </div>
-    </div>
-
-    <!-- 底部溫柔提示膠囊（取代 alert） -->
-    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-800/90 text-white text-xs font-medium shadow-lg"></div>
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
 
     <script>
-        // ==================== 狀態與預設資料 ====================
-        const STORAGE_KEY = 'shasha_growth_plan_v5';
-
-        // 福智《大般若波羅蜜多經》誦經本專用難字注音表：
-        // 僅針對各卷中極少數真正容易誤讀的生僻字標註讀音，保持經文版面清爽。
-        const FUZHI_PRAJNA_HARD_CHARS = {
-            '衢': 'ㄑㄩˊ', '焰': 'ㄧㄢˋ', '瞖': 'ㄧˋ', '覩': 'ㄉㄨˇ',
-            '憍': 'ㄐㄧㄠ', '悕': 'ㄒㄧ', '麁': 'ㄘㄨ', '憒': 'ㄎㄨㄟˋ',
-            '苾': 'ㄅㄧˋ', '芻': 'ㄔㄨˊ', '俱': 'ㄐㄩˋ', '胝': 'ㄓ',
-            '庾': 'ㄩˇ', '羯': 'ㄐㄧㄝˊ', '諂': 'ㄔㄢˇ', '誑': 'ㄎㄨㄤˊ',
-            '慳': 'ㄑㄧㄢ', '嫉': 'ㄐㄧˊ', '恚': 'ㄏㄨㄟˋ', '羼': 'ㄔㄢˋ',
-            '毗': 'ㄆㄧˊ', '盧': 'ㄌㄨˊ', '遮': 'ㄓㄜ', '那': 'ㄋㄚˋ'
-        };
-
-        // 正統《大般若波羅蜜多經》卷第三百九十八（三藏法師玄奘奉詔譯・初分難信解品第七十九之十七）逐字原文精校開篇
-        const PRAJNA_398_FALLBACK_FULL = `大般若波羅蜜多經卷第三百九十八
-三藏法師玄奘奉　詔譯
-初分難信解品第七十九之十七
-
-爾時，具壽善現白佛言：「世尊！若菩薩摩訶薩行深般若波羅蜜多時，如實知一切法皆如幻、如夢、如響、如像、如光影、如陽焰、如空花、如尋香城、如變化事，無自性故。世尊！云何菩薩摩訶薩行深般若波羅蜜多，能如實知一切法皆無自性？」
-佛告善現：「善哉！善哉！善現！如是！如是！如汝所說。諸菩薩摩訶薩行深般若波羅蜜多時，應如實知色無自性，受、想、行、識亦無自性；眼處無自性，耳、鼻、舌、身、意處亦無自性；色處無自性，聲、香、味、觸、法處亦無自性；眼界無自性，色界、眼識界及眼觸、眼觸為緣所生諸受亦無自性；耳界無自性，聲界、耳識界及耳觸、耳觸為緣所生諸受亦無自性；鼻界無自性，香界、鼻識界及鼻觸、鼻觸為緣所生諸受亦無自性；舌界無自性，味界、舌識界及舌觸、舌觸為緣所生諸受亦無自性；身界無自性，觸界、身識界及身觸、身觸為緣所生諸受亦無自性；意界無自性，法界、意識界及意觸、意觸為緣所生諸受亦無自性。」
-「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知地界無自性，水、火、風、空、識界亦無自性；無明無自性，行、識、名色、六處、觸、受、愛、取、有、生、老死愁歎苦憂惱亦無自性。」
-「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知布施波羅蜜多無自性，淨戒、安忍、精進、靜慮、般若波羅蜜多亦無自性；內空無自性，外空、內外空、空空、大空、勝義空、有為空、無為空、畢竟空、無際空、散空、無變異空、本性空、自相空、共相空、一切法空、不可得空、無性空、自性空、無性自性空亦無自性。」
-「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知四念住無自性，四正斷、四神足、五根、五力、七等覺支、八聖道支亦無自性；苦聖諦無自性，集、滅、道聖諦亦無自性；四靜慮無自性，四無量、四無色定亦無自性；八解脫無自性，八勝處、九次第定、十遍處亦無自性。」
-「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知空解脫門無自性，無相、無願解脫門亦無自性；淨觀地無自性，種性地、第八地、具見地、薄地、離欲地、已辦地、獨覺地、菩薩地、如來地亦無自性。」
-「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知極喜地無自性，離垢地、發光地、焰慧地、極難勝地、現前地、遠行地、不動地、善慧地、法雲地亦無自性；一切陀羅尼門無自性，一切三摩地門亦無自性。」
-「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知五眼無自性，六神通亦無自性；如來十力無自性，四無所畏、四無礙解、大慈、大悲、大喜、大捨、十八佛不共法亦無自性；無忘失法無自性，恒住捨性亦無自性。」
-「善現！諸菩薩摩訶薩行深般若波羅蜜多時，應如實知一切智無自性，道相智、一切相智亦無自性；預流果無自性，一來、不還、阿羅漢果亦無自性；獨覺菩提無自性，一切菩薩摩訶薩行、諸佛無上正等菩提亦無自性。」`;
-
-        // 依福智僧團折本規格切頁（每折面約 250 字）
-        const FUZHI_CHARS_PER_PAGE = 250;
-        const sutraJuanCache = { 398: PRAJNA_398_FALLBACK_FULL };
-        let sutraLoadingJuan = null;
-
-        function splitSutraIntoFuzhiPages(fullText) {
-            const clean = fullText.replace(/\r/g, '').trim();
-            const paragraphs = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
-            const pages = [];
-            let current = '';
-            let currentCharCount = 0;
-
-            for (const p of paragraphs) {
-                // 若單段較長，依句號／分號／引號自然斷句切頁，不把詞語硬生生切斷
-                const sentences = p.match(/[^。！？；」]+[。！？；」]*/g) || [p];
-                for (const s of sentences) {
-                    const sLen = s.replace(/[，、。！？；：「」『』（）\s]/g, '').length;
-                    if (currentCharCount > 0 && currentCharCount + sLen > FUZHI_CHARS_PER_PAGE) {
-                        pages.push(current.trim());
-                        current = s;
-                        currentCharCount = sLen;
-                    } else {
-                        current += (current && !current.endsWith('\n') && s.length > 40 ? '' : '') + s;
-                        currentCharCount += sLen;
-                    }
-                }
-                current += '\n';
-            }
-            if (current.trim()) pages.push(current.trim());
-            return pages.length ? pages : [clean];
-        }
-
-        async function fetchCanonicalJuanText(juan) {
-            if (sutraJuanCache[juan]) return sutraJuanCache[juan];
-            // 計算《大般若經》(T05/T06/T07 No.0220) 對應冊別與經號
-            let vol = 'T05', num = '0220';
-            if (juan >= 201 && juan <= 400) vol = 'T06';
-            else if (juan >= 401) vol = 'T07';
-            const juanStr = String(juan).padStart(3, '0');
-            const cbetaUrl = `https://cbetaonline.dila.edu.tw/api/juans?work=${vol}n${num}&juan=${juanStr}`;
-            try {
-                const res = await fetch(cbetaUrl);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.results && data.results.length) {
-                        const rawHtml = data.results[0];
-                        const tmp = document.createElement('div');
-                        tmp.innerHTML = rawHtml;
-                        tmp.querySelectorAll('.lb, .t_head, style, script, .note').forEach(el => el.remove());
-                        const extracted = tmp.textContent.replace(/[ \t]+/g, '').replace(/\n{3,}/g, '\n\n').trim();
-                        if (extracted.length > 300) {
-                            sutraJuanCache[juan] = extracted;
-                            return extracted;
-                        }
-                    }
-                }
-            } catch (e) {}
-            return null;
-        }
-
-        const ENGLISH_TOPICS = [
-            {
-                situation: '週末計畫閒聊',
-                question: "How's your weekend going so far?",
-                shortAns: "Pretty relaxing! I've just been catching up on some reading and resting.",
-                extendedAns: "Pretty relaxing! I've been catching up on some reading at home, and later I might grab a coffee with a friend."
-            },
-            {
-                situation: '分享最近心情',
-                question: "You seem really peaceful lately. What's your secret?",
-                shortAns: "Thanks! I've been practicing mindfulness and keeping a daily gratitude journal.",
-                extendedAns: "Thanks for noticing! I've been spending a little time every morning reflecting and writing down things I'm grateful for. It really shifts my mindset."
-            },
-            {
-                situation: '工作與生活平衡',
-                question: "Have you been super busy at work this week?",
-                shortAns: "A bit busy, yeah, but I'm making sure to take breaks and unwind at night.",
-                extendedAns: "A bit busy, yeah, especially earlier in the week. Still, I'm trying to pace myself and make time for things that recharge me."
-            },
-            {
-                situation: '聊到學習新習慣',
-                question: "Are you working on any personal goals right now?",
-                shortAns: "Yes, I'm trying to build a steady daily routine for reading and speaking English.",
-                extendedAns: "Yes! I'm focusing on small, consistent daily habits—like reading every day and practicing natural English conversation bit by bit."
-            },
-            {
-                situation: '遇到小挫折時',
-                question: "How do you usually handle stressful days?",
-                shortAns: "I try to take a deep breath, step back, and look at the bigger picture.",
-                extendedAns: "I try to pause, take a deep breath, and look at things from a broader perspective instead of reacting right away."
-            }
-        ];
-
-        let state = {
-            planIcon: '🦈',
-            planTitle: '鯊鯊成長計畫',
-            planSubtitle: '每日修煉定課本',
-            theme: 'default',
-            sutraFontSize: 19,
-            sutraBopomofo: true,
-            goals: { prajna: 100, refuge: 100, guru: 100, gratitude: 500, english: 90 },
-            prajnaBookmark: { juan: 398, page: 1 },
-            flowers: {},
-            records: {},
-            gistToken: '',
-            gistId: ''
-        };
-
-        let currentView = 'home';
-        let calYear = new Date().getFullYear();
-        let calMonth = new Date().getMonth();
-        let englishTopicIdx = 0;
-        let _tempTheme = 'default';
-
-        function getTodayStr() {
-            const d = new Date();
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        }
-
-        function ensureDayRecord(dateStr) {
-            if (!state.records[dateStr]) {
-                state.records[dateStr] = {
-                    prajna: false,
-                    prajnaPages: 0,
-                    refuge: false,
-                    refugeSteps: ['', '', '', ''],
-                    guru: false,
-                    guruNote: '',
-                    gratitude: false,
-                    gratitudeList: Array(10).fill(''),
-                    english: false,
-                    englishTopic: 0
-                };
-            }
-            return state.records[dateStr];
-        }
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    state = { ...state, ...parsed, goals: { ...state.goals, ...(parsed.goals || {}) } };
-                }
-            } catch (e) {}
-        }
-
-        function saveState(autoSync = true) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-            if (autoSync && state.gistToken) {
-                syncToGist(false);
-            }
-        }
-
-        // ==================== 主題與外觀渲染 ====================
-        function applyThemeAndDecor(themeName) {
-            document.body.setAttribute('data-theme', themeName || 'default');
-            ['morandi', 'chinese', 'western', 'cartoon'].forEach(t => {
-                const el = document.getElementById('decor-' + t);
-                if (el) {
-                    if (t === themeName) {
-                        el.classList.remove('hidden');
-                        el.classList.add('flex');
-                    } else {
-                        el.classList.add('hidden');
-                        el.classList.remove('flex');
-                    }
-                }
-            });
-        }
-
-        function autoGrow(el) {
-            el.style.height = 'auto';
-            el.style.height = el.scrollHeight + 'px';
-        }
-
-        function switchPage(page) {
-            currentView = page;
-            ['home', 'prajna', 'refuge', 'guru', 'gratitude', 'english'].forEach(v => {
-                const sec = document.getElementById('view-' + v);
-                if (sec) sec.classList.toggle('hidden', v !== page);
-            });
-
-            const navLeft = document.getElementById('nav-left');
-            const titles = {
-                prajna: ['📖', '日日般若', '大般若經誦讀'],
-                refuge: ['🙏', '日日皈依', '四步驟思惟修心'],
-                guru: ['🤝', '與師有約', '廣論十法經思惟'],
-                gratitude: ['✨', '日日感恩', '十件感恩隨喜'],
-                english: ['🔤', '英文練習', '每日三句自然口說']
-            };
-
-            if (page === 'home') {
-                navLeft.innerHTML = `
-                    <span class="text-xl flex-shrink-0">${state.planIcon || '🦈'}</span>
-                    <div class="truncate">
-                        <h1 class="font-bold text-base tracking-tight truncate">${state.planTitle || '鯊鯊成長計畫'}</h1>
-                        <p class="text-[11px] text-slate-500 truncate">${state.planSubtitle || '每日修煉定課本'}</p>
-                    </div>
-                `;
-            } else {
-                const [ic, tt, sb] = titles[page];
-                navLeft.innerHTML = `
-                    <button onclick="switchPage('home')" class="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex-shrink-0">
-                        ← 總覽
-                    </button>
-                    <div class="truncate">
-                        <h1 class="font-bold text-base tracking-tight truncate">${ic} ${tt}</h1>
-                    </div>
-                `;
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            renderAll();
-        }
-
-        function calcTaskDoneDays(taskKey) {
-            return Object.values(state.records).filter(r => r && r[taskKey]).length;
-        }
-
-        function renderGoalPill(taskKey) {
-            const pill = document.getElementById('goal-pill-' + taskKey);
-            if (!pill) return;
-            const goal = Number(state.goals[taskKey] || 0);
-            if (goal <= 0) {
-                pill.classList.add('hidden');
-                return;
-            }
-            pill.classList.remove('hidden');
-            const done = calcTaskDoneDays(taskKey);
-            const left = Math.max(0, goal - done);
-            pill.textContent = left === 0 ? `🏆 目標${goal}達成` : `目標${goal}・剩${left}天`;
-        }
-
-        function renderAll() {
-            applyThemeAndDecor(state.theme);
-            const today = getTodayStr();
-            const rec = ensureDayRecord(today);
-
-            // 統計今日與總星星
-            const keys = ['prajna', 'refuge', 'guru', 'gratitude', 'english'];
-            const doneCount = keys.filter(k => rec[k]).length;
-            const totalStars = Object.values(state.records).filter(r => r && keys.every(k => r[k])).length;
-
-            // 連續全滿天數
-            let streak = 0;
-            let cursor = new Date();
-            while (true) {
-                const ds = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
-                const dr = state.records[ds];
-                if (dr && keys.every(k => dr[k])) {
-                    streak++;
-                    cursor.setDate(cursor.getDate() - 1);
-                } else {
-                    break;
-                }
-            }
-
-            document.getElementById('header-star-count').textContent = totalStars;
-            document.getElementById('home-today-str').textContent = today;
-            document.getElementById('home-streak').textContent = streak;
-            document.getElementById('home-total-stars').textContent = totalStars;
-            document.getElementById('home-ring-text').textContent = `${doneCount}/5`;
-
-            const offset = 251.2 - (251.2 * doneCount) / 5;
-            document.getElementById('home-ring-circle').style.strokeDashoffset = offset;
-
-            keys.forEach(k => {
-                const badge = document.getElementById('home-badge-' + k);
-                if (badge) {
-                    if (rec[k]) {
-                        badge.textContent = '已完成 ✓';
-                        badge.className = 'text-xs px-2.5 py-1 rounded-full soft-badge font-bold';
-                    } else {
-                        badge.textContent = '未完成';
-                        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium';
-                    }
-                }
-                renderGoalPill(k);
-            });
-
-            renderWeekTrack();
-            renderPrajna();
-            renderRefuge();
-            renderGuru();
-            renderGratitude();
-            renderEnglish();
-        }
-
-        function renderWeekTrack() {
-            const box = document.getElementById('home-week-track');
-            if (!box) return;
-            const keys = ['prajna', 'refuge', 'guru', 'gratitude', 'english'];
-            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
-            let html = '';
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                const dr = state.records[ds];
-                const cnt = dr ? keys.filter(k => dr[k]).length : 0;
-                const full = cnt === 5;
-                html += `
-                    <button onclick="openDayDetailInCalendar('${ds}')" class="p-1.5 rounded-2xl border ${full ? 'soft-badge font-bold' : 'border-slate-100 bg-slate-50/60'} flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-slate-400">${weekNames[d.getDay()]}</span>
-                        <span class="text-xs font-bold">${d.getDate()}</span>
-                        <span class="text-xs">${full ? '⭐' : `${cnt}/5`}</span>
-                    </button>
-                `;
-            }
-            box.innerHTML = html;
-        }
-
-        // ==================== 1. 日日般若 ====================
-        function formatSutraWithFuzhiBopomofo(text) {
-            return text.split('\n').map(line => {
-                if (!line.trim()) return '<div class="h-3"></div>';
-                let out = '';
-                for (const ch of line) {
-                    if (FUZHI_PRAJNA_HARD_CHARS[ch]) {
-                        out += `<ruby>${ch}<rt>${FUZHI_PRAJNA_HARD_CHARS[ch]}</rt></ruby>`;
-                    } else {
-                        out += ch;
-                    }
-                }
-                return `<p class="mb-2">${out}</p>`;
-            }).join('');
-        }
-
-        function renderPrajna() {
-            const { juan, page } = state.prajnaBookmark;
-            document.getElementById('prajna-juan-input').value = juan;
-            document.getElementById('prajna-page-input').value = page;
-
-            const box = document.getElementById('sutra-content-box');
-            box.style.fontSize = (state.sutraFontSize || 19) + 'px';
-            box.classList.toggle('hide-bopomofo', !state.sutraBopomofo);
-            document.getElementById('btn-toggle-bopomofo').textContent = state.sutraBopomofo ? '注音：開' : '注音：關';
-
-            if (!sutraJuanCache[juan] && sutraLoadingJuan !== juan) {
-                sutraLoadingJuan = juan;
-                box.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">正在載入《大般若波羅蜜多經》卷第 ${juan} 正統原文...</div>`;
-                fetchCanonicalJuanText(juan).then(txt => {
-                    sutraLoadingJuan = null;
-                    if (txt) {
-                        renderPrajna();
-                    } else {
-                        sutraJuanCache[juan] = `大般若波羅蜜多經卷第${juan}\n\n（目前離線狀態無法連線至 CBETA 經藏庫抓取第 ${juan} 卷全文，請確認網路連線或先閱讀卷 398 正統經文。）`;
-                        renderPrajna();
-                    }
-                });
-                return;
-            }
-
-            const fullText = sutraJuanCache[juan] || PRAJNA_398_FALLBACK_FULL;
-            const pages = splitSutraIntoFuzhiPages(fullText);
-            const totalPages = pages.length;
-            const safePage = Math.min(totalPages, Math.max(1, page));
-            if (safePage !== page) {
-                state.prajnaBookmark.page = safePage;
-                document.getElementById('prajna-page-input').value = safePage;
-            }
-
-            const totalLabel = document.getElementById('sutra-page-total');
-            if (totalLabel) totalLabel.textContent = `共 ${totalPages} 頁`;
-
-            box.innerHTML = formatSutraWithFuzhiBopomofo(pages[safePage - 1]);
-
-            const rec = ensureDayRecord(getTodayStr());
-            document.getElementById('prajna-today-count').textContent = `今日已翻讀 ${rec.prajnaPages || 0} 頁`;
-            const btn = document.getElementById('btn-complete-prajna');
-            btn.textContent = rec.prajna ? '今日般若已圓滿 ✓（點擊可取消）' : '完成今日般若誦讀 ✓';
-        }
-
-        function changeSutraFontSize(delta) {
-            state.sutraFontSize = Math.min(26, Math.max(15, (state.sutraFontSize || 19) + delta));
-            saveState(false);
-        }
-
-        function toggleSutraBopomofo() {
-            state.sutraBopomofo = !state.sutraBopomofo;
-            saveState(false);
-        }
-
-        function jumpPrajnaJuan() {
-            const v = Math.min(600, Math.max(1, Number(document.getElementById('prajna-juan-input').value) || 398));
-            state.prajnaBookmark.juan = v;
-            state.prajnaBookmark.page = 1;
-            saveState();
-        }
-
-        function jumpPrajnaPage() {
-            const v = Math.max(1, Number(document.getElementById('prajna-page-input').value) || 1);
-            state.prajnaBookmark.page = v;
-            saveState();
-        }
-
-        function prevPrajnaPage() {
-            if (state.prajnaBookmark.page > 1) {
-                state.prajnaBookmark.page--;
-                saveState();
-            }
-        }
-
-        function nextPrajnaPage() {
-            const { juan, page } = state.prajnaBookmark;
-            const fullText = sutraJuanCache[juan] || PRAJNA_398_FALLBACK_FULL;
-            const pages = splitSutraIntoFuzhiPages(fullText);
-            const rec = ensureDayRecord(getTodayStr());
-            rec.prajnaPages = (rec.prajnaPages || 0) + 1;
-
-            if (page < pages.length) {
-                state.prajnaBookmark.page++;
-            } else if (juan < 600) {
-                state.flowers[juan] = true;
-                state.prajnaBookmark.juan++;
-                state.prajnaBookmark.page = 1;
-                showToast(`🌺 卷第 ${juan} 圓滿！已自動翻至卷第 ${juan + 1}`);
-            }
-            saveState();
-        }
-
-        function completePrajnaToday() {
-            const rec = ensureDayRecord(getTodayStr());
-            rec.prajna = !rec.prajna;
-            saveState();
-        }
-
-        function openFlowerModal() {
-            const grid = document.getElementById('flower-grid');
-            let html = '';
-            for (let j = 1; j <= 600; j++) {
-                const done = !!state.flowers[j];
-                html += `
-                    <button onclick="toggleFlower(${j})" class="py-1.5 rounded-xl border ${done ? 'bg-rose-50 border-rose-300 text-rose-600 font-bold' : 'border-slate-100 text-slate-500'}">
-                        ${done ? '🌺' : j}
-                    </button>
-                `;
-            }
-            grid.innerHTML = html;
-            document.getElementById('modal-flowers').classList.remove('hidden');
-        }
-
-        function toggleFlower(j) {
-            state.flowers[j] = !state.flowers[j];
-            saveState();
-            openFlowerModal();
-        }
-
-        // ==================== 2. 日日皈依 ====================
-        function renderRefuge() {
-            const inp = document.getElementById('refuge-date');
-            if (!inp.value) inp.value = getTodayStr();
-            const rec = ensureDayRecord(inp.value);
-            const steps = rec.refugeSteps || ['', '', '', ''];
-            for (let i = 1; i <= 4; i++) {
-                const ta = document.getElementById('refuge-step-' + i);
-                if (ta && document.activeElement !== ta) {
-                    ta.value = steps[i - 1] || '';
-                    autoGrow(ta);
-                }
-            }
-            document.getElementById('btn-complete-refuge').textContent = rec.refuge ? '本日皈依已圓滿 ✓（點擊可取消）' : '完成今日皈依思惟 ✓';
-        }
-
-        function loadRefugeDate() { renderRefuge(); }
-
-        function saveRefugeDraft() {
-            const ds = document.getElementById('refuge-date').value || getTodayStr();
-            const rec = ensureDayRecord(ds);
-            rec.refugeSteps = [1, 2, 3, 4].map(i => document.getElementById('refuge-step-' + i).value);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-
-        function completeRefugeToday() {
-            saveRefugeDraft();
-            const ds = document.getElementById('refuge-date').value || getTodayStr();
-            const rec = ensureDayRecord(ds);
-            rec.refuge = !rec.refuge;
-            saveState();
-        }
-
-        // ==================== 3. 與師有約 ====================
-        function renderGuru() {
-            const inp = document.getElementById('guru-date');
-            if (!inp.value) inp.value = getTodayStr();
-            const rec = ensureDayRecord(inp.value);
-            const ta = document.getElementById('guru-note');
-            if (ta && document.activeElement !== ta) {
-                ta.value = rec.guruNote || '';
-                autoGrow(ta);
-            }
-            document.getElementById('btn-complete-guru').textContent = rec.guru ? '本日與師有約已圓滿 ✓（點擊可取消）' : '完成今日與師有約 ✓';
-        }
-
-        function loadGuruDate() { renderGuru(); }
-
-        function saveGuruDraft() {
-            const ds = document.getElementById('guru-date').value || getTodayStr();
-            const rec = ensureDayRecord(ds);
-            rec.guruNote = document.getElementById('guru-note').value;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-
-        function completeGuruToday() {
-            saveGuruDraft();
-            const ds = document.getElementById('guru-date').value || getTodayStr();
-            const rec = ensureDayRecord(ds);
-            rec.guru = !rec.guru;
-            saveState();
-        }
-
-        // ==================== 4. 日日感恩 ====================
-        function renderGratitude() {
-            const inp = document.getElementById('gratitude-date');
-            if (!inp.value) inp.value = getTodayStr();
-            const rec = ensureDayRecord(inp.value);
-            const list = rec.gratitudeList || Array(10).fill('');
-            const box = document.getElementById('gratitude-inputs-list');
-            if (!box.children.length) {
-                let html = '';
-                for (let i = 0; i < 10; i++) {
-                    html += `
-                        <div class="flex items-start gap-2 bg-slate-50/80 border border-slate-200/70 rounded-2xl px-3 py-2">
-                            <span class="text-xs font-bold mt-0.5" style="color: var(--accent);">${i + 1}.</span>
-                            <textarea id="grat-item-${i}" rows="1" oninput="autoGrow(this); saveGratitudeDraft();" placeholder="感恩..."
-                                class="w-full bg-transparent text-sm leading-snug focus:outline-none"></textarea>
-                        </div>
-                    `;
-                }
-                box.innerHTML = html;
-            }
-            for (let i = 0; i < 10; i++) {
-                const ta = document.getElementById('grat-item-' + i);
-                if (ta && document.activeElement !== ta) {
-                    ta.value = list[i] || '';
-                    autoGrow(ta);
-                }
-            }
-            document.getElementById('btn-complete-gratitude').textContent = rec.gratitude ? '本日十件感恩已圓滿 ✓（點擊可取消）' : '完成今日十件感恩 ✓';
-        }
-
-        function loadGratitudeDate() { renderGratitude(); }
-
-        function saveGratitudeDraft() {
-            const ds = document.getElementById('gratitude-date').value || getTodayStr();
-            const rec = ensureDayRecord(ds);
-            rec.gratitudeList = Array.from({ length: 10 }, (_, i) => document.getElementById('grat-item-' + i).value);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-
-        function completeGratitudeToday() {
-            saveGratitudeDraft();
-            const ds = document.getElementById('gratitude-date').value || getTodayStr();
-            const rec = ensureDayRecord(ds);
-            rec.gratitude = !rec.gratitude;
-            saveState();
-        }
-
-        function openGratitudeBookModal() {
-            const box = document.getElementById('gratitude-history-list');
-            const entries = Object.entries(state.records)
-                .filter(([_, r]) => r && r.gratitudeList && r.gratitudeList.some(x => x && x.trim()))
-                .sort((a, b) => b[0].localeCompare(a[0]));
-
-            if (!entries.length) {
-                box.innerHTML = '<p class="text-slate-400 text-center py-6">目前還沒有感恩紀錄喔，今天開始寫下第一件吧 ✨</p>';
-            } else {
-                box.innerHTML = entries.map(([ds, r]) => {
-                    const items = r.gratitudeList.filter(x => x && x.trim()).map((x, idx) => `<li>${idx + 1}. ${x}</li>`).join('');
-                    return `
-                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                            <div class="font-bold text-amber-700">📅 ${ds}</div>
-                            <ul class="space-y-0.5 text-slate-700 leading-relaxed">${items}</ul>
-                        </div>
-                    `;
-                }).join('');
-            }
-            document.getElementById('modal-gratitude-book').classList.remove('hidden');
-        }
-
-        // ==================== 5. 英文練習 ====================
-        function speakEnglish(text) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.lang = 'en-US';
-            u.rate = 0.92;
-            window.speechSynthesis.speak(u);
-        }
-
-        function renderEnglish() {
-            const inp = document.getElementById('english-date');
-            if (!inp.value) inp.value = getTodayStr();
-            const rec = ensureDayRecord(inp.value);
-            const t = ENGLISH_TOPICS[englishTopicIdx % ENGLISH_TOPICS.length];
-            document.getElementById('english-card-box').innerHTML = `
-                <div class="text-xs font-bold soft-badge inline-block px-2.5 py-1 rounded-full">情境：${t.situation}</div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-400">對方問句</span>
-                        <button onclick="speakEnglish('${t.question.replace(/'/g, "\\'")}')" class="text-xs font-bold" style="color: var(--accent);">🔊 聆聽</button>
-                    </div>
-                    <p class="text-sm font-bold text-slate-800">${t.question}</p>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-400">自然簡短版</span>
-                        <button onclick="speakEnglish('${t.shortAns.replace(/'/g, "\\'")}')" class="text-xs font-bold" style="color: var(--accent);">🔊 跟讀</button>
-                    </div>
-                    <p class="text-sm font-medium text-slate-700">${t.shortAns}</p>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-400">延伸聊下去版</span>
-                        <button onclick="speakEnglish('${t.extendedAns.replace(/'/g, "\\'")}')" class="text-xs font-bold" style="color: var(--accent);">🔊 跟讀</button>
-                    </div>
-                    <p class="text-sm font-medium text-slate-700">${t.extendedAns}</p>
-                </div>
-            `;
-            document.getElementById('btn-complete-english').textContent = rec.english ? '本日英文跟讀已圓滿 ✓（點擊可取消）' : '完成今日英文跟讀 ✓';
-        }
-
-        function loadEnglishDate() { renderEnglish(); }
-        function nextEnglishTopic() { englishTopicIdx++; renderEnglish(); }
-
-        function completeEnglishToday() {
-            const ds = document.getElementById('english-date').value || getTodayStr();
-            const rec = ensureDayRecord(ds);
-            rec.english = !rec.english;
-            saveState();
-        }
-
-        // ==================== 月曆與補登 ====================
-        function openStarCalendarModal() {
-            renderCalendarGrid();
-            document.getElementById('modal-calendar').classList.remove('hidden');
-        }
-
-        function changeCalendarMonth(delta) {
-            calMonth += delta;
-            if (calMonth < 0) { calMonth = 11; calYear--; }
-            if (calMonth > 11) { calMonth = 0; calYear++; }
-            renderCalendarGrid();
-        }
-
-        function renderCalendarGrid() {
-            document.getElementById('cal-month-label').textContent = `${calYear} 年 ${calMonth + 1} 月`;
-            const firstDay = new Date(calYear, calMonth, 1).getDay();
-            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-            const keys = ['prajna', 'refuge', 'guru', 'gratitude', 'english'];
-            let html = '<div></div>'.repeat(firstDay);
-            for (let d = 1; d <= daysInMonth; d++) {
-                const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const dr = state.records[ds];
-                const cnt = dr ? keys.filter(k => dr[k]).length : 0;
-                const full = cnt === 5;
-                html += `
-                    <button onclick="openDayDetailInCalendar('${ds}')" class="py-1.5 rounded-xl border text-xs ${full ? 'soft-badge font-bold' : 'border-slate-100'}">
-                        <div>${d}</div>
-                        <div class="text-[10px]">${full ? '⭐' : (cnt > 0 ? `${cnt}/5` : '·')}</div>
-                    </button>
-                `;
-            }
-            document.getElementById('cal-grid').innerHTML = html;
-        }
-
-        function openDayDetailInCalendar(ds) {
-            if (document.getElementById('modal-calendar').classList.contains('hidden')) {
-                document.getElementById('modal-calendar').classList.remove('hidden');
-                renderCalendarGrid();
-            }
-            const dr = ensureDayRecord(ds);
-            const names = [
-                ['prajna', '📖 日日般若'],
-                ['refuge', '🙏 日日皈依'],
-                ['guru', '🤝 與師有約'],
-                ['gratitude', '✨ 日日感恩'],
-                ['english', '🔤 英文練習']
-            ];
-            const detail = document.getElementById('cal-day-detail');
-            detail.classList.remove('hidden');
-            detail.innerHTML = `
-                <div class="font-bold text-slate-700">📅 ${ds} 定課補登</div>
-                <div class="grid grid-cols-2 gap-1.5">
-                    ${names.map(([k, label]) => `
-                        <button onclick="toggleMakeupTask('${ds}','${k}')" class="px-2.5 py-1.5 rounded-xl border text-left font-medium ${dr[k] ? 'soft-badge font-bold' : 'bg-white border-slate-200 text-slate-600'}">
-                            ${dr[k] ? '✓' : '○'} ${label}
-                        </button>
-                    `).join('')}
-                </div>
-            `;
-        }
-
-        function toggleMakeupTask(ds, k) {
-            const dr = ensureDayRecord(ds);
-            dr[k] = !dr[k];
-            saveState();
-            renderCalendarGrid();
-            openDayDetailInCalendar(ds);
-        }
-
-        // ==================== 設定與 Gist 同步 ====================
-        function openSettingsModal() {
-            _tempTheme = state.theme || 'default';
-            document.getElementById('set-plan-icon').value = state.planIcon || '🦈';
-            document.getElementById('set-plan-title').value = state.planTitle || '鯊鯊成長計畫';
-            document.getElementById('set-plan-subtitle').value = state.planSubtitle || '每日修煉定課本';
-            ['prajna', 'refuge', 'guru', 'gratitude', 'english'].forEach(k => {
-                document.getElementById('set-goal-' + k).value = state.goals[k] ?? 100;
-            });
-            document.getElementById('set-gist-token').value = state.gistToken || '';
-            document.getElementById('set-gist-id').value = state.gistId || '';
-            highlightSelectedThemeBtn();
-            document.getElementById('modal-settings').classList.remove('hidden');
-        }
-
-        function selectSettingTheme(t) {
-            _tempTheme = t;
-            applyThemeAndDecor(t);
-            highlightSelectedThemeBtn();
-        }
-
-        function highlightSelectedThemeBtn() {
-            document.querySelectorAll('.theme-opt-btn').forEach(btn => {
-                const active = btn.getAttribute('data-theme-btn') === _tempTheme;
-                btn.style.outline = active ? '2.5px solid #0284c7' : 'none';
-            });
-        }
-
-        function saveSettings() {
-            state.theme = _tempTheme;
-            state.planIcon = document.getElementById('set-plan-icon').value.trim() || '🦈';
-            state.planTitle = document.getElementById('set-plan-title').value.trim() || '鯊鯊成長計畫';
-            state.planSubtitle = document.getElementById('set-plan-subtitle').value.trim() || '每日修煉定課本';
-            ['prajna', 'refuge', 'guru', 'gratitude', 'english'].forEach(k => {
-                state.goals[k] = Math.max(0, Number(document.getElementById('set-goal-' + k).value) || 0);
-            });
-            state.gistToken = document.getElementById('set-gist-token').value.trim();
-            state.gistId = document.getElementById('set-gist-id').value.trim();
-            saveState();
-            switchPage(currentView);
-            closeModal('modal-settings');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-            applyThemeAndDecor(state.theme);
-        }
-
         function showToast(msg) {
-            const el = document.getElementById('toast-msg');
-            if (!el) return;
+            const el = document.getElementById('toast');
             el.textContent = msg;
             el.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+            setTimeout(() => el.classList.add('hidden'), 2500);
         }
+        
+        const state = loadWhaleState();
+        document.getElementById('todayBadge').textContent = '📅 ' + TODAY_STR;
+        document.getElementById('hdrTitle').textContent = state.mainTitle;
+        document.getElementById('hdrSub').textContent = state.subTitle;
+        document.getElementById('starTotal').textContent = state.totalStars || 0;
 
-        async function syncToGist(notify) {
-            if (!state.gistToken) {
-                if (notify) showToast('請先填入 GitHub Token');
-                return;
-            }
-            const body = {
-                description: '鯊鯊成長計畫｜每日修煉定課本備份',
-                public: false,
-                files: { 'shasha_growth_plan.json': { content: JSON.stringify(state) } }
-            };
+        const stats = calculateAllPcts(state);
+        const C = 201.06;
+        ['jian', 'fang', 'qi', 'eng'].forEach(k => {
+            const pct = stats[k + 'Pct'];
+            document.getElementById('p-' + k).textContent = pct + '%';
+            document.getElementById('c-' + k).style.strokeDashoffset = C * (1 - pct / 100);
+        });
+        document.getElementById('engDaysBadge').textContent = `英文 ${stats.engDays}/49 天`;
+
+        // 渲染近7日
+        const wDays = ['日','一','二','三','四','五','六'];
+        let wHtml = '';
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(); d.setDate(d.getDate() - i);
+            const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            const rec = state.history?.[ds];
+            wHtml += `<div class="flex flex-col items-center gap-1"><span class="text-[10px] text-[#747d8c]">${wDays[d.getDay()]}</span><div class="w-8 h-8 rounded-full border flex items-center justify-center text-xs font-bold ${rec?.allDone ? 'bg-[#fff3bf] border-[#f59f00]' : 'bg-white'}">${rec?.allDone ? '⭐' : d.getDate()}</div></div>`;
+        }
+        document.getElementById('weekGrid').innerHTML = wHtml;
+
+        function openSettings() {
+            document.getElementById('inMainTitle').value = state.mainTitle;
+            document.getElementById('inSubTitle').value = state.subTitle;
+            document.getElementById('inSutraGoal').value = state.sutra.todayGoalPages;
+            document.getElementById('inAwGoal').value = state.awareness.todayGoalCount;
+            document.getElementById('syncExportBox').value = exportSyncCode(state);
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        if (state.dailyGoalConfirmedDate !== TODAY_STR) openSettings();
+
+        function saveSettings() {
+            if (state.dailyGoalConfirmedDate !== TODAY_STR) state.sutra.dailyStartPage = state.sutra.lastReadPage;
+            state.mainTitle = document.getElementById('inMainTitle').value.trim() || '鯨鯨成長計畫';
+            state.subTitle = document.getElementById('inSubTitle').value.trim() || '每日修練定課本';
+            state.sutra.todayGoalPages = parseInt(document.getElementById('inSutraGoal').value) || 5;
+            state.awareness.todayGoalCount = parseInt(document.getElementById('inAwGoal').value) || 20;
+            state.dailyGoalConfirmedDate = TODAY_STR;
+            saveWhaleState(state);
+            location.reload();
+        }
+        function copySync() {
+            const el = document.getElementById('syncExportBox'); el.select(); document.execCommand('copy');
+            showToast('已複製同步碼！');
+        }
+        function applySync() {
             try {
-                const url = state.gistId ? `https://api.github.com/gists/${state.gistId}` : 'https://api.github.com/gists';
-                const method = state.gistId ? 'PATCH' : 'POST';
-                const res = await fetch(url, {
-                    method,
-                    headers: {
-                        'Authorization': `token ${state.gistToken}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(body)
-                });
-                const data = await res.json();
-                if (data.id) {
-                    state.gistId = data.id;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                    const gidInp = document.getElementById('set-gist-id');
-                    if (gidInp) gidInp.value = data.id;
-                    if (notify) showToast('備份上傳成功！Gist ID: ' + data.id);
-                }
-            } catch (e) {
-                if (notify) showToast('上傳失敗，請檢查 Token 或網路連線');
-            }
+                importSyncCode(document.getElementById('syncImportBox').value);
+                location.reload();
+            } catch(e) { showToast('同步碼格式錯誤'); }
         }
-
-        async function pullFromGist(notify) {
-            if (!state.gistToken || !state.gistId) {
-                if (notify) showToast('請先填入 GitHub Token 與 Gist ID');
-                return;
-            }
-            try {
-                const res = await fetch(`https://api.github.com/gists/${state.gistId}`, {
-                    headers: { 'Authorization': `token ${state.gistToken}` }
-                });
-                const data = await res.json();
-                const content = data.files && data.files['shasha_growth_plan.json'] && data.files['shasha_growth_plan.json'].content;
-                if (content) {
-                    const parsed = JSON.parse(content);
-                    state = { ...state, ...parsed };
-                    saveState(false);
-                    switchPage(currentView);
-                    if (notify) showToast('已成功從雲端還原紀錄！');
-                }
-            } catch (e) {
-                if (notify) showToast('還原失敗，請確認 Gist ID 是否正確');
-            }
-        }
-
-        // ==================== 初始化 ====================
-        loadState();
-        // 啟動時背景預載卷 398 完整正統全文
-        fetchCanonicalJuanText(398).then(txt => { if (txt && currentView === 'prajna') renderPrajna(); });
-        switchPage('home');
     </script>
 </body>
 </html>
