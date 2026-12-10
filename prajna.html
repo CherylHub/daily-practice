@@ -85,8 +85,8 @@
                     <span class="font-black">第</span>
                     <input id="inVol" type="number" min="398" max="478" value="398" class="w-14 px-1.5 py-1 rounded-lg border-2 border-[#3d4451] text-center font-black bg-white">
                     <span class="font-black">卷</span>
-                    <span class="font-black">第</span>
-                    <input id="inPage" type="number" min="1" value="1" class="w-12 px-1.5 py-1 rounded-lg border-2 border-[#3d4451] text-center font-black bg-white">
+                    <span class="font-black">電子檔第</span>
+                    <input id="inPage" type="number" min="1" value="1" class="w-14 px-1.5 py-1 rounded-lg border-2 border-[#3d4451] text-center font-black bg-white">
                     <span class="font-black">頁</span>
                     <button type="button" onclick="applyJump()" class="sketch-btn px-2.5 py-1 rounded-lg bg-white font-black text-[11px]">切換</button>
                 </div>
@@ -108,7 +108,7 @@
             </div>
         </section>
 
-        <!-- 經文閱讀器（一頁對一頁完整呈現該頁原本約250字 ＋ 罕見字注音） -->
+        <!-- 經文閱讀器（一頁對一頁完整呈現該頁原本字數 ＋ 精準罕見字注音） -->
         <section class="sketch-card overflow-hidden bg-[#fffdf8]">
             <!-- 載入狀態提示（隱藏所有系統檔名與技術訊息） -->
             <div id="pdfLoadingHint" class="p-8 text-center text-sm font-bold text-[#747d8c]">
@@ -140,7 +140,7 @@
 
     <script>
         // ==========================================
-        // 1. 安全動態載入 PDF.js（多節點自動備援，防止全域報錯）
+        // 1. 動態多源載入 PDF.js 解析引擎
         // ==========================================
         let pdfjsReadyPromise = null;
         function ensurePdfJs() {
@@ -173,7 +173,7 @@
                     if (window.pdfjsLib) return resolve(window.pdfjsLib);
                     if (idx >= cdnSources.length) {
                         pdfjsReadyPromise = null;
-                        return reject(new Error('引擎載入失敗'));
+                        return reject(new Error('無法載入解析引擎'));
                     }
                     const current = cdnSources[idx++];
                     const script = document.createElement('script');
@@ -199,12 +199,12 @@
         }
 
         // ==========================================
-        // 2. 8 個 PDF 檔案無縫銜接設定（398~400 + sutra1~5）
+        // 2. 8 個 PDF 檔案無縫銜接設定（直接沿用各電子檔內部實際頁數分頁）
         // ==========================================
         const SINGLE_VOL_FILES = {
-            398: { file: './sutra398.pdf', pages: 36 },
-            399: { file: './sutra399.pdf', pages: 36 },
-            400: { file: './sutra400.pdf', pages: 36 }
+            398: { file: './sutra398.pdf', totalPages: 36 },
+            399: { file: './sutra399.pdf', totalPages: 36 },
+            400: { file: './sutra400.pdf', totalPages: 36 }
         };
 
         const BUNDLE_BOOKS = [
@@ -215,114 +215,124 @@
             { id: 5, file: './sutra5.pdf', startVol: 465, endVol: 478, startPdfPage: 7, pagesPerVol: 36 }
         ];
 
-        function getMaxPagesForVol(vol) {
-            if (SINGLE_VOL_FILES[vol]) return SINGLE_VOL_FILES[vol].pages;
-            const book = BUNDLE_BOOKS.find(b => vol >= b.startVol && vol <= b.endVol);
-            return book ? book.pagesPerVol : 36;
+        function getBundleBookByVol(vol) {
+            return BUNDLE_BOOKS.find(b => vol >= b.startVol && vol <= b.endVol);
         }
 
-        function resolvePdfSource(vol, volPage) {
+        function getFilePageRange(vol) {
+            if (SINGLE_VOL_FILES[vol]) {
+                return { minPage: 1, maxPage: SINGLE_VOL_FILES[vol].totalPages };
+            }
+            const book = getBundleBookByVol(vol) || BUNDLE_BOOKS[0];
+            const volCount = book.endVol - book.startVol + 1;
+            const maxPage = book.startPdfPage + volCount * book.pagesPerVol - 1;
+            return { minPage: 1, maxPage };
+        }
+
+        function inferVolFromFilePage(currentVol, filePage) {
+            if (SINGLE_VOL_FILES[currentVol]) return currentVol;
+            const book = getBundleBookByVol(currentVol) || BUNDLE_BOOKS[0];
+            if (filePage < book.startPdfPage) return book.startVol;
+            const offset = Math.floor((filePage - book.startPdfPage) / book.pagesPerVol);
+            return Math.min(book.endVol, Math.max(book.startVol, book.startVol + offset));
+        }
+
+        function resolvePdfSource(vol, filePage) {
             const safeVol = Math.max(398, Math.min(478, parseInt(vol, 10) || 398));
-            const maxP = getMaxPagesForVol(safeVol);
-            const safePage = Math.max(1, Math.min(maxP, parseInt(volPage, 10) || 1));
+            const range = getFilePageRange(safeVol);
+            const safePdfPage = Math.max(range.minPage, Math.min(range.maxPage, parseInt(filePage, 10) || 1));
 
             if (SINGLE_VOL_FILES[safeVol]) {
                 return {
                     key: `single_${safeVol}`,
                     file: SINGLE_VOL_FILES[safeVol].file,
-                    pdfPage: safePage,
+                    pdfPage: safePdfPage,
                     vol: safeVol,
-                    volPage: safePage,
-                    maxPages: maxP
+                    volPage: safePdfPage,
+                    maxPages: range.maxPage
                 };
             }
 
-            const book = BUNDLE_BOOKS.find(b => safeVol >= b.startVol && safeVol <= b.endVol) || BUNDLE_BOOKS[0];
-            const pdfPage = book.startPdfPage + (safeVol - book.startVol) * book.pagesPerVol + (safePage - 1);
+            const book = getBundleBookByVol(safeVol) || BUNDLE_BOOKS[0];
+            const actualVol = inferVolFromFilePage(safeVol, safePdfPage);
             return {
                 key: `bundle_${book.id}`,
                 file: book.file,
-                pdfPage,
-                vol: safeVol,
-                volPage: safePage,
-                maxPages: maxP
+                pdfPage: safePdfPage,
+                vol: actualVol,
+                volPage: safePdfPage,
+                maxPages: range.maxPage
             };
         }
 
         // ==========================================
-        // 3. 罕見字內文注音對照表
+        // 3. 精選罕見字內文注音對照表（僅收錄生僻字與各卷末「音釋」難字，排除常見字）
         // ==========================================
         const RARE_BOPOMOFO = {
+            // 卷398～400 音釋與罕見字
             '欻': 'ㄔㄨㄚ', '赧': 'ㄋㄢˇ', '頗': 'ㄆㄛ', '胝': 'ㄓ',
             '亘': 'ㄍㄥˋ', '箜': 'ㄎㄨㄥ', '篌': 'ㄏㄡˊ', '苾': 'ㄅㄧˋ',
-            '芻': 'ㄔㄨˊ', '踰': 'ㄩˊ', '繕': 'ㄕㄢˋ', '那': 'ㄋㄨㄛˊ',
-            '諦': 'ㄉㄧˋ', '訶': 'ㄏㄜ', '薩': 'ㄙㄚˋ', '耨': 'ㄋㄡˋ',
-            '藐': 'ㄇㄧㄠˇ', '菩': 'ㄆㄨˊ', '提': 'ㄊㄧˊ', '涅': 'ㄋㄧㄝˋ',
-            '槃': 'ㄆㄢˊ', '毗': 'ㄆㄧˊ', '盧': 'ㄌㄨˊ', '遮': 'ㄓㄜ',
-            '迦': 'ㄐㄧㄚ', '旃': 'ㄓㄢ', '檀': 'ㄊㄢˊ', '硨': 'ㄔㄜ',
-            '磲': 'ㄑㄩˊ', '瑪': 'ㄇㄚˇ', '瑙': 'ㄋㄠˇ', '玻': 'ㄅㄛ',
+            '芻': 'ㄔㄨˊ', '踰': 'ㄩˊ', '繕': 'ㄕㄢˋ', '堞': 'ㄉㄧㄝˊ',
+            '雉': 'ㄓˋ', '塹': 'ㄑㄧㄢˋ', '垣': 'ㄩㄢˊ', '楯': 'ㄕㄨㄣˇ',
+            '鐸': 'ㄉㄨㄛˊ', '綴': 'ㄓㄨㄟˋ', '氎': 'ㄉㄧㄝˊ', '茵': 'ㄧㄣ',
+            '褥': 'ㄖㄨˋ', '綺': 'ㄑㄧˇ', '幔': 'ㄇㄢˋ', '帷': 'ㄨㄟˊ',
+            '鳧': 'ㄈㄨˊ', '鴈': 'ㄧㄢˋ', '鵜': 'ㄊㄧˊ', '鶘': 'ㄏㄨˊ',
+            '髀': 'ㄅㄧˋ', '髓': 'ㄙㄨㄟˇ', '鬻': 'ㄩˋ', '匱': 'ㄎㄨㄟˋ',
+            '惆': 'ㄔㄡˊ', '悵': 'ㄔㄤˋ', '佇': 'ㄓㄨˋ', '嗥': 'ㄏㄠˊ',
+            '臾': 'ㄩˊ', '頃': 'ㄑㄧㄥˇ', '抉': 'ㄐㄩㄝˊ', '罥': 'ㄐㄩㄢˋ',
+            '罝': 'ㄐㄩ', '罟': 'ㄍㄨˇ', '瘴': 'ㄓㄤˋ', '癘': 'ㄌㄧˋ',
+            '螫': 'ㄕˋ', '蝮': 'ㄈㄨˋ', '蠍': 'ㄒㄧㄝ', '豺': 'ㄔㄞˊ',
+            '羆': 'ㄆㄧˊ', '饉': 'ㄐㄧㄣˇ', '惛': 'ㄏㄨㄣ', '誹': 'ㄈㄟˇ',
+            '謗': 'ㄅㄤˋ', '妬': 'ㄉㄨˋ', '憎': 'ㄗㄥ', '詈': 'ㄌㄧˋ',
+            '撻': 'ㄊㄚˋ', '枷': 'ㄐㄧㄚ', '縛': 'ㄈㄨˊ', '憍': 'ㄐㄧㄠ',
+            '慳': 'ㄑㄧㄢ', '吝': 'ㄌㄧㄣˋ', '惶': 'ㄏㄨㄤˊ', '遽': 'ㄐㄩˋ',
+            '諮': 'ㄗ', '稟': 'ㄅㄧㄥˇ', '闡': 'ㄔㄢˇ', '敷': 'ㄈㄨ',
+            '偈': 'ㄐㄧˋ', '諷': 'ㄈㄥˋ', '旃': 'ㄓㄢ', '檀': 'ㄊㄢˊ',
+            '硨': 'ㄔㄜ', '磲': 'ㄑㄩˊ', '瑪': 'ㄇㄚˇ', '瑙': 'ㄋㄠˇ',
             '瓈': 'ㄌㄧˊ', '琥': 'ㄏㄨˇ', '珀': 'ㄆㄛˋ', '幢': 'ㄔㄨㄤˊ',
             '幡': 'ㄈㄢ', '瓔': 'ㄧㄥ', '珞': 'ㄌㄨㄛˋ', '髻': 'ㄐㄧˋ',
-            '醯': 'ㄒㄧ', '羅': 'ㄌㄨㄛˊ', '伽': 'ㄑㄧㄝˊ', '陀': 'ㄊㄨㄛˊ',
-            '吒': 'ㄓㄚˋ', '跋': 'ㄅㄚˊ', '折': 'ㄓㄜˊ', '羯': 'ㄐㄧㄝˊ',
-            '磨': 'ㄇㄛˊ', '刹': 'ㄔㄚˋ', '塵': 'ㄔㄣˊ', '劫': 'ㄐㄧㄝˊ',
-            '闇': 'ㄢˋ', '垢': 'ㄍㄡˋ', '瞋': 'ㄔㄣ', '恚': 'ㄏㄨㄟˋ',
-            '癡': 'ㄔ', '憍': 'ㄐㄧㄠ', '慢': 'ㄇㄢˋ', '嫉': 'ㄐㄧˊ',
-            '妒': 'ㄉㄨˋ', '慳': 'ㄑㄧㄢ', '吝': 'ㄌㄧㄣˋ', '懈': 'ㄒㄧㄝˋ',
-            '怠': 'ㄉㄞˋ', '怯': 'ㄑㄧㄝˋ', '弱': 'ㄖㄨㄛˋ', '怖': 'ㄅㄨˋ',
-            '畏': 'ㄨㄟˋ', '惶': 'ㄏㄨㄤˊ', '遽': 'ㄐㄩˋ', '踊': 'ㄩㄥˇ',
-            '躍': 'ㄩㄝˋ', '殷': 'ㄧㄣ', '勤': 'ㄑㄧㄣˊ', '諮': 'ㄗ',
-            '稟': 'ㄅㄧㄥˇ', '闡': 'ㄔㄢˇ', '揚': 'ㄧㄤˊ', '演': 'ㄧㄢˇ',
-            '宣': 'ㄒㄩㄢ', '暢': 'ㄔㄤˋ', '敷': 'ㄈㄨ', '演': 'ㄧㄢˇ',
-            '譬': 'ㄆㄧˋ', '喻': 'ㄩˋ', '偈': 'ㄐㄧˋ', '頌': 'ㄙㄨㄥˋ',
-            '諷': 'ㄈㄥˋ', '誦': 'ㄙㄨㄥˋ', '受': 'ㄕㄡˋ', '持': 'ㄔˊ',
-            '書': 'ㄕㄨ', '寫': 'ㄒㄧㄝˇ', '供': 'ㄍㄨㄥˋ', '養': 'ㄧㄤˋ',
-            '恭': 'ㄍㄨㄥ', '敬': 'ㄐㄧㄥˋ', '讚': 'ㄗㄢˋ', '歎': 'ㄊㄢˋ',
-            '隨': 'ㄙㄨㄟˊ', '喜': 'ㄒㄧˇ', '迴': 'ㄏㄨㄟˊ', '向': 'ㄒㄧㄤˋ',
-            '發': 'ㄈㄚ', '願': 'ㄩㄢˋ', '證': 'ㄓㄥˋ', '得': 'ㄉㄜˊ',
-            '究竟': 'ㄐㄧㄡˋ ㄐㄧㄥˋ', '圓滿': 'ㄩㄢˊ ㄇㄢˇ',
-            '堞': 'ㄉㄧㄝˊ', '雉': 'ㄓˋ', '塹': 'ㄑㄧㄢˋ', '垣': 'ㄩㄢˊ',
-            '楯': 'ㄕㄨㄣˇ', '欄': 'ㄌㄢˊ', '鐸': 'ㄉㄨㄛˊ', '綴': 'ㄓㄨㄟˋ',
-            '氎': 'ㄉㄧㄝˊ', '褥': 'ㄖㄨˋ', '茵': 'ㄧㄣ', '綺': 'ㄑㄧˇ',
-            '幔': 'ㄇㄢˋ', '帷': 'ㄨㄟˊ', '鳧': 'ㄈㄨˊ', '鴈': 'ㄧㄢˋ',
-            '鴛': 'ㄩㄢ', '鴦': 'ㄧㄤ', '鵜': 'ㄊㄧˊ', '鶘': 'ㄏㄨˊ',
-            '髀': 'ㄅㄧˋ', '髓': 'ㄙㄨㄟˇ', '刺': 'ㄘˋ', '割': 'ㄍㄜ',
-            '鬻': 'ㄩˋ', '售': 'ㄕㄡˋ', '酬': 'ㄔㄡˊ', '價': 'ㄐㄧㄚˋ',
-            '匱': 'ㄎㄨㄟˋ', '乏': 'ㄈㄚˊ', '惆': 'ㄔㄡˊ', '悵': 'ㄔㄤˋ',
-            '佇': 'ㄓㄨˋ', '立': 'ㄌㄧˋ', '涕': 'ㄊㄧˋ', '泣': 'ㄑㄧˋ',
-            '嗥': 'ㄏㄠˊ', '號': 'ㄏㄠˊ', '須': 'ㄒㄩ', '臾': 'ㄩˊ',
-            '頃': 'ㄑㄧㄥˇ', '審': 'ㄕㄣˇ', '諦': 'ㄉㄧˋ', '觀': 'ㄍㄨㄢ',
-            '籌': 'ㄔㄡˊ', '量': 'ㄌㄧㄤˊ', '思': 'ㄙ', '惟': 'ㄨㄟˊ',
-            '抉': 'ㄐㄩㄝˊ', '擇': 'ㄗㄜˊ', '通': 'ㄊㄨㄥ', '達': 'ㄉㄚˊ',
-            '無礙': 'ㄨˊ ㄞˋ', '辯才': 'ㄅㄧㄢˋ ㄘㄞˊ',
-            '罥': 'ㄐㄩㄢˋ', '網': 'ㄨㄤˇ', '羅': 'ㄌㄨㄛˊ', '罝': 'ㄐㄩ',
-            '罟': 'ㄍㄨˇ', '陷阱': 'ㄒㄧㄢˋ ㄐㄧㄥˇ',
-            '曠': 'ㄎㄨㄤˋ', '野': 'ㄧㄝˇ', '險': 'ㄒㄧㄢˇ', '阻': 'ㄗㄨˇ',
-            '瘴': 'ㄓㄤˋ', '癘': 'ㄌㄧˋ', '毒': 'ㄉㄨˊ', '螫': 'ㄕˋ',
-            '蝮': 'ㄈㄨˋ', '蠍': 'ㄒㄧㄝ', '豺': 'ㄔㄞˊ', '狼': 'ㄌㄤˊ',
-            '虎': 'ㄏㄨˇ', '豹': 'ㄅㄠˋ', '熊': 'ㄒㄩㄥˊ', '羆': 'ㄆㄧˊ',
-            '饑': 'ㄐㄧ', '饉': 'ㄐㄧㄣˇ', '渴': 'ㄎㄜˇ', '乏': 'ㄈㄚˊ',
-            '疲': 'ㄆㄧˊ', '倦': 'ㄐㄩㄢˋ', '困': 'ㄎㄨㄣˋ', '頓': 'ㄉㄨㄣˋ',
-            '眠': 'ㄇㄧㄢˊ', '睡': 'ㄕㄨㄟˋ', '惛': 'ㄏㄨㄣ', '沈': 'ㄔㄣˊ',
-            '掉': 'ㄉㄧㄠˋ', '舉': 'ㄐㄩˇ', '散': 'ㄙㄢˇ', '亂': 'ㄌㄨㄢˋ',
-            '疑': 'ㄧˊ', '惑': 'ㄏㄨㄛˋ', '猶': 'ㄧㄡˊ', '豫': 'ㄩˋ',
-            '誹': 'ㄈㄟˇ', '謗': 'ㄅㄤˋ', '輕': 'ㄑㄧㄥ', '毀': 'ㄏㄨㄟˇ',
-            '嫉': 'ㄐㄧˊ', '妬': 'ㄉㄨˋ', '憎': 'ㄗㄥ', '惡': 'ㄨˋ',
-            '怨': 'ㄩㄢˋ', '恨': 'ㄏㄣˋ', '惱': 'ㄋㄠˇ', '害': 'ㄏㄞˋ',
-            '凌': 'ㄌㄧㄥˊ', '辱': 'ㄖㄨˇ', '罵': 'ㄇㄚˋ', '詈': 'ㄌㄧˋ',
-            '鞭': 'ㄅㄧㄢ', '杖': 'ㄓㄤˋ', '楚': 'ㄔㄨˇ', '撻': 'ㄊㄚˋ',
-            '牢': 'ㄌㄠˊ', '獄': 'ㄩˋ', '枷': 'ㄐㄧㄚ', '鎖': 'ㄙㄨㄛˇ',
-            '繫': 'ㄒㄧˋ', '縛': 'ㄈㄨˊ', '斬': 'ㄓㄢˇ', '截': 'ㄐㄧㄝˊ',
-            '支': 'ㄓ', '節': 'ㄐㄧㄝˊ', '分': 'ㄈㄣ', '解': 'ㄐㄧㄝˇ',
-            '忍': 'ㄖㄣˇ', '辱': 'ㄖㄨˇ', '精': 'ㄐㄧㄥ', '進': 'ㄐㄧㄣˋ',
-            '禪': 'ㄔㄢˊ', '定': 'ㄉㄧㄥˋ', '智': 'ㄓˋ', '慧': 'ㄏㄨㄟˋ',
-            '方': 'ㄈㄤ', '便': 'ㄅㄧㄢˋ', '願': 'ㄩㄢˋ', '力': 'ㄌㄧˋ',
-            '神': 'ㄕㄣˊ', '通': 'ㄊㄨㄥ', '慈': 'ㄘˊ', '悲': 'ㄅㄟ',
-            '喜': 'ㄒㄧˇ', '捨': 'ㄕㄜˇ', '空': 'ㄎㄨㄥ', '性': 'ㄒㄧㄥˋ',
-            '無相': 'ㄨˊ ㄒㄧㄤˋ', '無願': 'ㄨˊ ㄩㄢˋ',
-            '真如': 'ㄓㄣ ㄖㄨˊ', '法界': 'ㄈㄚˇ ㄐㄧㄝˋ',
-            '實際': 'ㄕˊ ㄐㄧˋ', '畢竟': 'ㄅㄧˋ ㄐㄧㄥˋ',
-            '不可得': 'ㄅㄨˋ ㄎㄜˇ ㄉㄜˊ'
+            '醯': 'ㄒㄧ', '吒': 'ㄓㄚˋ', '跋': 'ㄅㄚˊ', '羯': 'ㄐㄧㄝˊ',
+            '刹': 'ㄔㄚˋ', '耨': 'ㄋㄡˋ', '藐': 'ㄇㄧㄠˇ', '毗': 'ㄆㄧˊ',
+            // 卷401～478 音釋常見生僻字
+            '嚬': 'ㄆㄧㄣˊ', '蹙': 'ㄘㄨˋ', '踧': 'ㄘㄨˋ', '踖': 'ㄐㄧˊ',
+            '憒': 'ㄎㄨㄟˋ', '鬧': 'ㄋㄠˋ', '瞢': 'ㄇㄥˊ', '愦': 'ㄎㄨㄟˋ',
+            '悷': 'ㄌㄧˋ', '懣': 'ㄇㄣˋ', '燋': 'ㄐㄧㄠ', '燎': 'ㄌㄧㄠˊ',
+            '礱': 'ㄌㄨㄥˊ', '磑': 'ㄨㄟˋ', '淬': 'ㄘㄨㄟˋ', '礪': 'ㄌㄧˋ',
+            '斲': 'ㄓㄨㄛˊ', '鑿': 'ㄗㄠˊ', '輞': 'ㄨㄤˇ', '輻': 'ㄈㄨˊ',
+            '轂': 'ㄍㄨˇ', '軏': 'ㄩㄝˋ', '輗': 'ㄋㄧˊ', '鞹': 'ㄎㄨㄛˋ',
+            '鞞': 'ㄅㄧㄥˇ', '柁': 'ㄉㄨㄛˋ', '櫂': 'ㄓㄠˋ', '檣': 'ㄑㄧㄤˊ',
+            '枻': 'ㄧˋ', '黿': 'ㄩㄢˊ', '鼉': 'ㄊㄨㄛˊ', '蛟': 'ㄐㄧㄠ',
+            '虯': 'ㄑㄧㄡˊ', '螟': 'ㄇㄧㄥˊ', '蛉': 'ㄌㄧㄥˊ', '蠛': 'ㄇㄧㄝˋ',
+            '蠓': 'ㄇㄥˇ', '虻': 'ㄇㄥˊ', '蝱': 'ㄇㄥˊ', '螘': 'ㄧˇ',
+            '蜎': 'ㄩㄢ', '蠕': 'ㄖㄨˊ', '翺': 'ㄠˊ', '翔': 'ㄒㄧㄤˊ',
+            '翳': 'ㄧˋ', '障': 'ㄓㄤˋ', '瞖': 'ㄧˋ', '膜': 'ㄇㄛˊ',
+            '瘥': 'ㄔㄞˋ', '癒': 'ㄩˋ', '癰': 'ㄩㄥ', '疽': 'ㄐㄩ',
+            '疥': 'ㄐㄧㄝˋ', '癩': 'ㄌㄞˋ', '羸': 'ㄌㄟˊ', '瘦': 'ㄕㄡˋ',
+            '躄': 'ㄅㄧˋ', '跛': 'ㄅㄛˇ', '瘖': 'ㄧㄣ', '瘂': 'ㄧㄚˇ',
+            '聾': 'ㄌㄨㄥˊ', '聵': 'ㄎㄨㄟˋ', '顙': 'ㄙㄤˇ', '頷': 'ㄏㄢˋ',
+            '頤': 'ㄧˊ', '頰': 'ㄐㄧㄚˊ', '顴': 'ㄑㄩㄢˊ', '顱': 'ㄌㄨˊ',
+            '髑': 'ㄉㄨˊ', '髏': 'ㄌㄡˊ', '骸': 'ㄏㄞˊ', '骼': 'ㄍㄜˊ',
+            '膂': 'ㄌㄩˇ', '肋': 'ㄌㄜˋ', '腑': 'ㄈㄨˇ', '臟': 'ㄗㄤˋ',
+            '膿': 'ㄋㄨㄥˊ', '涕': 'ㄊㄧˋ', '唾': 'ㄊㄨㄛˋ', '涎': 'ㄒㄧㄢˊ',
+            '糞': 'ㄈㄣˋ', '穢': 'ㄏㄨㄟˋ', '瀦': 'ㄓㄨ', '滓': 'ㄗˇ',
+            '濘': 'ㄋㄧㄥˋ', '淤': 'ㄩ', '瀆': 'ㄉㄨˊ', '溝': 'ㄍㄡ',
+            '壑': 'ㄏㄨㄛˋ', '澗': 'ㄐㄧㄢˋ', '巖': 'ㄧㄢˊ', '岫': 'ㄒㄧㄡˋ',
+            '巒': 'ㄌㄨㄢˊ', '嶂': 'ㄓㄤˋ', '崖': 'ㄧㄞˊ', '嶮': 'ㄒㄧㄢˇ',
+            '崎': 'ㄑㄧˊ', '嶇': 'ㄑㄩ', '嶔': 'ㄑㄧㄣ', '崟': 'ㄧㄣˊ',
+            '叢': 'ㄘㄨㄥˊ', '藪': 'ㄙㄡˇ', '棘': 'ㄐㄧˊ', '藜': 'ㄌㄧˊ',
+            '蒺': 'ㄐㄧˊ', '蔾': 'ㄌㄧˊ', '葛': 'ㄍㄜˊ', '藟': 'ㄌㄟˇ',
+            '蔓': 'ㄇㄢˋ', '莚': 'ㄧㄢˊ', '芟': 'ㄕㄢ', '刈': 'ㄧˋ',
+            '耘': 'ㄩㄣˊ', '耔': 'ㄗˇ', '稼': 'ㄐㄧㄚˋ', '穡': 'ㄙㄜˋ',
+            '稊': 'ㄊㄧˊ', '稗': 'ㄅㄞˋ', '糠': 'ㄎㄤ', '粃': 'ㄅㄧˇ',
+            '糗': 'ㄑㄧㄡˇ', '餱': 'ㄏㄡˊ', '饍': 'ㄕㄢˋ', '饌': 'ㄓㄨㄢˋ',
+            '醍': 'ㄊㄧˊ', '醐': 'ㄏㄨˊ', '酥': 'ㄙㄨ', '酪': 'ㄌㄠˋ',
+            '漿': 'ㄐㄧㄤ', '醴': 'ㄌㄧˇ', '醇': 'ㄔㄨㄣˊ', '醨': 'ㄌㄧˊ',
+            '甕': 'ㄨㄥˋ', '甖': 'ㄧㄥ', '瓴': 'ㄌㄧㄥˊ', '甓': 'ㄆㄧˋ',
+            '硿': 'ㄎㄨㄥ', '礧': 'ㄌㄟˋ', '磧': 'ㄑㄧˋ', '礫': 'ㄌㄧˋ',
+            '鈇': 'ㄈㄨ', '鉞': 'ㄩㄝˋ', '戈': 'ㄍㄜ', '矛': 'ㄇㄠˊ',
+            '戟': 'ㄐㄧˇ', '楯': 'ㄕㄨㄣˇ', '鎧': 'ㄎㄞˇ', '冑': 'ㄓㄡˋ',
+            '鏃': 'ㄗㄨˊ', '镝': 'ㄉㄧˊ', '鏑': 'ㄉㄧˊ', '弩': 'ㄋㄨˇ',
+            '彀': 'ㄍㄡˋ', '矰': 'ㄗㄥ', '繳': 'ㄓㄨㄛˊ', '弋': 'ㄧˋ'
         };
 
         // ==========================================
@@ -368,7 +378,9 @@
                     state.completedKeys = [];
                 }
                 state.vol = Math.max(398, Math.min(478, parseInt(state.vol, 10) || 398));
-                state.page = Math.max(1, Math.min(getMaxPagesForVol(state.vol), parseInt(state.page, 10) || 1));
+                const range = getFilePageRange(state.vol);
+                state.page = Math.max(range.minPage, Math.min(range.maxPage, parseInt(state.page, 10) || 1));
+                state.vol = inferVolFromFilePage(state.vol, state.page);
             } catch (e) {}
 
             try {
@@ -427,7 +439,7 @@
             if (goalPages) goalPages.textContent = state.goalPages;
             if (totalDoneBadge) totalDoneBadge.textContent = state.completedKeys.length;
             if (pageIndicatorText) {
-                pageIndicatorText.textContent = `第 ${state.vol} 卷 ・ 第 ${state.page} 頁`;
+                pageIndicatorText.textContent = `第 ${state.vol} 卷 ・ 電子檔第 ${state.page} 頁`;
             }
 
             if (textBody) {
@@ -446,16 +458,32 @@
         function applyJump() {
             const inVol = document.getElementById('inVol');
             const inPage = document.getElementById('inPage');
-            const targetVol = Math.max(398, Math.min(478, parseInt(inVol.value, 10) || 398));
-            const maxP = getMaxPagesForVol(targetVol);
-            const targetPage = Math.max(1, Math.min(maxP, parseInt(inPage.value, 10) || 1));
+            const prevVol = state.vol;
+            const inputVol = Math.max(398, Math.min(478, parseInt(inVol.value, 10) || 398));
+            const rawInputPage = parseInt(inPage.value, 10);
+
+            let targetVol = inputVol;
+            let targetPage = rawInputPage;
+
+            if (targetVol !== prevVol && (isNaN(targetPage) || targetPage === state.page)) {
+                if (SINGLE_VOL_FILES[targetVol]) {
+                    targetPage = 1;
+                } else {
+                    const book = getBundleBookByVol(targetVol) || BUNDLE_BOOKS[0];
+                    targetPage = book.startPdfPage + (targetVol - book.startVol) * book.pagesPerVol;
+                }
+            } else {
+                const range = getFilePageRange(targetVol);
+                targetPage = Math.max(range.minPage, Math.min(range.maxPage, targetPage || 1));
+                targetVol = inferVolFromFilePage(targetVol, targetPage);
+            }
 
             state.vol = targetVol;
             state.page = targetPage;
             saveState();
             syncUIControls();
             renderCurrentPage();
-            showToast(`已切換至第 ${state.vol} 卷 第 ${state.page} 頁`);
+            showToast(`已切換至第 ${state.vol} 卷 電子檔第 ${state.page} 頁`);
         }
 
         function changeFont(delta) {
@@ -474,9 +502,16 @@
         function goPrevPage() {
             if (state.page > 1) {
                 state.page -= 1;
+                state.vol = inferVolFromFilePage(state.vol, state.page);
             } else if (state.vol > 398) {
-                state.vol -= 1;
-                state.page = getMaxPagesForVol(state.vol);
+                if (state.vol <= 400) {
+                    state.vol -= 1;
+                } else {
+                    const curBook = getBundleBookByVol(state.vol);
+                    state.vol = curBook ? curBook.startVol - 1 : 400;
+                }
+                state.page = getFilePageRange(state.vol).maxPage;
+                state.vol = inferVolFromFilePage(state.vol, state.page);
             } else {
                 showToast('已經是第 398 卷第 1 頁囉');
                 return;
@@ -488,12 +523,19 @@
         }
 
         function goNextPage() {
-            const maxP = getMaxPagesForVol(state.vol);
-            if (state.page < maxP) {
+            const range = getFilePageRange(state.vol);
+            if (state.page < range.maxPage) {
                 state.page += 1;
+                state.vol = inferVolFromFilePage(state.vol, state.page);
             } else if (state.vol < 478) {
-                state.vol += 1;
+                if (state.vol < 400) {
+                    state.vol += 1;
+                } else {
+                    const curBook = getBundleBookByVol(state.vol);
+                    state.vol = curBook ? Math.min(478, curBook.endVol + 1) : 401;
+                }
                 state.page = 1;
+                state.vol = inferVolFromFilePage(state.vol, state.page);
             } else {
                 showToast('隨喜讚歎！已達第 478 卷最後一頁');
                 return;
@@ -564,6 +606,15 @@
                 }
 
                 const doc = pdfDocCache[src.key];
+                if (SINGLE_VOL_FILES[src.vol]) {
+                    SINGLE_VOL_FILES[src.vol].totalPages = doc.numPages;
+                } else {
+                    const book = getBundleBookByVol(src.vol);
+                    if (book) {
+                        const volCount = book.endVol - book.startVol + 1;
+                        book.pagesPerVol = Math.max(1, Math.floor((doc.numPages - book.startPdfPage + 1) / volCount));
+                    }
+                }
                 const safePdfPage = Math.min(Math.max(1, src.pdfPage), doc.numPages);
                 const page = await doc.getPage(safePdfPage);
                 const viewport = page.getViewport({ scale: 1.0 });
@@ -573,7 +624,6 @@
                 const textContent = await page.getTextContent();
                 const items = (textContent.items || []).filter(it => (it.str || '').trim().length > 0);
 
-                // 將每個字元拆出精確座標，並過濾左側書耳（x < 14% 頁面寬度）與底部頁碼區（y > 93.5% 頁面高度）
                 const charTokens = [];
                 for (const item of items) {
                     const tx = pdfjs.Util.transform(viewport.transform, item.transform);
@@ -599,7 +649,6 @@
                     });
                 }
 
-                // 依照直排閱讀順序：先依 X 座標由右至左分欄，再依 Y 座標由上至下排列
                 charTokens.sort((a, b) => b.x - a.x);
                 const columns = [];
                 const colThreshold = pageW * 0.045;
@@ -625,7 +674,6 @@
                     return col.tokens.map(t => t.ch).join('');
                 }).filter(Boolean);
 
-                // 萃取卷品小標籤（若該頁首欄有卷名或品名）
                 let headerTag = '';
                 const bodyLines = [];
                 for (const line of rawLines) {
@@ -651,19 +699,25 @@
             return inFlightTasks[cacheKey];
         }
 
-        // 背景最多預讀接下來的 4 頁（連同當前頁共 5 頁），不一次讀整本
         function schedulePreloadNextPages(startVol, startPage) {
             let v = startVol;
             let p = startPage;
             const targets = [];
 
             for (let i = 1; i < PRELOAD_LIMIT; i++) {
-                const maxP = getMaxPagesForVol(v);
-                if (p < maxP) {
+                const range = getFilePageRange(v);
+                if (p < range.maxPage) {
                     p += 1;
+                    v = inferVolFromFilePage(v, p);
                 } else if (v < 478) {
-                    v += 1;
+                    if (v < 400) {
+                        v += 1;
+                    } else {
+                        const curBook = getBundleBookByVol(v);
+                        v = curBook ? Math.min(478, curBook.endVol + 1) : 401;
+                    }
                     p = 1;
+                    v = inferVolFromFilePage(v, p);
                 } else {
                     break;
                 }
@@ -707,7 +761,7 @@
                 loadingHint.classList.add('hidden');
                 textBody.classList.remove('hidden');
 
-                const tagText = data.headerTag || `第 ${state.vol} 卷・第 ${state.page} 頁`;
+                const tagText = data.headerTag || `第 ${state.vol} 卷・電子檔第 ${state.page} 頁`;
                 textBody.innerHTML = `
                     <div class="text-xs sm:text-sm font-black text-[#9a6700] tracking-normal pb-1 border-b border-[#f1ead7]">〔${formatTextWithBopomofo(tagText)}〕</div>
                     <div class="text-justify leading-[2.25] tracking-[0.06em]">${formatTextWithBopomofo(data.fullPageText)}</div>
@@ -720,7 +774,6 @@
             }
         }
 
-        // 預覽視窗尚未放入 PDF 檔案時的完整一頁排版示意（各卷各頁自動變化，方便測試上下頁與任意卷數）
         function renderOfflinePreview(loadingHint, textBody) {
             loadingHint.classList.add('hidden');
             textBody.classList.remove('hidden');
@@ -734,7 +787,7 @@
 
             const sampleHeader = (state.vol === 398 && state.page === 1)
                 ? `大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之一`
-                : `大般若波羅蜜多經・第 ${state.vol} 卷 第 ${state.page} 頁`;
+                : `大般若波羅蜜多經・第 ${state.vol} 卷 電子檔第 ${state.page} 頁`;
             const sampleIndex = ((state.vol - 398) * 3 + (state.page - 1)) % samplePages.length;
             const sampleText = samplePages[Math.abs(sampleIndex)];
 
@@ -744,7 +797,6 @@
             `;
         }
 
-        // 支援在卷數與頁數輸入框直接按 Enter 跳轉
         document.getElementById('inVol').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') applyJump();
         });
@@ -752,7 +804,6 @@
             if (e.key === 'Enter') applyJump();
         });
 
-        // 頁面載入完成後初始化
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
             syncUIControls();
