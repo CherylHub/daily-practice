@@ -1,250 +1,763 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>鯨鯨成長計畫 - 鯨鯨成長計畫</title>
+    <title>鯊鯊成長計畫・首頁</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-    <script src="./shared-sync.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
+        * {
+            font-family: 'Noto Sans TC', sans-serif;
+            box-sizing: border-box;
+        }
         body {
-            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
-            background-color: #fdf9e7;
-            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
-            background-size: 20px 20px;
+            background-color: #fbf8f1;
             color: #2f3542;
+            background-image: radial-gradient(#e5dec9 1px, transparent 1px);
+            background-size: 20px 20px;
         }
         .sketch-card {
-            background-color: #ffffff;
-            border: 2.5px solid #3d4451;
-            border-radius: 26px;
-            box-shadow: 0 5px 0 #3d4451;
+            background: #ffffff;
+            border: 2px solid #3d4451;
+            border-radius: 20px;
+            box-shadow: 0 3px 0 #3d4451;
         }
         .sketch-btn {
             border: 2px solid #3d4451;
-            box-shadow: 0 3px 0 #3d4451;
+            box-shadow: 0 2px 0 #3d4451;
             transition: all 0.1s ease;
+            cursor: pointer;
         }
         .sketch-btn:active {
             transform: translateY(2px);
-            box-shadow: 0 1px 0 #3d4451;
+            box-shadow: none;
         }
-        .circle-progress {
-            transition: stroke-dashoffset 0.5s ease;
-            transform: rotate(-90deg);
-            transform-origin: 50% 50%;
+        @keyframes floatNote {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-3px) rotate(4deg); }
         }
-        ruby { ruby-position: over; ruby-align: center; }
-        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
-        .hide-bopomofo rt { visibility: hidden; }
+        .animate-note {
+            animation: floatNote 2.4s ease-in-out infinite;
+            transform-origin: center;
+        }
     </style>
 </head>
-<body class="min-h-screen pb-14">
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="text-2xl">🐳</span><div><h1 id="hdrTitle" class="text-base font-black text-[#2f3542]">鯨鯨成長計畫</h1><p id="hdrSub" class="text-xs text-[#747d8c]">每日修練定課本</p></div></div>
-            <div class="text-xs font-black text-[#57606f] truncate"></div>
-            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+<body class="min-h-screen pb-10">
+
+    <!-- 頂部工具列：左側小星星（修改今日目標）、右側設定（改主題/副標/圖像） -->
+    <header class="sticky top-0 z-30 bg-[#fbf8f1]/95 backdrop-blur-sm border-b-2 border-[#3d4451] px-3 py-2">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <!-- 小星星按鈕：點進去修改今日見解課程數、般若經頁數目標、覺察次數目標 -->
+            <button type="button" onclick="openGoalsModal()" class="sketch-btn px-3 py-1 rounded-xl bg-[#fff3bf] text-xs font-black text-[#b45309] flex items-center gap-1.5">
+                <span class="text-sm">⭐</span>
+                <span>今日目標</span>
+            </button>
+
+            <div class="text-center text-xs font-black text-[#57606f]" id="headerDateLabel">
+                2026年12月11日
+            </div>
+
+            <!-- 設定按鈕：可改主題、副標、圖像 -->
+            <button type="button" onclick="openSettingsModal()" class="sketch-btn px-3 py-1 rounded-xl bg-white text-xs font-black text-[#2f3542] flex items-center gap-1">
+                <span>⚙️</span>
+                <span>設定</span>
+            </button>
         </div>
     </header>
 
-    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
-        
-        <section class="sketch-card p-5">
-            <div class="flex items-start justify-between">
-                <div>
-                    <span id="todayBadge" class="inline-block px-3 py-1 rounded-full bg-[#fff3bf] text-xs font-black text-[#b45309] mb-2"></span>
-                    <h2 class="text-xl font-black text-[#2f3542]">今日修練儀式</h2>
-                    <p class="text-xs text-[#747d8c]">點擊四大圓圈進入專屬修練分頁</p>
+    <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+        <!-- 1. 主角品牌卡片（小鯊鯊圖像 ＋ 主題 ＋ 副標） -->
+        <section class="sketch-card p-4 sm:p-5 bg-[#fffdf8] flex items-center gap-4">
+            <!-- 頭像外框：預設顯示唱音符的小鯊鯊，也可在設定上傳自訂圖片 -->
+            <div onclick="openSettingsModal()" title="點擊可更換圖像" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#f8f9fa] border-2 border-[#3d4451] shadow-[0_2px_0_#3d4451] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer relative">
+                <!-- 自訂上傳圖片預覽 -->
+                <img id="customAvatarImg" src="" alt="自訂頭像" class="hidden w-full h-full object-cover">
+
+                <!-- 預設圖像：手繪唱音符小鯊鯊 -->
+                <svg id="defaultSharkSvg" viewBox="0 0 140 130" class="w-full h-full p-1" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 黃色小音符 -->
+                    <g class="animate-note" fill="#f7c348">
+                        <ellipse cx="18" cy="40" rx="5.5" ry="4.2" transform="rotate(-18 18 40)"/>
+                        <rect x="21.5" y="23" width="3.2" height="16" rx="1.5"/>
+                        <path d="M21.5 23 L32 19.5 L32 24.2 L21.5 27.5 Z"/>
+                    </g>
+
+                    <!-- 右側背鰭 -->
+                    <path d="M111 49 C125 51, 130 68, 121 78 C117 82, 111 79, 109 73 Z"
+                          fill="#6b7785" stroke="#42211b" stroke-width="5.5" stroke-linejoin="round"/>
+
+                    <!-- 小鯊鯊圓滾滾身體外輪廓 -->
+                    <path d="M35 94
+                             C24 85, 22 65, 29 45
+                             C36 24, 56 14, 78 16
+                             C99 18, 113 33, 114 55
+                             C115 74, 108 91, 101 101
+                             C98 111, 86 113, 81 106
+                             C68 108, 53 106, 44 103
+                             C36 106, 27 101, 35 94 Z"
+                          fill="#7e8b99" stroke="#42211b" stroke-width="5.5" stroke-linejoin="round"/>
+
+                    <!-- 頭頂淡淡反光亮點 -->
+                    <ellipse cx="47" cy="30" rx="5" ry="3.2" transform="rotate(-32 47 30)" fill="#aeb8c4"/>
+                    <circle cx="56" cy="36" r="2.2" fill="#aeb8c4"/>
+
+                    <!-- 白白圓肚皮 -->
+                    <path d="M38 96
+                             C36 78, 46 62, 68 62
+                             C90 62, 99 78, 97 98
+                             C83 102, 53 102, 38 96 Z"
+                          fill="#f8fafc"/>
+
+                    <!-- 肚皮小橫紋 -->
+                    <path d="M62 72 Q68 74 74 72" fill="none" stroke="#b0bac5" stroke-width="3.5" stroke-linecap="round"/>
+
+                    <!-- 左右橘紅圓腮紅 -->
+                    <ellipse cx="38" cy="63" rx="9.5" ry="6.8" fill="#f28b66"/>
+                    <ellipse cx="97" cy="64" rx="9.5" ry="6.8" fill="#f28b66"/>
+
+                    <!-- 左右小黑豆眼 -->
+                    <circle cx="48" cy="58" r="3.4" fill="#42211b"/>
+                    <circle cx="84" cy="59" r="3.4" fill="#42211b"/>
+
+                    <!-- 波浪小嘴巴 ＋ 可愛小尖牙 -->
+                    <path d="M53 53 Q58 59 63 53 Q68 59 73 53"
+                          fill="none" stroke="#42211b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M67 56 L70 63 L74 56"
+                          fill="#ffffff" stroke="#42211b" stroke-width="3.8" stroke-linejoin="round"/>
+
+                    <!-- 左側小短手 -->
+                    <path d="M27 72 C19 75, 19 85, 29 85"
+                          fill="#7e8b99" stroke="#42211b" stroke-width="5" stroke-linecap="round"/>
+
+                    <!-- 右側小短手 -->
+                    <path d="M97 70 C89 74, 91 84, 102 82"
+                          fill="#7e8b99" stroke="#42211b" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- 右側標題與副標題 -->
+            <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 id="mainTitleDisplay" class="text-lg sm:text-2xl font-black text-[#2f3542] tracking-wide break-words">
+                        鯊鯊成長計畫
+                    </h1>
                 </div>
-                <button onclick="openSettings()" class="px-3 py-1.5 rounded-full bg-[#fff9db] border-2 border-[#3d4451] text-xs font-black">⚙️ 設定</button>
-            </div>
-
-            <!-- 見・方・其・英 四大圓圈（各自超連結至獨立 HTML 頁面） -->
-            <div class="grid grid-cols-4 gap-2 my-5">
-                <a href="./wisdom.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#eef6ff] border-2 border-[#3d4451] hover:scale-105 transition">
-                    <div class="relative w-16 h-16 flex items-center justify-center">
-                        <svg class="w-full h-full" viewBox="0 0 80 80">
-                            <circle cx="40" cy="40" r="32" stroke="#dbeafe" stroke-width="7" fill="white" />
-                            <circle id="c-jian" class="circle-progress" cx="40" cy="40" r="32" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
-                        </svg>
-                        <span id="p-jian" class="absolute text-xs font-black text-[#1d4ed8]">0%</span>
-                    </div>
-                    <span class="mt-1 text-xs font-black text-[#1e3a8a]">見・見解</span>
-                </a>
-
-                <a href="./merit.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#f0fdf4] border-2 border-[#3d4451] hover:scale-105 transition">
-                    <div class="relative w-16 h-16 flex items-center justify-center">
-                        <svg class="w-full h-full" viewBox="0 0 80 80">
-                            <circle cx="40" cy="40" r="32" stroke="#dcfce7" stroke-width="7" fill="white" />
-                            <circle id="c-fang" class="circle-progress" cx="40" cy="40" r="32" stroke="#16a34a" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
-                        </svg>
-                        <span id="p-fang" class="absolute text-xs font-black text-[#15803d]">0%</span>
-                    </div>
-                    <span class="mt-1 text-xs font-black text-[#14532d]">方・功德</span>
-                </a>
-
-                <a href="./virtue.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#fffbeb] border-2 border-[#3d4451] hover:scale-105 transition">
-                    <div class="relative w-16 h-16 flex items-center justify-center">
-                        <svg class="w-full h-full" viewBox="0 0 80 80">
-                            <circle cx="40" cy="40" r="32" stroke="#fef3c7" stroke-width="7" fill="white" />
-                            <circle id="c-qi" class="circle-progress" cx="40" cy="40" r="32" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
-                        </svg>
-                        <span id="p-qi" class="absolute text-xs font-black text-[#b45309]">0%</span>
-                    </div>
-                    <span class="mt-1 text-xs font-black text-[#78350f]">其・善行</span>
-                </a>
-
-                <a href="./strong.html" class="flex flex-col items-center p-2 rounded-2xl bg-[#fdf2f8] border-2 border-[#3d4451] hover:scale-105 transition">
-                    <div class="relative w-16 h-16 flex items-center justify-center">
-                        <svg class="w-full h-full" viewBox="0 0 80 80">
-                            <circle cx="40" cy="40" r="32" stroke="#fce7f3" stroke-width="7" fill="white" />
-                            <circle id="c-eng" class="circle-progress" cx="40" cy="40" r="32" stroke="#db2777" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
-                        </svg>
-                        <span id="p-eng" class="absolute text-xs font-black text-[#be185d]">0%</span>
-                    </div>
-                    <span class="mt-1 text-xs font-black text-[#831843]">英・英文</span>
-                </a>
-            </div>
-
-            <div class="pt-3 border-t border-dashed border-[#dfe4ea] flex items-center justify-between text-xs font-bold text-[#57606f]">
-                <span>⭐ 累計全滿星星：<strong id="starTotal" class="text-[#d97706]">0</strong> 顆</span>
-                <span id="engDaysBadge" class="text-[#db2777]">英文 0/49 天</span>
+                <p id="subTitleDisplay" class="text-xs sm:text-sm font-bold text-[#57606f] leading-relaxed break-words">
+                    日日積累，讓心光與智慧一起長大 🦈✨
+                </p>
+                <div class="pt-1 flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="openGoalsModal()" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#fff3bf] border border-[#f59f00] text-[#b45309] hover:brightness-95">
+                        ⭐ 般若 <span id="pillPrajnaGoal">5</span> 頁 ・ 覺察 <span id="pillAwarenessGoal">3</span> 則
+                    </button>
+                </div>
             </div>
         </section>
 
-        <!-- 快速入口導覽卡片 -->
-        <section class="sketch-card p-5 space-y-2.5">
-            <h3 class="text-sm font-black text-[#2f3542]">🗂️ 修練模組快速入口</h3>
-            <a href="./wisdom.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#eef6ff] border border-[#bfdbfe]">
-                <span class="text-sm font-black text-[#1e3a8a]">📘 見・見解分（廣論/戒學/全廣/念死/提升）</span>
-                <span class="font-bold">›</span>
-            </a>
-            <a href="./merit.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#f0fdf4] border border-[#bbf7d0]">
-                <span class="text-sm font-black text-[#14532d]">🌿 方・功德累積（般若/覺察/皈依/祈求）</span>
-                <span class="font-bold">›</span>
-            </a>
-            <a href="./virtue.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#fffbeb] border border-[#fde68a]">
-                <span class="text-sm font-black text-[#78350f]">🌅 其・其他善行（晨起發願/餐餐供養/夜間迴向）</span>
-                <span class="font-bold">›</span>
-            </a>
-            <a href="./strong.html" class="flex items-center justify-between p-3 rounded-2xl bg-[#fdf2f8] border border-[#fbcfe8]">
-                <span class="text-sm font-black text-[#831843]">🗣️ 英・49天英文情境短文（語音跟讀＋點字查義）</span>
-                <span class="font-bold">›</span>
-            </a>
-        </section>
+        <!-- 2. 四大圓圈進入專屬修練分頁 ＋ 累計全滿星星 / 英文進度 -->
+        <section class="sketch-card p-3.5 sm:p-4 bg-white space-y-3">
+            <div class="text-xs font-bold text-[#747d8c]">點擊四大圓圈進入專屬修練分頁</div>
 
-        <!-- 近 7 日星星軌跡 -->
-        <section class="sketch-card p-5">
-            <h3 class="text-sm font-black text-[#2f3542] mb-3">📅 近 7 日修練軌跡</h3>
-            <div id="weekGrid" class="grid grid-cols-7 gap-1 text-center"></div>
-        </section>
+            <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                <!-- 見・見解 -->
+                <a href="./wisdom.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#eff6ff] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
+                    <div id="ringWisdom" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#dbeafe] bg-white flex items-center justify-center text-xs font-black text-[#2563eb]">
+                        <span id="pctWisdom">0%</span>
+                    </div>
+                    <span class="text-xs font-black text-[#1e3a8a]">見・見解</span>
+                </a>
 
-        <!-- 設定與跨裝置同步代碼彈窗 -->
-        <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white border-2 border-[#3d4451] rounded-3xl max-w-md w-full p-5 space-y-4 text-xs">
-                <div class="flex justify-between items-center border-b pb-2">
-                    <h3 class="text-base font-black">⚙️ 主頁設定與手機電腦同步</h3>
-                    <button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="font-bold">✕</button>
-                </div>
-                <div class="space-y-2">
-                    <label class="font-bold block">主頁大標題</label>
-                    <input id="inMainTitle" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] font-bold">
-                    <label class="font-bold block">主頁小標題</label>
-                    <input id="inSubTitle" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451]">
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <div>
-                            <label class="font-bold block">今日大般若經（頁）</label>
-                            <input id="inSutraGoal" type="number" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] font-black">
-                        </div>
-                        <div>
-                            <label class="font-bold block">今日自我覺察（則）</label>
-                            <input id="inAwGoal" type="number" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] font-black">
-                        </div>
+                <!-- 方・功德 -->
+                <a href="./merit.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#f0fdf4] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
+                    <div id="ringMerit" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#dcfce7] bg-white flex items-center justify-center text-xs font-black text-[#16a34a]">
+                        <span id="pctMerit">0%</span>
                     </div>
-                </div>
-                <div class="p-3 rounded-xl bg-[#f8fafc] border space-y-2">
-                    <div class="font-black">📱💻 跨裝置備份同步碼（可從電腦複製貼到手機）</div>
-                    <div class="flex gap-2">
-                        <input id="syncExportBox" readonly class="flex-1 px-2 py-1 rounded border bg-white font-mono text-[10px]">
-                        <button onclick="copySync()" class="px-3 py-1 rounded bg-[#2f3542] text-white font-bold">複製</button>
+                    <span class="text-xs font-black text-[#14532d]">方・功德</span>
+                </a>
+
+                <!-- 其・善行 -->
+                <a href="./virtue.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#fefce8] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
+                    <div id="ringVirtue" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#fef3c7] bg-white flex items-center justify-center text-xs font-black text-[#d97706]">
+                        <span id="pctVirtue">0%</span>
                     </div>
-                    <div class="flex gap-2">
-                        <input id="syncImportBox" placeholder="貼上同步碼還原..." class="flex-1 px-2 py-1 rounded border bg-white font-mono text-[10px]">
-                        <button onclick="applySync()" class="px-3 py-1 rounded bg-[#3b82f6] text-white font-bold">匯入</button>
+                    <span class="text-xs font-black text-[#854d0e]">其・善行</span>
+                </a>
+
+                <!-- 英・英文 -->
+                <a href="./strong.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#fdf2f8] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
+                    <div id="ringEnglish" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#fce7f3] bg-white flex items-center justify-center text-xs font-black text-[#db2777]">
+                        <span id="pctEnglish">0%</span>
                     </div>
-                </div>
-                <button onclick="saveSettings()" class="sketch-btn w-full py-2.5 rounded-xl bg-[#ffd43b] font-black text-sm">儲存設定 ✨</button>
+                    <span class="text-xs font-black text-[#831843]">英・英文</span>
+                </a>
             </div>
-        </div>
+
+            <div class="pt-2 border-t border-dashed border-[#e2e8f0] flex items-center justify-between text-xs font-black">
+                <div class="flex items-center gap-1 text-[#2f3542]">
+                    <span>⭐</span>
+                    <span>累計全滿星星：<span id="totalStarsCount" class="text-[#d97706]">0</span> 顆</span>
+                </div>
+                <div class="text-[#db2777]">
+                    英文 <span id="englishDaysStat">0/49</span> 天
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 近 7 日修練軌跡 -->
+        <section class="sketch-card p-3.5 sm:p-4 bg-white space-y-2.5">
+            <div class="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#2f3542]">
+                <span>📅</span><span>近 7 日修練軌跡</span>
+            </div>
+            <div id="recentSevenDaysGrid" class="grid grid-cols-7 gap-1.5 text-center"></div>
+        </section>
+
     </main>
 
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+    <!-- ========================================== -->
+    <!-- 彈窗 A：⭐ 小星星今日目標設定（見解課程數、般若經頁數、覺察次數） -->
+    <!-- ========================================== -->
+    <div id="goalsModal" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="sketch-card w-full max-w-sm p-4 sm:p-5 bg-[#fffdf8] space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b-2 border-[#e9e2ce]">
+                <h2 class="text-base font-black text-[#2f3542] flex items-center gap-1.5">
+                    <span>⭐</span><span>設定今日修行目標</span>
+                </h2>
+                <button type="button" onclick="closeGoalsModal()" class="sketch-btn w-7 h-7 rounded-lg bg-white text-xs font-black text-[#57606f]">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- 見・見解分課程目標 -->
+                <div class="p-3 rounded-2xl bg-[#eff6ff] border-2 border-[#3d4451] flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-black text-[#1e3a8a]">📘 見・見解分目標</div>
+                        <div class="text-[11px] font-bold text-[#475569]">今日有新增筆記的課程數</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="inputGoalWisdom" type="number" min="1" max="5" value="5" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#1e3a8a]">
+                        <span class="text-xs font-black text-[#2f3542]">項</span>
+                    </div>
+                </div>
+
+                <!-- 大般若經頁數目標 -->
+                <div class="p-3 rounded-2xl bg-[#f0fdf4] border-2 border-[#3d4451] flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-black text-[#14532d]">📖 大般若經目標</div>
+                        <div class="text-[11px] font-bold text-[#475569]">今日預計閱讀頁數</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="inputGoalPrajna" type="number" min="1" max="200" value="5" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#14532d]">
+                        <span class="text-xs font-black text-[#2f3542]">頁</span>
+                    </div>
+                </div>
+
+                <!-- 覺察次數目標 -->
+                <div class="p-3 rounded-2xl bg-[#fefce8] border-2 border-[#3d4451] flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-black text-[#854d0e]">🌱 日日覺察目標</div>
+                        <div class="text-[11px] font-bold text-[#475569]">今日預計觀察則數</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="inputGoalAwareness" type="number" min="1" max="50" value="3" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#854d0e]">
+                        <span class="text-xs font-black text-[#2f3542]">則</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closeGoalsModal()" class="sketch-btn px-3.5 py-1.5 rounded-xl bg-white text-xs font-black text-[#57606f]">
+                    取消
+                </button>
+                <button type="button" onclick="saveDailyGoalsFromHome()" class="sketch-btn px-4 py-1.5 rounded-xl bg-[#f59f00] text-white text-xs font-black">
+                    ⭐ 儲存今日目標
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 彈窗 B：⚙️ 個人化設定（改主題、副標、圖像） -->
+    <!-- ========================================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="sketch-card w-full max-w-md p-4 sm:p-5 bg-[#fffdf8] space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-2 border-b-2 border-[#e9e2ce]">
+                <h2 class="text-base font-black text-[#2f3542] flex items-center gap-1.5">
+                    <span>⚙️</span><span>手札外觀設定</span>
+                </h2>
+                <button type="button" onclick="closeSettingsModal()" class="sketch-btn w-7 h-7 rounded-lg bg-white text-xs font-black text-[#57606f]">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- 修改主標題 -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-black text-[#2f3542]">主標題（主題名稱）</label>
+                    <input id="inputMainTitle" type="text" maxlength="30" placeholder="例如：鯊鯊成長計畫" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] bg-white text-sm font-bold text-[#1e293b] focus:outline-none">
+                </div>
+
+                <!-- 修改副標題 -->
+                <div class="space-y-1">
+                    <label class="block text-xs font-black text-[#2f3542]">副標題（給自己的小語）</label>
+                    <input id="inputSubTitle" type="text" maxlength="60" placeholder="例如：日日積累，讓心光與智慧一起長大" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] bg-white text-sm font-bold text-[#1e293b] focus:outline-none">
+                </div>
+
+                <!-- 修改圖像 -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-black text-[#2f3542]">主角圖像（預設為唱音符小鯊鯊）</label>
+                    <div class="p-3 rounded-2xl bg-[#fbf8f1] border-2 border-[#3d4451] flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div id="settingsAvatarPreview" class="w-12 h-12 rounded-xl bg-white border border-[#3d4451] flex items-center justify-center overflow-hidden text-xl">
+                                🦈
+                            </div>
+                            <div class="text-[11px] font-bold text-[#57606f]" id="avatarStatusHint">
+                                目前使用：預設唱音符小鯊鯊
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            <label class="sketch-btn px-2.5 py-1 rounded-lg bg-[#dbeafe] text-[11px] font-black text-[#1d4ed8] text-center">
+                                上傳圖片
+                                <input id="avatarFileInput" type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="resetDefaultAvatar()" class="sketch-btn px-2.5 py-1 rounded-lg bg-white text-[11px] font-black text-[#57606f]">
+                                恢復小鯊鯊
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closeSettingsModal()" class="sketch-btn px-3.5 py-1.5 rounded-xl bg-white text-xs font-black text-[#57606f]">
+                    取消
+                </button>
+                <button type="button" onclick="saveProfileSettings()" class="sketch-btn px-4 py-1.5 rounded-xl bg-[#22c55e] text-white text-xs font-black">
+                    ✓ 儲存設定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 浮動提示訊息 -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
 
     <script>
+        // ==========================================
+        // 1. 儲存鍵值定義（與 wisdom.html / prajna.html / awareness.html 雙向同步）
+        // ==========================================
+        const PROFILE_STORAGE_KEY = 'shark_home_profile_v1';
+        const GOALS_STORAGE_KEY = 'shark_daily_goals_v1';
+
+        const DEFAULT_PROFILE = {
+            title: '鯊鯊成長計畫',
+            subtitle: '日日積累，讓心光與智慧一起長大 🦈✨',
+            avatarDataUrl: '' // 空字串代表使用預設「唱音符小鯊鯊」
+        };
+
+        let profile = { ...DEFAULT_PROFILE };
+        let tempAvatarDataUrl = '';
+        let goals = {
+            wisdom: 5,
+            prajna: 5,
+            awareness: 3
+        };
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatHeaderDate() {
+            const d = new Date();
+            return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+        }
+
         function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2500);
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
         }
-        
-        const state = loadWhaleState();
-        document.getElementById('todayBadge').textContent = '📅 ' + TODAY_STR;
-        document.getElementById('hdrTitle').textContent = state.mainTitle;
-        document.getElementById('hdrSub').textContent = state.subTitle;
-        document.getElementById('starTotal').textContent = state.totalStars || 0;
 
-        const stats = calculateAllPcts(state);
-        const C = 201.06;
-        ['jian', 'fang', 'qi', 'eng'].forEach(k => {
-            const pct = stats[k + 'Pct'];
-            document.getElementById('p-' + k).textContent = pct + '%';
-            document.getElementById('c-' + k).style.strokeDashoffset = C * (1 - pct / 100);
-        });
-        document.getElementById('engDaysBadge').textContent = `英文 ${stats.engDays}/49 天`;
+        function loadHomeState() {
+            const headerDateEl = document.getElementById('headerDateLabel');
+            if (headerDateEl) headerDateEl.textContent = formatHeaderDate();
 
-        // 渲染近7日
-        const wDays = ['日','一','二','三','四','五','六'];
-        let wHtml = '';
-        for (let i = 6; i >= 0; i--) {
-            const d = new Date(); d.setDate(d.getDate() - i);
-            const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-            const rec = state.history?.[ds];
-            wHtml += `<div class="flex flex-col items-center gap-1"><span class="text-[10px] text-[#747d8c]">${wDays[d.getDay()]}</span><div class="w-8 h-8 rounded-full border flex items-center justify-center text-xs font-bold ${rec?.allDone ? 'bg-[#fff3bf] border-[#f59f00]' : 'bg-white'}">${rec?.allDone ? '⭐' : d.getDate()}</div></div>`;
-        }
-        document.getElementById('weekGrid').innerHTML = wHtml;
-
-        function openSettings() {
-            document.getElementById('inMainTitle').value = state.mainTitle;
-            document.getElementById('inSubTitle').value = state.subTitle;
-            document.getElementById('inSutraGoal').value = state.sutra.todayGoalPages;
-            document.getElementById('inAwGoal').value = state.awareness.todayGoalCount;
-            document.getElementById('syncExportBox').value = exportSyncCode(state);
-            document.getElementById('settingsModal').classList.remove('hidden');
-        }
-        if (state.dailyGoalConfirmedDate !== TODAY_STR) openSettings();
-
-        function saveSettings() {
-            if (state.dailyGoalConfirmedDate !== TODAY_STR) state.sutra.dailyStartPage = state.sutra.lastReadPage;
-            state.mainTitle = document.getElementById('inMainTitle').value.trim() || '鯨鯨成長計畫';
-            state.subTitle = document.getElementById('inSubTitle').value.trim() || '每日修練定課本';
-            state.sutra.todayGoalPages = parseInt(document.getElementById('inSutraGoal').value) || 5;
-            state.awareness.todayGoalCount = parseInt(document.getElementById('inAwGoal').value) || 20;
-            state.dailyGoalConfirmedDate = TODAY_STR;
-            saveWhaleState(state);
-            location.reload();
-        }
-        function copySync() {
-            const el = document.getElementById('syncExportBox'); el.select(); document.execCommand('copy');
-            showToast('已複製同步碼！');
-        }
-        function applySync() {
+            // 載入個人化外觀設定
             try {
-                importSyncCode(document.getElementById('syncImportBox').value);
-                location.reload();
-            } catch(e) { showToast('同步碼格式錯誤'); }
+                const rawProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
+                if (rawProfile) {
+                    const parsed = JSON.parse(rawProfile);
+                    profile = { ...DEFAULT_PROFILE, ...parsed };
+                }
+            } catch (e) {}
+
+            // 載入今日目標（並與 wisdom / awareness / prajna 互相同步）
+            try {
+                const rawGoals = localStorage.getItem(GOALS_STORAGE_KEY);
+                if (rawGoals) {
+                    const parsed = JSON.parse(rawGoals);
+                    if (parsed.wisdom > 0) goals.wisdom = Number(parsed.wisdom);
+                    if (parsed.prajna > 0) goals.prajna = Number(parsed.prajna);
+                    if (parsed.awareness > 0) goals.awareness = Number(parsed.awareness);
+                } else {
+                    const awGoal = localStorage.getItem('awareness_daily_goal_v1');
+                    if (awGoal && Number(awGoal) > 0) goals.awareness = Number(awGoal);
+                }
+            } catch (e) {}
+
+            renderProfileUI();
+            renderGoalsAndProgressUI();
+        }
+
+        // ==========================================
+        // 2. 外觀設定（主標題、副標題、頭像）
+        // ==========================================
+        function renderProfileUI() {
+            const titleEl = document.getElementById('mainTitleDisplay');
+            const subEl = document.getElementById('subTitleDisplay');
+            const customImg = document.getElementById('customAvatarImg');
+            const defaultSvg = document.getElementById('defaultSharkSvg');
+
+            if (titleEl) titleEl.textContent = profile.title || DEFAULT_PROFILE.title;
+            if (subEl) subEl.textContent = profile.subtitle || DEFAULT_PROFILE.subtitle;
+
+            if (profile.avatarDataUrl) {
+                if (customImg) {
+                    customImg.src = profile.avatarDataUrl;
+                    customImg.classList.remove('hidden');
+                }
+                if (defaultSvg) defaultSvg.classList.add('hidden');
+            } else {
+                if (customImg) {
+                    customImg.src = '';
+                    customImg.classList.add('hidden');
+                }
+                if (defaultSvg) defaultSvg.classList.remove('hidden');
+            }
+        }
+
+        function openSettingsModal() {
+            tempAvatarDataUrl = profile.avatarDataUrl || '';
+            const inTitle = document.getElementById('inputMainTitle');
+            const inSub = document.getElementById('inputSubTitle');
+            if (inTitle) inTitle.value = profile.title || DEFAULT_PROFILE.title;
+            if (inSub) inSub.value = profile.subtitle || DEFAULT_PROFILE.subtitle;
+            updateSettingsAvatarPreview();
+            const modal = document.getElementById('settingsModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function updateSettingsAvatarPreview() {
+            const preview = document.getElementById('settingsAvatarPreview');
+            const hint = document.getElementById('avatarStatusHint');
+            if (!preview || !hint) return;
+            if (tempAvatarDataUrl) {
+                preview.innerHTML = `<img src="${tempAvatarDataUrl}" alt="預覽" class="w-full h-full object-cover">`;
+                hint.textContent = '目前使用：自訂上傳圖片';
+            } else {
+                preview.innerHTML = '🦈';
+                hint.textContent = '目前使用：預設唱音符小鯊鯊';
+            }
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 240;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxSize) {
+                        h = Math.round((h * maxSize) / w);
+                        w = maxSize;
+                    } else if (h >= w && h > maxSize) {
+                        w = Math.round((w * maxSize) / h);
+                        h = maxSize;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    tempAvatarDataUrl = canvas.toDataURL('image/png', 0.9);
+                    updateSettingsAvatarPreview();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetDefaultAvatar() {
+            tempAvatarDataUrl = '';
+            const fileInput = document.getElementById('avatarFileInput');
+            if (fileInput) fileInput.value = '';
+            updateSettingsAvatarPreview();
+        }
+
+        function saveProfileSettings() {
+            const inTitle = document.getElementById('inputMainTitle');
+            const inSub = document.getElementById('inputSubTitle');
+            const newTitle = (inTitle ? inTitle.value : '').trim() || DEFAULT_PROFILE.title;
+            const newSub = (inSub ? inSub.value : '').trim() || DEFAULT_PROFILE.subtitle;
+
+            profile = {
+                title: newTitle,
+                subtitle: newSub,
+                avatarDataUrl: tempAvatarDataUrl
+            };
+
+            try {
+                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+            } catch (e) {}
+
+            renderProfileUI();
+            closeSettingsModal();
+            showToast('已更新手札外觀設定 🦈');
+        }
+
+        // ==========================================
+        // 3. ⭐ 小星星今日目標設定彈窗
+        // ==========================================
+        function openGoalsModal() {
+            const inW = document.getElementById('inputGoalWisdom');
+            const inP = document.getElementById('inputGoalPrajna');
+            const inA = document.getElementById('inputGoalAwareness');
+            if (inW) inW.value = goals.wisdom;
+            if (inP) inP.value = goals.prajna;
+            if (inA) inA.value = goals.awareness;
+            const modal = document.getElementById('goalsModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeGoalsModal() {
+            const modal = document.getElementById('goalsModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveDailyGoalsFromHome() {
+            const inW = document.getElementById('inputGoalWisdom');
+            const inP = document.getElementById('inputGoalPrajna');
+            const inA = document.getElementById('inputGoalAwareness');
+
+            const wVal = Math.max(1, Math.min(5, parseInt(inW ? inW.value : '5', 10) || 5));
+            const pVal = Math.max(1, Math.min(200, parseInt(inP ? inP.value : '5', 10) || 5));
+            const aVal = Math.max(1, Math.min(50, parseInt(inA ? inA.value : '3', 10) || 3));
+
+            goals = { wisdom: wVal, prajna: pVal, awareness: aVal };
+            const todayStr = getTodayStr();
+
+            try {
+                localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify({
+                    wisdom: wVal,
+                    prajna: pVal,
+                    awareness: aVal,
+                    date: todayStr
+                }));
+                localStorage.setItem('awareness_daily_goal_v1', String(aVal));
+
+                const rawHist = localStorage.getItem('awareness_goal_history_v1');
+                const histObj = rawHist ? JSON.parse(rawHist) : {};
+                histObj[todayStr] = aVal;
+                localStorage.setItem('awareness_goal_history_v1', JSON.stringify(histObj));
+
+                const rawPrajna = localStorage.getItem('prajna_reader_state_v398_exact');
+                if (rawPrajna) {
+                    const pState = JSON.parse(rawPrajna);
+                    pState.goalPages = pVal;
+                    localStorage.setItem('prajna_reader_state_v398_exact', JSON.stringify(pState));
+                }
+            } catch (e) {}
+
+            renderGoalsAndProgressUI();
+            closeGoalsModal();
+            showToast(`今日目標已儲存 ⭐`);
+        }
+
+        // ==========================================
+        // 4. 計算四大圓圈進度與近 7 日修練軌跡
+        // ==========================================
+        function renderGoalsAndProgressUI() {
+            const todayStr = getTodayStr();
+            const wGoal = Math.max(1, goals.wisdom || 5);
+            const pGoal = Math.max(1, goals.prajna);
+            const aGoal = Math.max(1, goals.awareness);
+
+            const pillP = document.getElementById('pillPrajnaGoal');
+            const pillA = document.getElementById('pillAwarenessGoal');
+            if (pillP) pillP.textContent = pGoal;
+            if (pillA) pillA.textContent = aGoal;
+
+            // 1. 計算「見・見解分」：今天有新增筆記的課程數（廣論/戒學/全廣/念死/提升，任一課程有筆記即算 1 項）
+            let completedWisdomCourses = 0;
+            try {
+                const activeCoursesToday = new Set();
+                const wisdomKeys = ['shark_wisdom_notes_v1', 'wisdom_notes_v1', 'shark_growth_state_v1'];
+                for (const key of wisdomKeys) {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.notes) ? parsed.notes : null);
+                    if (list) {
+                        list.forEach(item => {
+                            const d = item.dateStr || item.date || (item.createdAt || '').slice(0, 10);
+                            const courseId = item.course || item.category || item.subject || item.tab;
+                            if (d === todayStr && courseId) {
+                                activeCoursesToday.add(String(courseId));
+                            }
+                        });
+                    }
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        const courseMap = parsed.courses || parsed.byCourse || parsed;
+                        ['廣論', '戒學', '全廣', '念死', '提升', 'lamrim', 'vinaya', 'quanguang', 'death', 'growth'].forEach(cKey => {
+                            const arr = courseMap[cKey];
+                            if (Array.isArray(arr)) {
+                                const hasToday = arr.some(n => (n.dateStr || n.date || (n.createdAt || '').slice(0, 10)) === todayStr);
+                                if (hasToday) activeCoursesToday.add(cKey);
+                            }
+                        });
+                    }
+                }
+                completedWisdomCourses = activeCoursesToday.size;
+            } catch (e) {}
+
+            const wisdomPct = Math.min(100, Math.round((completedWisdomCourses / wGoal) * 100));
+            const pctWisdomEl = document.getElementById('pctWisdom');
+            if (pctWisdomEl) pctWisdomEl.textContent = `${wisdomPct}%`;
+
+            // 2. 計算「方・功德」：大般若經與日日覺察今日完成比例
+            let prajnaDone = 0;
+            try {
+                const rawPrajna = localStorage.getItem('prajna_reader_state_v398_exact');
+                if (rawPrajna) {
+                    const pState = JSON.parse(rawPrajna);
+                    if (pState.todayDate === todayStr) {
+                        prajnaDone = Number(pState.todayDonePages) || 0;
+                    }
+                }
+            } catch (e) {}
+
+            let awarenessDone = 0;
+            try {
+                const rawRecs = localStorage.getItem('awareness_records_v1');
+                if (rawRecs) {
+                    const recs = JSON.parse(rawRecs) || [];
+                    awarenessDone = recs.filter(r => (r.dateStr || (r.createdAt || '').slice(0, 10)) === todayStr).length;
+                }
+            } catch (e) {}
+
+            const pRatio = Math.min(1, prajnaDone / pGoal);
+            const aRatio = Math.min(1, awarenessDone / aGoal);
+            const meritPct = Math.round(((pRatio + aRatio) / 2) * 100);
+
+            const pctMeritEl = document.getElementById('pctMerit');
+            if (pctMeritEl) pctMeritEl.textContent = `${meritPct}%`;
+
+            // 3. 計算「其・善行」與「英・英文」與「累計全滿星星」
+            let virtuePct = 0;
+            let englishPct = 0;
+            let englishDays = 0;
+            let totalStars = 0;
+
+            try {
+                const rawVirtue = localStorage.getItem('shark_virtue_state_v1') || localStorage.getItem('virtue_state_v1');
+                if (rawVirtue) {
+                    const vObj = JSON.parse(rawVirtue);
+                    if (vObj.todayDate === todayStr && typeof vObj.todayPct === 'number') {
+                        virtuePct = Math.min(100, Math.round(vObj.todayPct));
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const rawEng = localStorage.getItem('shark_english_state_v1') || localStorage.getItem('strong_english_v1');
+                if (rawEng) {
+                    const eObj = JSON.parse(rawEng);
+                    if (Array.isArray(eObj.completedDays)) {
+                        englishDays = eObj.completedDays.length;
+                    } else if (typeof eObj.completedCount === 'number') {
+                        englishDays = eObj.completedCount;
+                    }
+                    englishPct = Math.min(100, Math.round((englishDays / 49) * 100));
+                }
+            } catch (e) {}
+
+            try {
+                const rawStars = localStorage.getItem('shark_total_stars_v1');
+                if (rawStars) totalStars = Number(rawStars) || 0;
+            } catch (e) {}
+
+            const pctVirtueEl = document.getElementById('pctVirtue');
+            const pctEnglishEl = document.getElementById('pctEnglish');
+            const starsEl = document.getElementById('totalStarsCount');
+            const engStatEl = document.getElementById('englishDaysStat');
+
+            if (pctVirtueEl) pctVirtueEl.textContent = `${virtuePct}%`;
+            if (pctEnglishEl) pctEnglishEl.textContent = `${englishPct}%`;
+            if (starsEl) starsEl.textContent = totalStars;
+            if (engStatEl) engStatEl.textContent = `${englishDays}/49`;
+
+            // 渲染近 7 日修練軌跡
+            renderRecentSevenDays();
+        }
+
+        function renderRecentSevenDays() {
+            const grid = document.getElementById('recentSevenDaysGrid');
+            if (!grid) return;
+
+            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const today = new Date();
+            let awRecords = [];
+            try {
+                const raw = localStorage.getItem('awareness_records_v1');
+                if (raw) awRecords = JSON.parse(raw) || [];
+            } catch (e) {}
+
+            let html = '';
+            for (let offset = 6; offset >= 0; offset--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - offset);
+                const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const dayNum = d.getDate();
+                const weekLabel = weekNames[d.getDay()];
+                const isToday = offset === 0;
+
+                const hasActivity = awRecords.some(r => (r.dateStr || (r.createdAt || '').slice(0, 10)) === dateStr);
+                const circleStyle = hasActivity
+                    ? 'bg-[#fff3bf] border-2 border-[#f59f00] text-[#b45309] font-black'
+                    : (isToday
+                        ? 'bg-[#eff6ff] border-2 border-[#3d4451] text-[#2f3542] font-black'
+                        : 'bg-white border-2 border-[#cbd5e1] text-[#57606f] font-bold');
+
+                html += `
+                    <div class="flex flex-col items-center gap-1">
+                        <span class="text-[11px] font-bold ${isToday ? 'text-[#2f3542] font-black' : 'text-[#747d8c]'}">${weekLabel}</span>
+                        <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs ${circleStyle}">
+                            ${dayNum}
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        // ==========================================
+        // 5. 啟動初始化
+        // ==========================================
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', loadHomeState);
+        } else {
+            loadHomeState();
         }
     </script>
 </body>
