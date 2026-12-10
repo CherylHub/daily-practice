@@ -1,108 +1,705 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>日日覺察練習 - 鯨鯨成長計畫</title>
+    <title>日日覺察・觀察手札</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-    <script src="./shared-sync.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
+        * {
+            font-family: 'Noto Sans TC', sans-serif;
+            box-sizing: border-box;
+        }
         body {
-            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
-            background-color: #fdf9e7;
-            background-image: radial-gradient(#f2e4b7 2px, transparent 2px);
-            background-size: 20px 20px;
+            background-color: #fbf8f1;
             color: #2f3542;
+            background-image: radial-gradient(#e5dec9 1px, transparent 1px);
+            background-size: 20px 20px;
         }
         .sketch-card {
-            background-color: #ffffff;
-            border: 2.5px solid #3d4451;
-            border-radius: 26px;
-            box-shadow: 0 5px 0 #3d4451;
+            background: #ffffff;
+            border: 2px solid #3d4451;
+            border-radius: 18px;
+            box-shadow: 0 3px 0 #3d4451;
         }
         .sketch-btn {
             border: 2px solid #3d4451;
-            box-shadow: 0 3px 0 #3d4451;
+            box-shadow: 0 2px 0 #3d4451;
             transition: all 0.1s ease;
+            cursor: pointer;
         }
         .sketch-btn:active {
             transform: translateY(2px);
-            box-shadow: 0 1px 0 #3d4451;
+            box-shadow: none;
         }
-        .circle-progress {
-            transition: stroke-dashoffset 0.5s ease;
-            transform: rotate(-90deg);
-            transform-origin: 50% 50%;
+        textarea {
+            resize: vertical;
         }
-        ruby { ruby-position: over; ruby-align: center; }
-        rt { font-size: 0.65em; color: #d9480f; font-weight: 800; }
-        .hide-bopomofo rt { visibility: hidden; }
     </style>
 </head>
-<body class="min-h-screen pb-14">
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-[#e9e2ce] px-4 py-3">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <a href="./merit.html" class="px-3 py-1.5 rounded-full bg-[#fdf9e7] border-2 border-[#3d4451] text-xs font-black text-[#2f3542]">← 功德總覽</a>
-            <div class="text-xs font-black text-[#57606f] truncate">日日覺察練習</div>
-            <a href="./index.html" class="px-3 py-1.5 rounded-full bg-[#fff9db] border border-[#3d4451] text-xs font-black text-[#b45309]">🏠 主頁</a>
+<body class="min-h-screen pb-10">
+
+    <!-- 頂部導覽列（與大般若經頁面完全一致） -->
+    <header class="sticky top-0 z-30 bg-[#fbf8f1]/95 backdrop-blur-sm border-b-2 border-[#3d4451] px-3 py-2">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <a href="index.html" class="sketch-btn px-2.5 py-1 rounded-xl bg-white text-xs font-black text-[#2f3542] flex items-center gap-1">
+                <span>←</span><span>回首頁</span>
+            </a>
+            <div class="text-center">
+                <h1 class="text-sm sm:text-base font-black tracking-wide text-[#2f3542]">🌱 日日覺察・觀察手札</h1>
+            </div>
+            <div id="headerProgressPill" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-[#fff3bf] border border-[#f59f00] text-[#b45309]">
+                今日 <span id="todayCountBadge">0</span>/<span id="todayGoalHeader">3</span> 則
+            </div>
         </div>
     </header>
 
-    <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
-        
-        <section class="sketch-card p-5 space-y-4">
-            <div class="bg-[#f0fdf4] p-4 rounded-2xl border-2 border-[#3d4451] flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-bold text-[#166534]">今日覺察累計</div>
-                    <div class="text-2xl font-black text-[#15803d]"><span id="awCur">0</span> / <span id="awGoal">20</span> 則</div>
-                </div>
-                <button onclick="addAwItem()" class="px-3 py-1.5 rounded-xl bg-white border-2 border-[#3d4451] text-xs font-black">➕ 新增覺察點</button>
+    <main class="max-w-3xl mx-auto px-2.5 sm:px-4 pt-3 space-y-3">
+
+        <!-- 1. 新增／編輯觀察輸入框（置於畫面最上方，手機點新增直接輸入不用滑來滑去） -->
+        <section id="newObservationCard" class="hidden sketch-card p-3 sm:p-4 bg-[#fffdf8] space-y-2.5">
+            <div class="flex items-center justify-between pb-1.5 border-b border-[#e9e2ce]">
+                <span id="editorModeBadge" class="text-xs font-black text-[#15803d]">
+                    ✍️ 新增覺察（已自動帶入您的題目）
+                </span>
+                <span id="newObsTimeLabel" class="text-[11px] font-black text-[#747d8c]"></span>
             </div>
-            <div id="awList" class="space-y-3"></div>
+
+            <textarea id="observationTextarea" rows="5" class="w-full p-2.5 rounded-xl border-2 border-[#3d4451] bg-white text-sm font-bold text-[#1e293b] leading-relaxed focus:outline-none"></textarea>
+
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="cancelNewObservation()" class="sketch-btn px-3 py-1 rounded-xl bg-white text-xs font-black text-[#57606f]">
+                    取消
+                </button>
+                <button type="button" onclick="submitObservation()" class="sketch-btn px-3.5 py-1 rounded-xl bg-[#22c55e] text-white text-xs font-black">
+                    ✓ 儲存這則
+                </button>
+            </div>
         </section>
+
+        <!-- 2. 暖米黃工具＋進度＋小日曆卡片（與大般若經操作列風格一致） -->
+        <section class="sketch-card p-2.5 sm:p-3 bg-[#fdf9e7] space-y-2">
+            <!-- 上排：今日進度狀態 ＋ 「題目」與「＋ 新增觀察」按鈕 -->
+            <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="progressMoodEmoji" class="text-lg shrink-0">🌱</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-black text-[#2f3542]" id="progressStatusText">今日 0 / 3 則</span>
+                            <span id="overTargetBadge" class="hidden text-[10px] font-black px-1.5 py-0.5 rounded-md bg-[#fff3bf] border border-[#f59f00] text-[#b45309]">
+                                🌟 超標 +<span id="overTargetCount">0</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1 text-[11px] text-[#57606f] font-black">
+                            <span>今日目標</span>
+                            <input id="dailyGoalInput" type="number" min="1" max="50" value="3" onchange="updateDailyGoal(this.value)" class="w-10 px-1 py-0.2 rounded-md border border-[#3d4451] text-center font-black text-[#15803d] bg-white">
+                            <span>則</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 手繪立體小按鈕組 -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="toggleTemplatePanel()" id="templateToggleBtn" class="sketch-btn px-2.5 py-1 rounded-xl bg-[#fff3bf] text-xs font-black text-[#b45309]">
+                        ⚙️ 題目
+                    </button>
+                    <button type="button" onclick="openNewObservationBox()" class="sketch-btn px-3 py-1 rounded-xl bg-[#22c55e] text-white text-xs font-black flex items-center gap-1">
+                        <span>＋</span><span>新增觀察</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 中排：集點徽章、進度條 ＋ 日曆收合鈕 -->
+            <div class="flex items-center gap-2 pt-1.5 border-t border-[#e9e2ce]">
+                <div id="visualStampsRow" class="flex items-center flex-wrap gap-1 shrink-0"></div>
+                <div class="flex-1 h-2.5 bg-white border border-[#3d4451] rounded-full overflow-hidden">
+                    <div id="progressBarFill" class="h-full rounded-full bg-[#22c55e] transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <button type="button" onclick="toggleCalendarPanel()" id="calendarToggleBtn" class="sketch-btn px-2 py-0.5 rounded-lg bg-white text-[11px] font-black text-[#2f3542] shrink-0">
+                    📅 日曆
+                </button>
+            </div>
+
+            <!-- 小巧達標月曆 -->
+            <div id="calendarPanel" class="pt-2 mt-1 border-t border-[#e9e2ce] bg-white rounded-xl p-2.5 border border-[#e9e2ce] space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="changeCalendarMonth(-1)" class="sketch-btn w-6 h-6 rounded-lg bg-white text-xs font-black text-[#2f3542]">‹</button>
+                        <span id="calendarMonthTitle" class="text-xs font-black text-[#2f3542] px-1">2026年 12月</span>
+                        <button type="button" onclick="changeCalendarMonth(1)" class="sketch-btn w-6 h-6 rounded-lg bg-white text-xs font-black text-[#2f3542]">›</button>
+                    </div>
+                    <div class="flex items-center gap-2 text-[10px] font-black text-[#57606f]">
+                        <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-[#f59f00] inline-block"></span>達標</span>
+                        <span class="flex items-center gap-0.5"><span class="w-2 h-2 rounded-full bg-[#22c55e] inline-block"></span>有紀錄</span>
+                        <button type="button" onclick="jumpToTodayFilter()" class="px-1.5 py-0.5 rounded bg-[#dbeafe] text-[#1d4ed8] font-black">今天</button>
+                    </div>
+                </div>
+
+                <!-- 星期標頭 -->
+                <div class="grid grid-cols-7 text-center text-[10px] font-black text-[#747d8c]">
+                    <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                </div>
+
+                <!-- 日期格子 -->
+                <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+            </div>
+
+            <!-- 可折疊的自訂題目模板設定 -->
+            <div id="templateEditorPanel" class="hidden pt-2 mt-1 border-t border-[#e9e2ce] bg-white rounded-xl p-2.5 border border-[#e9e2ce] space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black text-[#57606f]">自訂題目格式（新增時自動帶入）：</span>
+                    <button type="button" onclick="resetDefaultTemplate()" class="text-[11px] font-black text-[#747d8c] underline">
+                        恢復預設
+                    </button>
+                </div>
+                <textarea id="templateInput" rows="4" class="w-full p-2.5 rounded-xl border-2 border-[#3d4451] bg-[#fffdf8] text-xs sm:text-sm font-bold leading-relaxed focus:outline-none"></textarea>
+                <div class="flex justify-end gap-1.5">
+                    <button type="button" onclick="toggleTemplatePanel()" class="sketch-btn px-2.5 py-1 rounded-xl bg-white text-xs font-black text-[#57606f]">
+                        關閉
+                    </button>
+                    <button type="button" onclick="saveCustomTemplate()" class="sketch-btn px-3 py-1 rounded-xl bg-[#f59f00] text-white text-xs font-black">
+                        ✓ 儲存題目
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 小日曆下方的歷史觀察紀錄列表 -->
+        <section class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                    <span id="listFilterTitle" class="text-xs font-black text-[#2f3542]">
+                        全部紀錄（<span id="totalObsCount">0</span> 則）
+                    </span>
+                    <button type="button" id="clearDateFilterBtn" onclick="clearDateFilter()" class="hidden sketch-btn text-[11px] font-black px-2 py-0.5 rounded-full bg-[#dbeafe] text-[#1d4ed8]">
+                        顯示全部 ✕
+                    </button>
+                </div>
+                <button type="button" onclick="copyAllObservations()" class="sketch-btn px-2.5 py-0.5 rounded-lg bg-white text-[11px] font-black text-[#2f3542]">
+                    📋 複製列表
+                </button>
+            </div>
+
+            <div id="emptyStateBox" class="sketch-card p-7 text-center bg-[#fffdf8] space-y-1">
+                <div class="text-xl">🌿</div>
+                <div id="emptyStateText" class="text-xs font-black text-[#57606f]">尚無紀錄，點上方「＋ 新增觀察」即可開始</div>
+            </div>
+
+            <div id="observationList" class="space-y-2.5"></div>
+        </section>
+
     </main>
 
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
+    <!-- 浮動提示訊息 -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
 
     <script>
+        // ==========================================
+        // 1. 狀態與本地儲存管理
+        // ==========================================
+        const TEMPLATE_STORAGE_KEY = 'awareness_custom_template_v1';
+        const RECORDS_STORAGE_KEY = 'awareness_records_v1';
+        const DAILY_GOAL_STORAGE_KEY = 'awareness_daily_goal_v1';
+        const GOAL_HISTORY_STORAGE_KEY = 'awareness_goal_history_v1';
+
+        const DEFAULT_TEMPLATE = `1. 觸發點：\n2. 第一反應：`;
+
+        let currentTemplate = DEFAULT_TEMPLATE;
+        let dailyGoal = 3;
+        let goalHistory = {}; // 記錄每一天當時的目標值 { 'YYYY-MM-DD': 3 }
+        let records = [];
+        let editingRecordId = null;
+
+        // 小日曆狀態
+        let calendarYear = new Date().getFullYear();
+        let calendarMonth = new Date().getMonth(); // 0-11
+        let selectedFilterDate = null; // null 代表顯示全部，'YYYY-MM-DD' 代表檢視該日紀錄
+
+        function getTodayDateStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatNowTime() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `${getTodayDateStr()} ${hh}:${mm}`;
+        }
+
         function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2500);
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
         }
-        
-        const state = loadWhaleState();
-        function render() {
-            const total = state.awareness.items.reduce((s, i) => s + (i.todayCount || 0), 0);
-            document.getElementById('awCur').textContent = total;
-            document.getElementById('awGoal').textContent = state.awareness.todayGoalCount;
-            document.getElementById('awList').innerHTML = state.awareness.items.map(it => `
-                <div class="p-4 rounded-2xl bg-[#f8fafc] border-2 border-[#3d4451] flex items-center justify-between gap-2">
-                    <div>
-                        <div class="text-sm font-black text-[#14532d]">${it.title}</div>
-                        <div class="text-xs text-[#64748b]">${it.desc}</div>
-                        <div class="text-xs font-bold text-[#16a34a] mt-1">今日：${it.todayCount || 0} 則</div>
-                    </div>
-                    <div class="flex gap-1.5 shrink-0">
-                        <button onclick="step('${it.id}', -1)" class="w-8 h-8 rounded-xl bg-white border border-[#3d4451] font-black">-1</button>
-                        <button onclick="step('${it.id}', 1)" class="sketch-btn px-3 h-8 rounded-xl bg-[#22c55e] text-white font-black text-xs">+1</button>
-                    </div>
-                </div>`).join('');
+
+        function loadData() {
+            try {
+                const savedTpl = localStorage.getItem(TEMPLATE_STORAGE_KEY);
+                if (savedTpl !== null && savedTpl.trim() !== '') {
+                    currentTemplate = savedTpl;
+                }
+            } catch (e) {}
+
+            // 同步首頁今日覺察目標
+            try {
+                const todayStr = getTodayDateStr();
+                const homeKeys = [
+                    'shark_daily_goals_v1',
+                    'shark_growth_state_v1',
+                    'daily_plan_v1',
+                    `daily_goal_${todayStr}`
+                ];
+                let syncedFromHome = null;
+                for (const key of homeKeys) {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    if (typeof parsed === 'number' && parsed > 0) {
+                        syncedFromHome = parsed;
+                        break;
+                    }
+                    if (parsed && typeof parsed === 'object') {
+                        const val = parsed.awareness ?? parsed.awarenessGoal ?? parsed.observe ?? parsed.dailyAwareness;
+                        if (typeof val === 'number' && val > 0) {
+                            syncedFromHome = val;
+                            break;
+                        }
+                    }
+                }
+                if (syncedFromHome !== null) {
+                    dailyGoal = syncedFromHome;
+                } else {
+                    const savedGoal = localStorage.getItem(DAILY_GOAL_STORAGE_KEY);
+                    if (savedGoal && parseInt(savedGoal, 10) > 0) {
+                        dailyGoal = parseInt(savedGoal, 10);
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const rawHist = localStorage.getItem(GOAL_HISTORY_STORAGE_KEY);
+                if (rawHist) goalHistory = JSON.parse(rawHist) || {};
+                goalHistory[getTodayDateStr()] = dailyGoal;
+            } catch (e) {
+                goalHistory = {};
+            }
+
+            try {
+                const savedRecs = localStorage.getItem(RECORDS_STORAGE_KEY);
+                if (savedRecs) {
+                    records = JSON.parse(savedRecs) || [];
+                }
+            } catch (e) {
+                records = [];
+            }
+
+            document.getElementById('templateInput').value = currentTemplate;
+            document.getElementById('dailyGoalInput').value = dailyGoal;
         }
-        function step(id, d) {
-            const it = state.awareness.items.find(x => x.id === id);
-            it.todayCount = Math.max(0, (it.todayCount || 0) + d);
-            saveWhaleState(state); render();
+
+        function saveRecords() {
+            try {
+                localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records));
+            } catch (e) {}
         }
-        function addAwItem() {
-            if (state.awareness.items.length >= 12) return showToast('已達 12 點上限');
-            const n = state.awareness.items.length + 1;
-            state.awareness.items.push({ id: 'aw-' + Date.now(), title: `第 ${n} 點：新增日常覺察`, desc: '觀照自心起心動念', todayCount: 0 });
-            saveWhaleState(state); render();
+
+        function updateDailyGoal(val) {
+            const parsed = Math.max(1, Math.min(50, parseInt(val, 10) || 1));
+            dailyGoal = parsed;
+            const todayStr = getTodayDateStr();
+            goalHistory[todayStr] = dailyGoal;
+            try {
+                localStorage.setItem(DAILY_GOAL_STORAGE_KEY, String(dailyGoal));
+                localStorage.setItem(GOAL_HISTORY_STORAGE_KEY, JSON.stringify(goalHistory));
+                const homeRaw = localStorage.getItem('shark_daily_goals_v1');
+                const homeObj = homeRaw ? JSON.parse(homeRaw) : {};
+                homeObj.awareness = dailyGoal;
+                homeObj.date = todayStr;
+                localStorage.setItem('shark_daily_goals_v1', JSON.stringify(homeObj));
+            } catch (e) {}
+            renderRecordsList();
+            showToast(`今日目標已設為 ${dailyGoal} 則`);
         }
-        render();
+
+        // ==========================================
+        // 2. 自訂題目模板設定
+        // ==========================================
+        function toggleTemplatePanel() {
+            const panel = document.getElementById('templateEditorPanel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                document.getElementById('templateInput').value = currentTemplate;
+            }
+        }
+
+        function saveCustomTemplate() {
+            const val = document.getElementById('templateInput').value;
+            if (!val.trim()) {
+                showToast('請輸入至少一行題目格式');
+                return;
+            }
+            currentTemplate = val;
+            try {
+                localStorage.setItem(TEMPLATE_STORAGE_KEY, currentTemplate);
+            } catch (e) {}
+            document.getElementById('templateEditorPanel').classList.add('hidden');
+            showToast('已儲存您的專屬題目格式');
+        }
+
+        function resetDefaultTemplate() {
+            currentTemplate = DEFAULT_TEMPLATE;
+            document.getElementById('templateInput').value = currentTemplate;
+            showToast('已恢復預設題目，記得按「✓ 儲存題目」');
+        }
+
+        // ==========================================
+        // 3. 新增／編輯觀察（置於最上方，直接帶入定義題目）
+        // ==========================================
+        function openNewObservationBox() {
+            editingRecordId = null;
+            const card = document.getElementById('newObservationCard');
+            const textarea = document.getElementById('observationTextarea');
+            const timeLabel = document.getElementById('newObsTimeLabel');
+            const modeBadge = document.getElementById('editorModeBadge');
+
+            modeBadge.textContent = '✍️ 新增覺察（已自動帶入您的題目）';
+            timeLabel.textContent = formatNowTime();
+            textarea.value = currentTemplate;
+            card.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                textarea.focus();
+                const firstNewline = textarea.value.indexOf('\n');
+                const cursorPos = firstNewline !== -1 ? firstNewline : textarea.value.length;
+                textarea.setSelectionRange(cursorPos, cursorPos);
+            }, 80);
+        }
+
+        function cancelNewObservation() {
+            editingRecordId = null;
+            document.getElementById('newObservationCard').classList.add('hidden');
+        }
+
+        function submitObservation() {
+            const textarea = document.getElementById('observationTextarea');
+            const content = textarea.value.trim();
+            if (!content) {
+                showToast('請輸入觀察內容');
+                return;
+            }
+
+            if (editingRecordId) {
+                const target = records.find(r => r.id === editingRecordId);
+                if (target) {
+                    target.content = content;
+                    target.updatedAt = formatNowTime();
+                }
+                showToast('已更新這則觀察');
+            } else {
+                const todayStr = getTodayDateStr();
+                goalHistory[todayStr] = dailyGoal;
+                try {
+                    localStorage.setItem(GOAL_HISTORY_STORAGE_KEY, JSON.stringify(goalHistory));
+                } catch (e) {}
+
+                records.unshift({
+                    id: 'obs_' + Date.now(),
+                    dateStr: todayStr,
+                    createdAt: formatNowTime(),
+                    content: content
+                });
+                showToast('已儲存這則觀察 🦈');
+            }
+
+            editingRecordId = null;
+            saveRecords();
+            document.getElementById('newObservationCard').classList.add('hidden');
+            renderRecordsList();
+        }
+
+        function editObservation(id) {
+            const target = records.find(r => r.id === id);
+            if (!target) return;
+            editingRecordId = id;
+            const card = document.getElementById('newObservationCard');
+            const textarea = document.getElementById('observationTextarea');
+            const timeLabel = document.getElementById('newObsTimeLabel');
+            const modeBadge = document.getElementById('editorModeBadge');
+
+            modeBadge.textContent = '✏️ 編輯這則覺察紀錄';
+            timeLabel.textContent = target.createdAt;
+            textarea.value = target.content;
+            card.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => textarea.focus(), 80);
+        }
+
+        function deleteObservation(id) {
+            records = records.filter(r => r.id !== id);
+            saveRecords();
+            renderRecordsList();
+            showToast('已刪除該則紀錄');
+        }
+
+        // ==========================================
+        // 4. 小日曆渲染與日期篩選
+        // ==========================================
+        function toggleCalendarPanel() {
+            const panel = document.getElementById('calendarPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        function changeCalendarMonth(delta) {
+            calendarMonth += delta;
+            if (calendarMonth < 0) {
+                calendarMonth = 11;
+                calendarYear -= 1;
+            } else if (calendarMonth > 11) {
+                calendarMonth = 0;
+                calendarYear += 1;
+            }
+            renderCalendar();
+        }
+
+        function selectCalendarDate(dateStr) {
+            if (selectedFilterDate === dateStr) {
+                selectedFilterDate = null;
+            } else {
+                selectedFilterDate = dateStr;
+            }
+            renderCalendar();
+            renderRecordsList();
+        }
+
+        function clearDateFilter() {
+            selectedFilterDate = null;
+            renderCalendar();
+            renderRecordsList();
+        }
+
+        function jumpToTodayFilter() {
+            const now = new Date();
+            calendarYear = now.getFullYear();
+            calendarMonth = now.getMonth();
+            selectedFilterDate = getTodayDateStr();
+            renderCalendar();
+            renderRecordsList();
+        }
+
+        function renderCalendar() {
+            const titleEl = document.getElementById('calendarMonthTitle');
+            const gridEl = document.getElementById('calendarDaysGrid');
+            if (!titleEl || !gridEl) return;
+
+            titleEl.textContent = `${calendarYear}年 ${calendarMonth + 1}月`;
+
+            const countByDate = {};
+            records.forEach(r => {
+                const d = r.dateStr || (r.createdAt || '').slice(0, 10);
+                if (d) countByDate[d] = (countByDate[d] || 0) + 1;
+            });
+
+            const firstDayOfWeek = new Date(calendarYear, calendarMonth, 1).getDay();
+            const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+            const todayStr = getTodayDateStr();
+
+            let html = '';
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                html += `<div></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const count = countByDate[dateStr] || 0;
+                const targetForDay = goalHistory[dateStr] || dailyGoal;
+                const isGoalMet = count >= targetForDay && count > 0;
+                const hasPartial = count > 0 && count < targetForDay;
+                const isSelected = selectedFilterDate === dateStr;
+                const isToday = dateStr === todayStr;
+
+                let cellStyle = 'bg-[#fbf8f1] text-[#57606f] border-[#e5dec9] hover:border-[#3d4451]';
+                let dotHtml = '<span class="h-1.5"></span>';
+
+                if (isGoalMet) {
+                    cellStyle = 'bg-[#fff3bf] text-[#b45309] border-[#f59f00] font-black';
+                    dotHtml = '<span class="w-1.5 h-1.5 rounded-full bg-[#f59f00]"></span>';
+                } else if (hasPartial) {
+                    cellStyle = 'bg-[#dcfce7] text-[#15803d] border-[#86efac] font-black';
+                    dotHtml = '<span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>';
+                }
+
+                const selectedRing = isSelected ? 'ring-2 ring-[#3d4451] bg-white scale-105' : '';
+                const todayUnderline = isToday ? 'underline decoration-2 decoration-[#3d4451]' : '';
+
+                html += `
+                    <button type="button" onclick="selectCalendarDate('${dateStr}')"
+                        class="h-8 rounded-lg border flex flex-col items-center justify-center text-[11px] font-bold transition-all ${cellStyle} ${selectedRing}">
+                        <span class="leading-none ${todayUnderline}">${day}</span>
+                        ${dotHtml}
+                    </button>
+                `;
+            }
+
+            gridEl.innerHTML = html;
+        }
+
+        // ==========================================
+        // 5. 進度視覺化渲染與觀察紀錄列表
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function updateTodayProgressUI(todayCount) {
+            const goal = Math.max(1, dailyGoal);
+            const isOver = todayCount > goal;
+            const isMet = todayCount >= goal;
+            const overCount = Math.max(0, todayCount - goal);
+            const pct = Math.min(100, Math.round((todayCount / goal) * 100));
+
+            document.getElementById('todayCountBadge').textContent = todayCount;
+            document.getElementById('todayGoalHeader').textContent = goal;
+            document.getElementById('progressStatusText').textContent = `今日 ${todayCount} / ${goal} 則`;
+
+            const headerPill = document.getElementById('headerProgressPill');
+            const moodEmoji = document.getElementById('progressMoodEmoji');
+            const overBadge = document.getElementById('overTargetBadge');
+            const barFill = document.getElementById('progressBarFill');
+
+            if (isOver) {
+                moodEmoji.textContent = '🦈';
+                overBadge.classList.remove('hidden');
+                document.getElementById('overTargetCount').textContent = overCount;
+                headerPill.className = 'text-[11px] font-black px-2.5 py-1 rounded-full bg-[#fff3bf] border border-[#f59f00] text-[#b45309]';
+                barFill.className = 'h-full rounded-full bg-[#f59f00] transition-all duration-300';
+            } else if (isMet) {
+                moodEmoji.textContent = '🌿';
+                overBadge.classList.add('hidden');
+                headerPill.className = 'text-[11px] font-black px-2.5 py-1 rounded-full bg-[#dcfce7] border border-[#22c55e] text-[#15803d]';
+                barFill.className = 'h-full rounded-full bg-[#22c55e] transition-all duration-300';
+            } else {
+                moodEmoji.textContent = '🌱';
+                overBadge.classList.add('hidden');
+                headerPill.className = 'text-[11px] font-black px-2.5 py-1 rounded-full bg-[#fff3bf] border border-[#f59f00] text-[#b45309]';
+                barFill.className = 'h-full rounded-full bg-[#22c55e] transition-all duration-300';
+            }
+
+            barFill.style.width = `${pct}%`;
+
+            const stampsRow = document.getElementById('visualStampsRow');
+            const totalSlots = Math.min(12, Math.max(goal, todayCount));
+            let stampsHtml = '';
+            for (let i = 1; i <= totalSlots; i++) {
+                if (i <= todayCount && i > goal) {
+                    stampsHtml += `<span class="w-5 h-5 rounded-md bg-[#fff3bf] border border-[#f59f00] text-[11px] flex items-center justify-center" title="超標第 ${i - goal} 則">🦈</span>`;
+                } else if (i <= todayCount) {
+                    stampsHtml += `<span class="w-5 h-5 rounded-md bg-[#dcfce7] border border-[#22c55e] text-[11px] flex items-center justify-center" title="已完成第 ${i} 則">🌿</span>`;
+                } else {
+                    stampsHtml += `<span class="w-5 h-5 rounded-md bg-white border border-dashed border-[#94a3b8] text-[9px] font-black text-[#94a3b8] flex items-center justify-center">${i}</span>`;
+                }
+            }
+            if (todayCount > 12) {
+                stampsHtml += `<span class="text-[10px] font-black text-[#b45309]">+${todayCount - 12}</span>`;
+            }
+            stampsRow.innerHTML = stampsHtml;
+        }
+
+        function renderRecordsList() {
+            const listEl = document.getElementById('observationList');
+            const emptyBox = document.getElementById('emptyStateBox');
+            const emptyText = document.getElementById('emptyStateText');
+            const filterTitle = document.getElementById('listFilterTitle');
+            const clearFilterBtn = document.getElementById('clearDateFilterBtn');
+
+            const todayStr = getTodayDateStr();
+            const todayCount = records.filter(r => (r.dateStr || (r.createdAt || '').slice(0, 10)) === todayStr).length;
+            updateTodayProgressUI(todayCount);
+            renderCalendar();
+
+            const filtered = selectedFilterDate
+                ? records.filter(r => (r.dateStr || (r.createdAt || '').slice(0, 10)) === selectedFilterDate)
+                : records;
+
+            if (selectedFilterDate) {
+                filterTitle.innerHTML = `📅 ${escapeHtml(selectedFilterDate)} 的紀錄（<span id="totalObsCount">${filtered.length}</span> 則）`;
+                clearFilterBtn.classList.remove('hidden');
+            } else {
+                filterTitle.innerHTML = `全部紀錄（<span id="totalObsCount">${records.length}</span> 則）`;
+                clearFilterBtn.classList.add('hidden');
+            }
+
+            if (filtered.length === 0) {
+                emptyBox.classList.remove('hidden');
+                emptyText.textContent = selectedFilterDate
+                    ? `${selectedFilterDate} 這天沒有覺察紀錄喔`
+                    : '尚無紀錄，點上方「＋ 新增觀察」即可開始';
+                listEl.innerHTML = '';
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            listEl.innerHTML = filtered.map((rec, idx) => {
+                const displayNo = filtered.length - idx;
+                return `
+                    <article class="sketch-card p-3 sm:p-4 bg-[#fffdf8] space-y-2">
+                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#f1ead7]">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-black px-2 py-0.5 rounded-md bg-[#dcfce7] border border-[#22c55e] text-[#15803d]">#${displayNo}</span>
+                                <span class="text-xs font-black text-[#57606f]">${escapeHtml(rec.createdAt || '')}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="editObservation('${rec.id}')" class="sketch-btn px-2.5 py-0.5 rounded-lg bg-white text-[11px] font-black text-[#2f3542]">編輯</button>
+                                <button type="button" onclick="deleteObservation('${rec.id}')" class="sketch-btn px-2.5 py-0.5 rounded-lg bg-white text-[11px] font-black text-[#e03131]">刪除</button>
+                            </div>
+                        </div>
+                        <div class="text-sm font-bold text-[#1e293b] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(rec.content)}</div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function copyAllObservations() {
+            const targetList = selectedFilterDate
+                ? records.filter(r => (r.dateStr || (r.createdAt || '').slice(0, 10)) === selectedFilterDate)
+                : records;
+
+            if (targetList.length === 0) {
+                showToast('目前沒有可複製的紀錄');
+                return;
+            }
+            const text = targetList.map((r, i) => `【#${targetList.length - i}｜${r.createdAt}】\n${r.content}`).join('\n\n------------------\n\n');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(selectedFilterDate ? `已複製 ${selectedFilterDate} 的紀錄` : '已複製全部觀察紀錄');
+            } catch (e) {
+                showToast('複製失敗，請手動選取');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // ==========================================
+        // 6. 啟動初始化
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderRecordsList();
+        });
     </script>
 </body>
 </html>
