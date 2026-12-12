@@ -48,7 +48,7 @@
     <!-- 頂部工具列：左側小星星（修改今日目標）、右側設定（改主題/副標/圖像） -->
     <header class="sticky top-0 z-30 bg-[#fbf8f1]/95 backdrop-blur-sm border-b-2 border-[#3d4451] px-3 py-2">
         <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-            <!-- 小星星按鈕：點進去修改今日見解課程數、般若經頁數目標、覺察次數目標 -->
+            <!-- 小星星按鈕：點進去修改今日目標 -->
             <button type="button" onclick="openGoalsModal()" class="sketch-btn px-3 py-1 rounded-xl bg-[#fff3bf] text-xs font-black text-[#b45309] flex items-center gap-1.5">
                 <span class="text-sm">⭐</span>
                 <span>今日目標</span>
@@ -160,36 +160,36 @@
             <div class="text-xs font-bold text-[#747d8c]">點擊四大圓圈進入專屬修練分頁</div>
 
             <div class="grid grid-cols-4 gap-2 sm:gap-3">
-                <!-- 見・見解 -->
+                <!-- 智・見解 -->
                 <a href="./wisdom.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#eff6ff] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
                     <div id="ringWisdom" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#dbeafe] bg-white flex items-center justify-center text-xs font-black text-[#2563eb]">
                         <span id="pctWisdom">0%</span>
                     </div>
-                    <span class="text-xs font-black text-[#1e3a8a]">見・見解</span>
+                    <span class="text-xs font-black text-[#1e3a8a]">智・見解</span>
                 </a>
 
-                <!-- 方・功德 -->
+                <!-- 福・加行 -->
                 <a href="./merit.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#f0fdf4] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
                     <div id="ringMerit" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#dcfce7] bg-white flex items-center justify-center text-xs font-black text-[#16a34a]">
                         <span id="pctMerit">0%</span>
                     </div>
-                    <span class="text-xs font-black text-[#14532d]">方・功德</span>
+                    <span class="text-xs font-black text-[#14532d]">福・加行</span>
                 </a>
 
-                <!-- 其・善行 -->
+                <!-- 做・善行 -->
                 <a href="./virtue.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#fefce8] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
                     <div id="ringVirtue" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#fef3c7] bg-white flex items-center justify-center text-xs font-black text-[#d97706]">
                         <span id="pctVirtue">0%</span>
                     </div>
-                    <span class="text-xs font-black text-[#854d0e]">其・善行</span>
+                    <span class="text-xs font-black text-[#854d0e]">做・善行</span>
                 </a>
 
-                <!-- 英・英文 -->
+                <!-- 增・英文 -->
                 <a href="./strong.html" class="rounded-2xl p-2.5 sm:p-3 bg-[#fdf2f8] border-2 border-[#3d4451] flex flex-col items-center justify-center gap-2 hover:brightness-95 transition">
                     <div id="ringEnglish" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-[#fce7f3] bg-white flex items-center justify-center text-xs font-black text-[#db2777]">
                         <span id="pctEnglish">0%</span>
                     </div>
-                    <span class="text-xs font-black text-[#831843]">英・英文</span>
+                    <span class="text-xs font-black text-[#831843]">增・英文</span>
                 </a>
             </div>
 
@@ -215,10 +215,10 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- 彈窗 A：⭐ 小星星今日目標設定（見解課程數、般若經頁數、覺察次數） -->
+    <!-- 彈窗 A：⭐ 小星星今日目標設定（見解項數、功德項數、般若頁數、覺察則數） -->
     <!-- ========================================== -->
     <div id="goalsModal" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="sketch-card w-full max-w-sm p-4 sm:p-5 bg-[#fffdf8] space-y-4">
+        <div class="sketch-card w-full max-w-sm p-4 sm:p-5 bg-[#fffdf8] space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-2 border-b-2 border-[#e9e2ce]">
                 <h2 class="text-base font-black text-[#2f3542] flex items-center gap-1.5">
                     <span>⭐</span><span>設定今日修行目標</span>
@@ -226,27 +226,39 @@
                 <button type="button" onclick="closeGoalsModal()" class="sketch-btn w-7 h-7 rounded-lg bg-white text-xs font-black text-[#57606f]">✕</button>
             </div>
 
-            <div class="space-y-3">
+            <div class="space-y-2.5">
                 <!-- 見・見解分課程目標 -->
                 <div class="p-3 rounded-2xl bg-[#eff6ff] border-2 border-[#3d4451] flex items-center justify-between gap-2">
                     <div>
                         <div class="text-xs font-black text-[#1e3a8a]">📘 見・見解分目標</div>
-                        <div class="text-[11px] font-bold text-[#475569]">今日有新增筆記的課程數</div>
+                        <div class="text-[11px] font-bold text-[#475569]">今日有新增筆記的課程數 (1~5)</div>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <input id="inputGoalWisdom" type="number" min="1" max="5" value="5" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#1e3a8a]">
                         <span class="text-xs font-black text-[#2f3542]">項</span>
                     </div>
                 </div>
 
-                <!-- 大般若經頁數目標 -->
+                <!-- 方・功德項目目標 -->
                 <div class="p-3 rounded-2xl bg-[#f0fdf4] border-2 border-[#3d4451] flex items-center justify-between gap-2">
                     <div>
-                        <div class="text-xs font-black text-[#14532d]">📖 大般若經目標</div>
+                        <div class="text-xs font-black text-[#14532d]">🌿 方・功德目標</div>
+                        <div class="text-[11px] font-bold text-[#475569]">般若/覺察達標＋皈依/祈求有寫</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <input id="inputGoalMerit" type="number" min="1" max="4" value="4" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#14532d]">
+                        <span class="text-xs font-black text-[#2f3542]">項</span>
+                    </div>
+                </div>
+
+                <!-- 大般若經頁數目標 -->
+                <div class="p-3 rounded-2xl bg-[#fffbeb] border-2 border-[#3d4451] flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-black text-[#92400e]">📖 大般若經目標</div>
                         <div class="text-[11px] font-bold text-[#475569]">今日預計閱讀頁數</div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <input id="inputGoalPrajna" type="number" min="1" max="200" value="5" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#14532d]">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <input id="inputGoalPrajna" type="number" min="1" max="200" value="5" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#92400e]">
                         <span class="text-xs font-black text-[#2f3542]">頁</span>
                     </div>
                 </div>
@@ -257,7 +269,7 @@
                         <div class="text-xs font-black text-[#854d0e]">🌱 日日覺察目標</div>
                         <div class="text-[11px] font-bold text-[#475569]">今日預計觀察則數</div>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <input id="inputGoalAwareness" type="number" min="1" max="50" value="3" class="w-16 px-2 py-1.5 rounded-xl border-2 border-[#3d4451] bg-white text-center text-sm font-black text-[#854d0e]">
                         <span class="text-xs font-black text-[#2f3542]">則</span>
                     </div>
@@ -288,13 +300,13 @@
             </div>
 
             <div class="space-y-3">
-                <!-- 修改主標題 -->
-                <div class="space-y-1">
-                    <label class="block text-xs font-black text-[#2f3542]">主標題（主題名稱）</label>
-                    <input id="inputMainTitle" type="text" maxlength="30" placeholder="例如：鯊鯊成長計畫" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] bg-white text-sm font-bold text-[#1e293b] focus:outline-none">
-                </div>
-
-                <!-- 修改副標題 -->
+                <!-- 智・見解目標 -->
+                <div class="p-3 rounded-2xl bg-[#eff6ff] border-2 border-[#3d4451] flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-black text-[#1e3a8a]">📘 智・見解目標</div>
+                        <div class="text-[11px] font-bold text-[#475569]">今日有新增筆記的課程數</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
                 <div class="space-y-1">
                     <label class="block text-xs font-black text-[#2f3542]">副標題（給自己的小語）</label>
                     <input id="inputSubTitle" type="text" maxlength="60" placeholder="例如：日日積累，讓心光與智慧一起長大" class="w-full px-3 py-2 rounded-xl border-2 border-[#3d4451] bg-white text-sm font-bold text-[#1e293b] focus:outline-none">
@@ -341,7 +353,7 @@
 
     <script>
         // ==========================================
-        // 1. 儲存鍵值定義（與 wisdom.html / prajna.html / awareness.html 雙向同步）
+        // 1. 儲存鍵值定義（全站分頁雙向同步）
         // ==========================================
         const PROFILE_STORAGE_KEY = 'shark_home_profile_v1';
         const GOALS_STORAGE_KEY = 'shark_daily_goals_v1';
@@ -349,13 +361,14 @@
         const DEFAULT_PROFILE = {
             title: '鯊鯊成長計畫',
             subtitle: '日日積累，讓心光與智慧一起長大 🦈✨',
-            avatarDataUrl: '' // 空字串代表使用預設「唱音符小鯊鯊」
+            avatarDataUrl: ''
         };
 
         let profile = { ...DEFAULT_PROFILE };
         let tempAvatarDataUrl = '';
         let goals = {
             wisdom: 5,
+            merit: 4,
             prajna: 5,
             awareness: 3
         };
@@ -385,7 +398,6 @@
             const headerDateEl = document.getElementById('headerDateLabel');
             if (headerDateEl) headerDateEl.textContent = formatHeaderDate();
 
-            // 載入個人化外觀設定
             try {
                 const rawProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
                 if (rawProfile) {
@@ -394,12 +406,12 @@
                 }
             } catch (e) {}
 
-            // 載入今日目標（並與 wisdom / awareness / prajna 互相同步）
             try {
                 const rawGoals = localStorage.getItem(GOALS_STORAGE_KEY);
                 if (rawGoals) {
                     const parsed = JSON.parse(rawGoals);
                     if (parsed.wisdom > 0) goals.wisdom = Number(parsed.wisdom);
+                    if (parsed.merit > 0) goals.merit = Number(parsed.merit);
                     if (parsed.prajna > 0) goals.prajna = Number(parsed.prajna);
                     if (parsed.awareness > 0) goals.awareness = Number(parsed.awareness);
                 } else {
@@ -531,9 +543,11 @@
         // ==========================================
         function openGoalsModal() {
             const inW = document.getElementById('inputGoalWisdom');
+            const inM = document.getElementById('inputGoalMerit');
             const inP = document.getElementById('inputGoalPrajna');
             const inA = document.getElementById('inputGoalAwareness');
             if (inW) inW.value = goals.wisdom;
+            if (inM) inM.value = goals.merit;
             if (inP) inP.value = goals.prajna;
             if (inA) inA.value = goals.awareness;
             const modal = document.getElementById('goalsModal');
@@ -547,19 +561,22 @@
 
         function saveDailyGoalsFromHome() {
             const inW = document.getElementById('inputGoalWisdom');
+            const inM = document.getElementById('inputGoalMerit');
             const inP = document.getElementById('inputGoalPrajna');
             const inA = document.getElementById('inputGoalAwareness');
 
             const wVal = Math.max(1, Math.min(5, parseInt(inW ? inW.value : '5', 10) || 5));
+            const mVal = Math.max(1, Math.min(4, parseInt(inM ? inM.value : '4', 10) || 4));
             const pVal = Math.max(1, Math.min(200, parseInt(inP ? inP.value : '5', 10) || 5));
             const aVal = Math.max(1, Math.min(50, parseInt(inA ? inA.value : '3', 10) || 3));
 
-            goals = { wisdom: wVal, prajna: pVal, awareness: aVal };
+            goals = { wisdom: wVal, merit: mVal, prajna: pVal, awareness: aVal };
             const todayStr = getTodayStr();
 
             try {
                 localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify({
                     wisdom: wVal,
+                    merit: mVal,
                     prajna: pVal,
                     awareness: aVal,
                     date: todayStr
@@ -581,7 +598,7 @@
 
             renderGoalsAndProgressUI();
             closeGoalsModal();
-            showToast(`今日目標已儲存 ⭐`);
+            showToast('今日目標已儲存 ⭐');
         }
 
         // ==========================================
@@ -590,8 +607,9 @@
         function renderGoalsAndProgressUI() {
             const todayStr = getTodayStr();
             const wGoal = Math.max(1, goals.wisdom || 5);
-            const pGoal = Math.max(1, goals.prajna);
-            const aGoal = Math.max(1, goals.awareness);
+            const mGoal = Math.max(1, goals.merit || 4);
+            const pGoal = Math.max(1, goals.prajna || 5);
+            const aGoal = Math.max(1, goals.awareness || 3);
 
             const pillP = document.getElementById('pillPrajnaGoal');
             const pillA = document.getElementById('pillAwarenessGoal');
@@ -635,7 +653,11 @@
             const pctWisdomEl = document.getElementById('pctWisdom');
             if (pctWisdomEl) pctWisdomEl.textContent = `${wisdomPct}%`;
 
-            // 2. 計算「方・功德」：大般若經與日日覺察今日完成比例
+            // 2. 計算「方・功德」四項：
+            //    (1) 般若經完成當天目標頁數 -> +1
+            //    (2) 日日覺察完成當天目標則數 -> +1
+            //    (3) 皈依今天只要有寫 -> +1
+            //    (4) 祈求今天只要有寫 -> +1
             let prajnaDone = 0;
             try {
                 const rawPrajna = localStorage.getItem('prajna_reader_state_v398_exact');
@@ -656,14 +678,54 @@
                 }
             } catch (e) {}
 
-            const pRatio = Math.min(1, prajnaDone / pGoal);
-            const aRatio = Math.min(1, awarenessDone / aGoal);
-            const meritPct = Math.round(((pRatio + aRatio) / 2) * 100);
+            let hasRefugeToday = false;
+            let hasPrayerToday = false;
+            try {
+                const meritKeys = ['shark_merit_state_v1', 'merit_records_v1', 'merit_state_v1'];
+                for (const key of meritKeys) {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        parsed.forEach(item => {
+                            const d = item.dateStr || item.date || (item.createdAt || '').slice(0, 10);
+                            const t = String(item.type || item.category || item.tab || '');
+                            const content = String(item.content || item.text || '').trim();
+                            if (d === todayStr && content) {
+                                if (t.includes('皈依') || t === 'refuge') hasRefugeToday = true;
+                                if (t.includes('祈求') || t === 'prayer') hasPrayerToday = true;
+                            }
+                        });
+                    } else if (parsed && typeof parsed === 'object') {
+                        if (parsed.todayDate === todayStr) {
+                            if (parsed.refugeDone || (parsed.refugeText && String(parsed.refugeText).trim())) hasRefugeToday = true;
+                            if (parsed.prayerDone || (parsed.prayerText && String(parsed.prayerText).trim())) hasPrayerToday = true;
+                        }
+                        if (Array.isArray(parsed.refugeList)) {
+                            if (parsed.refugeList.some(r => (r.dateStr || r.date || (r.createdAt || '').slice(0, 10)) === todayStr && String(r.content || r.text || '').trim())) {
+                                hasRefugeToday = true;
+                            }
+                        }
+                        if (Array.isArray(parsed.prayerList)) {
+                            if (parsed.prayerList.some(r => (r.dateStr || r.date || (r.createdAt || '').slice(0, 10)) === todayStr && String(r.content || r.text || '').trim())) {
+                                hasPrayerToday = true;
+                            }
+                        }
+                    }
+                }
+            } catch (e) {}
 
+            let meritCompletedCount = 0;
+            if (prajnaDone >= pGoal) meritCompletedCount += 1;
+            if (awarenessDone >= aGoal) meritCompletedCount += 1;
+            if (hasRefugeToday) meritCompletedCount += 1;
+            if (hasPrayerToday) meritCompletedCount += 1;
+
+            const meritPct = Math.min(100, Math.round((meritCompletedCount / mGoal) * 100));
             const pctMeritEl = document.getElementById('pctMerit');
             if (pctMeritEl) pctMeritEl.textContent = `${meritPct}%`;
 
-            // 3. 計算「其・善行」與「英・英文」與「累計全滿星星」
+            // 3. 計算「其・善行」、「英・英文」與「累計全滿星星」
             let virtuePct = 0;
             let englishPct = 0;
             let englishDays = 0;
