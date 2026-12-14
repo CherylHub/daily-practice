@@ -98,9 +98,9 @@
             <!-- 第二列：字型縮放、內文注音開關 ＋ 完成這頁 -->
             <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-[#e9e2ce]">
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="changeZoom(-0.15)" class="sketch-btn px-2.5 py-1 rounded-lg bg-white text-xs font-black">縮小 -</button>
-                    <button type="button" onclick="changeZoom(0.15)" class="sketch-btn px-2.5 py-1 rounded-lg bg-white text-xs font-black">放大 +</button>
-                    <button type="button" onclick="toggleRareModal()" class="sketch-btn px-2.5 py-1 rounded-lg bg-[#fff3bf] text-xs font-black text-[#b45309]">📖 罕見字音釋</button>
+                    <button type="button" onclick="changeFont(-2)" class="sketch-btn px-2.5 py-1 rounded-lg bg-white text-xs font-black">A-</button>
+                    <button type="button" onclick="changeFont(2)" class="sketch-btn px-2.5 py-1 rounded-lg bg-white text-xs font-black">A+</button>
+                    <button type="button" onclick="toggleBopomofoMode()" id="bopoBtn" class="sketch-btn px-2.5 py-1 rounded-lg bg-[#fff3bf] text-xs font-black text-[#b45309]">內文注音：開</button>
                 </div>
                 <button type="button" onclick="completeCurrentPage()" class="sketch-btn px-3 py-1.5 rounded-xl bg-[#22c55e] text-white text-xs font-black shrink-0">
                     ✓ 完成這頁
@@ -108,17 +108,16 @@
             </div>
         </section>
 
-        <!-- 經文閱讀器（100% 原版 PDF 高清渲染，零錯字、完整保留原檔句號與注音） -->
+        <!-- 經文閱讀器（網頁純文字排版 ＋ rare-words.pdf 罕見字上方注音） -->
         <section class="sketch-card overflow-hidden bg-[#fffdf8]">
             <!-- 載入狀態提示 -->
             <div id="pdfLoadingHint" class="p-8 text-center text-sm font-bold text-[#747d8c]">
-                經文頁面載入中...
+                經文與罕見字表載入中...
             </div>
 
-            <!-- 原版 PDF 高解析度畫布容器 -->
-            <div id="pdfCanvasWrapper" class="hidden w-full overflow-x-auto bg-[#fffdf8] p-1 sm:p-3 flex justify-center">
-                <canvas id="sutraPdfCanvas" class="rounded-lg shadow-sm max-w-none"></canvas>
-            </div>
+            <!-- 轉出的網頁純文字經文排版區 -->
+            <article id="sutraTextBody" class="sutra-serif px-4 sm:px-7 py-5 sm:py-6 text-[#1e293b] font-semibold tracking-wider space-y-3 select-text hidden" style="font-size: 21px; line-height: 2.2;">
+            </article>
         </section>
 
         <!-- 底部前後翻頁輔助列 -->
@@ -136,25 +135,12 @@
 
     </main>
 
-    <!-- 罕見字音釋（rare-words.pdf 原版檢視彈窗） -->
-    <div id="rareWordsModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
-        <div class="sketch-card bg-[#fffdf8] w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
-            <div class="px-4 py-2.5 bg-[#fdf9e7] border-b-2 border-[#3d4451] flex items-center justify-between">
-                <div class="text-sm font-black text-[#b45309]">📖 罕見字音釋對照表（rare-words.pdf）</div>
-                <button type="button" onclick="toggleRareModal()" class="sketch-btn px-2.5 py-0.5 rounded-lg bg-white text-xs font-black">✕ 關閉</button>
-            </div>
-            <div id="rareWordsScrollBody" class="p-3 overflow-y-auto space-y-3 flex-1 bg-[#f8f5ec]">
-                <div id="rareWordsLoading" class="text-center py-8 text-xs font-bold text-[#747d8c]">正在載入 rare-words.pdf...</div>
-            </div>
-        </div>
-    </div>
-
     <!-- 浮動提示訊息 -->
     <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-[#2f3542] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg"></div>
 
     <script>
         // ==========================================
-        // 1. 動態多源載入 PDF.js 解析引擎
+        // 1. 動態多源載入 PDF.js 與 Tesseract.js 解析引擎
         // ==========================================
         let pdfjsReadyPromise = null;
         function ensurePdfJs() {
@@ -187,7 +173,7 @@
                     if (window.pdfjsLib) return resolve(window.pdfjsLib);
                     if (idx >= cdnSources.length) {
                         pdfjsReadyPromise = null;
-                        return reject(new Error('無法載入解析引擎'));
+                        return reject(new Error('無法載入 PDF 解析引擎'));
                     }
                     const current = cdnSources[idx++];
                     const script = document.createElement('script');
@@ -210,6 +196,52 @@
             });
 
             return pdfjsReadyPromise;
+        }
+
+        let tesseractReadyPromise = null;
+        function ensureTesseract() {
+            if (window.Tesseract) return Promise.resolve(window.Tesseract);
+            if (tesseractReadyPromise) return tesseractReadyPromise;
+
+            const urls = [
+                'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+                'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js'
+            ];
+
+            tesseractReadyPromise = new Promise((resolve, reject) => {
+                let idx = 0;
+                function next() {
+                    if (window.Tesseract) return resolve(window.Tesseract);
+                    if (idx >= urls.length) {
+                        tesseractReadyPromise = null;
+                        return reject(new Error('無法載入繁體中文辨識引擎'));
+                    }
+                    const s = document.createElement('script');
+                    s.src = urls[idx++];
+                    s.async = true;
+                    s.onload = () => window.Tesseract ? resolve(window.Tesseract) : next();
+                    s.onerror = () => next();
+                    document.head.appendChild(s);
+                }
+                next();
+            });
+            return tesseractReadyPromise;
+        }
+
+        let ocrWorkerPromise = null;
+        function getOcrWorker() {
+            if (ocrWorkerPromise) return ocrWorkerPromise;
+            ocrWorkerPromise = (async () => {
+                const Tesseract = await ensureTesseract();
+                const worker = await Tesseract.createWorker('chi_tra_vert+chi_tra', 1, {
+                    logger: () => {}
+                });
+                return worker;
+            })().catch(err => {
+                ocrWorkerPromise = null;
+                throw err;
+            });
+            return ocrWorkerPromise;
         }
 
         // ==========================================
@@ -280,14 +312,142 @@
         }
 
         // ==========================================
-        // 3. 狀態管理（清除舊版文字/OCR快取，直接原版高清顯示）
+        // 3. 純粹讀取 rare-words.pdf 建立罕見字注音表（絕不混入任何寫死字典）
+        // ==========================================
+        const RARE_WORDS_FILE = './rare-words.pdf';
+        const RARE_DICT_CACHE_KEY = 'prajna_rare_words_dict_v6';
+        let RARE_BOPOMOFO = {};
+        let rareDictLoadPromise = null;
+
+        function isCjkChar(ch) {
+            return /[\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF]/.test(ch);
+        }
+
+        function isBopoChar(ch) {
+            return /[\u3105-\u312F\u02CA\u02C7\u02CB\u02D9]/.test(ch);
+        }
+
+        function parseRareWordsEntriesFromText(rawText, dict) {
+            // 支援：字[注音]、字(注音)、字（注音）、字：注音、字 空格 注音
+            const pattern = /([\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF])\s*[\[\(（【:：]?\s*([\u3105-\u312F\u02CA\u02C7\u02CB\u02D9]{1,5})\s*[\]\)）】]?/g;
+            let m;
+            while ((m = pattern.exec(rawText)) !== null) {
+                const hanzi = m[1];
+                const bopo = m[2].trim();
+                if (hanzi && bopo && /[\u3105-\u312F]/.test(bopo)) {
+                    dict[hanzi] = bopo;
+                }
+            }
+        }
+
+        async function loadRareWordsDictionary() {
+            if (Object.keys(RARE_BOPOMOFO).length > 0) return RARE_BOPOMOFO;
+            if (rareDictLoadPromise) return rareDictLoadPromise;
+
+            rareDictLoadPromise = (async () => {
+                try {
+                    const cached = localStorage.getItem(RARE_DICT_CACHE_KEY);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+                            RARE_BOPOMOFO = parsed;
+                            return RARE_BOPOMOFO;
+                        }
+                    }
+                } catch (e) {}
+
+                const pdfjs = await ensurePdfJs();
+                const rareDoc = await pdfjs.getDocument({
+                    url: RARE_WORDS_FILE,
+                    disableWorker: true
+                }).promise;
+
+                const parsedDict = {};
+                for (let p = 1; p <= rareDoc.numPages; p++) {
+                    const page = await rareDoc.getPage(p);
+                    const viewport = page.getViewport({ scale: 1.0 });
+                    const textContent = await page.getTextContent();
+                    const items = (textContent.items || []).filter(it => (it.str || '').trim().length > 0);
+
+                    // 計算文字層正常繁體中文字數
+                    let validCjkCount = 0;
+                    const tokens = [];
+                    for (const it of items) {
+                        const s = it.str.trim();
+                        for (const c of Array.from(s)) {
+                            if (isCjkChar(c)) validCjkCount++;
+                        }
+                        const tx = pdfjs.Util.transform(viewport.transform, it.transform);
+                        tokens.push({ str: s, x: tx[4], y: tx[5] });
+                    }
+
+                    if (validCjkCount >= 5) {
+                        // 方法 A：依座標近距離配對（漢字與其旁注注音）
+                        const hanziList = [];
+                        const bopoList = [];
+                        for (const t of tokens) {
+                            const chars = Array.from(t.str);
+                            if (chars.length === 1 && isCjkChar(chars[0])) {
+                                hanziList.push({ ch: chars[0], x: t.x, y: t.y });
+                            } else if (/^[\u3105-\u312F\u02CA\u02C7\u02CB\u02D9]+$/.test(t.str)) {
+                                bopoList.push({ bopo: t.str, x: t.x, y: t.y });
+                            }
+                        }
+
+                        for (const h of hanziList) {
+                            let best = null;
+                            let bestDist = 42;
+                            for (const b of bopoList) {
+                                const dx = Math.abs(b.x - h.x);
+                                const dy = Math.abs(b.y - h.y);
+                                const dist = Math.hypot(dx, dy);
+                                if (dist < bestDist) {
+                                    bestDist = dist;
+                                    best = b;
+                                }
+                            }
+                            if (best) {
+                                parsedDict[h.ch] = best.bopo;
+                            }
+                        }
+
+                        // 方法 B：串接同行文字解析「字［注音］」格式
+                        tokens.sort((a, b) => Math.abs(a.y - b.y) < 10 ? a.x - b.x : a.y - b.y);
+                        const joined = tokens.map(t => t.str).join(' ');
+                        parseRareWordsEntriesFromText(joined, parsedDict);
+                    } else {
+                        // 若 rare-words.pdf 無正常文字層，改以高解析度辨識
+                        const ocrText = await renderPageAndOcr(page, { isRareDict: true });
+                        parseRareWordsEntriesFromText(ocrText, parsedDict);
+                    }
+                }
+
+                if (Object.keys(parsedDict).length > 0) {
+                    RARE_BOPOMOFO = parsedDict;
+                    try {
+                        localStorage.setItem(RARE_DICT_CACHE_KEY, JSON.stringify(parsedDict));
+                    } catch (e) {}
+                }
+                return RARE_BOPOMOFO;
+            })().finally(() => {
+                rareDictLoadPromise = null;
+            });
+
+            return rareDictLoadPromise;
+        }
+
+        // ==========================================
+        // 4. 狀態管理與文字快取（每次最多預讀 5 頁）
         // ==========================================
         const STORAGE_KEY = 'prajna_reader_state_v398_exact';
+        const TEXT_CACHE_KEY = 'prajna_vertical_text_cache_v6';
+        const PRELOAD_LIMIT = 5;
 
         let state = {
             vol: 398,
             page: 1,
-            zoomScale: 1.0,
+            fontSize: 21,
+            showBopomofo: true,
             goalPages: 5,
             todayDate: getTodayStr(),
             todayDonePages: 0,
@@ -295,7 +455,8 @@
         };
 
         let pdfDocCache = {};
-        let rareWordsRendered = false;
+        let pageTextCache = {};
+        let inFlightTasks = {};
 
         function getTodayStr() {
             const d = new Date();
@@ -317,17 +478,35 @@
                 if (!Array.isArray(state.completedKeys)) {
                     state.completedKeys = [];
                 }
-                state.zoomScale = Math.max(0.7, Math.min(2.2, parseFloat(state.zoomScale) || 1.0));
                 state.vol = Math.max(398, Math.min(478, parseInt(state.vol, 10) || 398));
                 const range = getFilePageRange(state.vol);
                 state.page = Math.max(range.minPage, Math.min(range.maxPage, parseInt(state.page, 10) || 1));
                 state.vol = inferVolFromFilePage(state.vol, state.page);
             } catch (e) {}
+
+            try {
+                const cacheRaw = localStorage.getItem(TEXT_CACHE_KEY);
+                if (cacheRaw) {
+                    pageTextCache = JSON.parse(cacheRaw) || {};
+                }
+            } catch (e) {
+                pageTextCache = {};
+            }
         }
 
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function saveTextCache() {
+            try {
+                const keys = Object.keys(pageTextCache);
+                if (keys.length > 80) {
+                    keys.slice(0, keys.length - 80).forEach(k => delete pageTextCache[k]);
+                }
+                localStorage.setItem(TEXT_CACHE_KEY, JSON.stringify(pageTextCache));
             } catch (e) {}
         }
 
@@ -351,7 +530,7 @@
         }
 
         // ==========================================
-        // 4. UI 同步與操作按鈕功能
+        // 5. UI 同步與操作按鈕功能
         // ==========================================
         function syncUIControls() {
             const inVol = document.getElementById('inVol');
@@ -360,6 +539,8 @@
             const goalPages = document.getElementById('goalPages');
             const totalDoneBadge = document.getElementById('totalDoneBadge');
             const pageIndicatorText = document.getElementById('pageIndicatorText');
+            const bopoBtn = document.getElementById('bopoBtn');
+            const textBody = document.getElementById('sutraTextBody');
 
             if (inVol) inVol.value = state.vol;
             if (inPage) inPage.value = state.page;
@@ -368,6 +549,18 @@
             if (totalDoneBadge) totalDoneBadge.textContent = state.completedKeys.length;
             if (pageIndicatorText) {
                 pageIndicatorText.textContent = `第 ${state.vol} 卷 ・ 電子檔第 ${state.page} 頁`;
+            }
+
+            if (textBody) {
+                textBody.style.fontSize = `${state.fontSize}px`;
+            }
+
+            if (state.showBopomofo) {
+                document.body.classList.remove('hide-bopo');
+                if (bopoBtn) bopoBtn.textContent = '內文注音：開';
+            } else {
+                document.body.classList.add('hide-bopo');
+                if (bopoBtn) bopoBtn.textContent = '內文注音：關';
             }
         }
 
@@ -402,11 +595,17 @@
             showToast(`已切換至第 ${state.vol} 卷 電子檔第 ${state.page} 頁`);
         }
 
-        function changeZoom(delta) {
-            state.zoomScale = Math.round(Math.max(0.7, Math.min(2.2, (state.zoomScale || 1.0) + delta)) * 100) / 100;
+        function changeFont(delta) {
+            state.fontSize = Math.max(15, Math.min(34, (state.fontSize || 21) + delta));
             saveState();
-            renderCurrentPage();
-            showToast(`顯示比例：${Math.round(state.zoomScale * 100)}%`);
+            syncUIControls();
+        }
+
+        function toggleBopomofoMode() {
+            state.showBopomofo = !state.showBopomofo;
+            saveState();
+            syncUIControls();
+            showToast(state.showBopomofo ? '已開啟內文罕見字注音' : '已隱藏內文注音');
         }
 
         function goPrevPage() {
@@ -471,23 +670,145 @@
         }
 
         // ==========================================
-        // 5. 高清渲染原版 PDF 頁面（100% 忠實還原字形、句號與原檔注音）
+        // 6. 將 PDF 經文轉為網頁純文字（文字層優先 ＋ 高清直排過濾旁注辨識備援）
         // ==========================================
-        let renderRequestId = 0;
+        function normalizePunctuationChar(ch) {
+            if (ch === '。' || ch === '．' || ch === '︒' || ch === '｡' || ch === '○') return '。';
+            if (ch === '、' || ch === '︑' || ch === '､') return '、';
+            if (ch === '，' || ch === '︐' || ch === ',') return '，';
+            if (ch === '；' || ch === '︔' || ch === ';') return '；';
+            if (ch === '：' || ch === '︓' || ch === ':') return '：';
+            if (ch === '！' || ch === '︕' || ch === '!') return '！';
+            if (ch === '？' || ch === '︖' || ch === '?') return '？';
+            return ch;
+        }
 
-        async function renderCurrentPage() {
-            const reqId = ++renderRequestId;
-            const loadingHint = document.getElementById('pdfLoadingHint');
-            const wrapper = document.getElementById('pdfCanvasWrapper');
-            const canvas = document.getElementById('sutraPdfCanvas');
+        function formatTextWithBopomofo(text) {
+            let html = '';
+            for (const ch of Array.from(text)) {
+                if (RARE_BOPOMOFO[ch]) {
+                    html += `<ruby class="rare-word">${escapeHtml(ch)}<rt>${escapeHtml(RARE_BOPOMOFO[ch])}</rt></ruby>`;
+                } else {
+                    html += escapeHtml(ch);
+                }
+            }
+            return html;
+        }
 
-            loadingHint.textContent = '經文頁面載入中...';
-            loadingHint.classList.remove('hidden');
-            wrapper.classList.add('hidden');
+        // 針對無正常 Unicode 文字層的頁面：渲染高清畫布 -> 按直排欄位由右至左逐欄辨識並過濾旁注小字
+        async function renderPageAndOcr(page, options = {}) {
+            const scale = 2.8;
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
 
-            try {
+            // 灰階與高對比二值化，消除背景噪點讓大字與句號更清晰
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                const bw = gray < 185 ? 0 : 255;
+                d[i] = d[i + 1] = d[i + 2] = bw;
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            const worker = await getOcrWorker();
+            if (options.isRareDict) {
+                const res = await worker.recognize(canvas);
+                return (res && res.data && res.data.text) ? res.data.text : '';
+            }
+
+            // 裁切中央經文正文區（排除上下頁眉頁腳與左右邊框線）
+            const cropX = Math.floor(canvas.width * 0.12);
+            const cropY = Math.floor(canvas.height * 0.06);
+            const cropW = Math.floor(canvas.width * 0.78);
+            const cropH = Math.floor(canvas.height * 0.87);
+
+            const bodyCanvas = document.createElement('canvas');
+            bodyCanvas.width = cropW;
+            bodyCanvas.height = cropH;
+            const bCtx = bodyCanvas.getContext('2d');
+            bCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+            const res = await worker.recognize(bodyCanvas);
+            const symbols = (res && res.data && res.data.symbols) ? res.data.symbols : [];
+
+            // 若有字元座標資訊，過濾掉字框過小的旁注小注音，並依直排由右至左、由上至下重組
+            if (symbols.length > 0) {
+                const validSyms = [];
+                const sizes = symbols.map(s => Math.max(s.bbox.x1 - s.bbox.x0, s.bbox.y1 - s.bbox.y0)).sort((a, b) => a - b);
+                const medianSize = sizes[Math.floor(sizes.length * 0.6)] || 24;
+                const minMainCharSize = medianSize * 0.52;
+
+                for (const s of symbols) {
+                    const rawCh = (s.text || '').trim();
+                    if (!rawCh) continue;
+                    const ch = normalizePunctuationChar(rawCh);
+                    if (isBopoChar(ch)) continue;
+                    if (!isCjkChar(ch) && !['。', '、', '，', '；', '：', '！', '？'].includes(ch)) continue;
+
+                    const w = s.bbox.x1 - s.bbox.x0;
+                    const h = s.bbox.y1 - s.bbox.y0;
+                    const cx = (s.bbox.x0 + s.bbox.x1) / 2;
+                    const cy = (s.bbox.y0 + s.bbox.y1) / 2;
+
+                    // 句號「。」允許較小，但漢字必須是大字（排除旁邊小注音誤認成的漢字）
+                    if (ch !== '。' && Math.max(w, h) < minMainCharSize) continue;
+                    validSyms.push({ ch, x: cx, y: cy, size: Math.max(w, h) });
+                }
+
+                validSyms.sort((a, b) => b.x - a.x);
+                const cols = [];
+                const colGap = cropW * 0.055;
+                for (const tok of validSyms) {
+                    let placed = false;
+                    for (const col of cols) {
+                        if (Math.abs(tok.x - col.avgX) <= colGap) {
+                            col.tokens.push(tok);
+                            col.avgX = (col.avgX * (col.tokens.length - 1) + tok.x) / col.tokens.length;
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) cols.push({ avgX: tok.x, tokens: [tok] });
+                }
+
+                cols.sort((a, b) => b.avgX - a.avgX);
+                const lines = cols.map(c => {
+                    c.tokens.sort((a, b) => a.y - b.y);
+                    return c.tokens.map(t => t.ch).join('');
+                }).filter(Boolean);
+
+                if (lines.length > 0) {
+                    return lines.join('');
+                }
+            }
+
+            // 保底純文字清理
+            const rawText = (res && res.data && res.data.text) ? res.data.text : '';
+            return Array.from(rawText)
+                .map(normalizePunctuationChar)
+                .filter(ch => isCjkChar(ch) || ['。', '、', '，', '；', '：', '！', '？'].includes(ch))
+                .join('');
+        }
+
+        async function extractSinglePageData(vol, volPage) {
+            const cacheKey = `${vol}_${volPage}`;
+            if (pageTextCache[cacheKey]) {
+                return pageTextCache[cacheKey];
+            }
+            if (inFlightTasks[cacheKey]) {
+                return inFlightTasks[cacheKey];
+            }
+
+            inFlightTasks[cacheKey] = (async () => {
                 const pdfjs = await ensurePdfJs();
-                const src = resolvePdfSource(state.vol, state.page);
+                const src = resolvePdfSource(vol, volPage);
 
                 if (!pdfDocCache[src.key]) {
                     pdfDocCache[src.key] = await pdfjs.getDocument({
@@ -506,38 +827,188 @@
                         book.pagesPerVol = Math.max(1, Math.floor((doc.numPages - book.startPdfPage + 1) / volCount));
                     }
                 }
-
                 const safePdfPage = Math.min(Math.max(1, src.pdfPage), doc.numPages);
                 const page = await doc.getPage(safePdfPage);
+                const viewport = page.getViewport({ scale: 1.0 });
+                const pageW = viewport.width;
+                const pageH = viewport.height;
+
+                const textContent = await page.getTextContent();
+                const items = (textContent.items || []).filter(it => (it.str || '').trim().length > 0);
+
+                // 檢查文字層是否包含正常繁體中文字元（排除無 Unicode 映射的自訂編碼字型）
+                let normalCjkCount = 0;
+                for (const it of items) {
+                    for (const c of Array.from(it.str)) {
+                        if (isCjkChar(c)) normalCjkCount++;
+                    }
+                }
+
+                let headerTag = '';
+                let fullPageText = '';
+
+                if (normalCjkCount >= 10) {
+                    // 正常文字層模式：依直排座標由右至左、由上至下重組並保留句號
+                    const charTokens = [];
+                    for (const item of items) {
+                        const tx = pdfjs.Util.transform(viewport.transform, item.transform);
+                        const baseX = tx[4];
+                        const baseY = tx[5];
+                        const itemW = Math.abs(item.width || 16);
+                        const itemH = Math.abs(item.height || Math.hypot(tx[2], tx[3]) || 16);
+
+                        if (baseX < pageW * 0.08 || baseY > pageH * 0.95 || baseY < pageH * 0.03) {
+                            continue;
+                        }
+
+                        const rawStr = item.str.trim();
+                        if (/^\d+$/.test(rawStr)) continue;
+
+                        const chars = Array.from(rawStr);
+                        const isVerticalSpan = itemH > itemW * 1.3 && chars.length > 1;
+                        chars.forEach((rawCh, idx) => {
+                            if (isBopoChar(rawCh)) return;
+                            const ch = normalizePunctuationChar(rawCh);
+                            if (ch === '.' && chars.every(c => /[\d.\-]/.test(c))) return;
+                            if (/[\s|｜丨\[\]【】()（）<>《》「」『』\-_\d]/.test(ch)) return;
+                            if (!isCjkChar(ch) && !['。', '、', '，', '；', '：', '！', '？'].includes(ch)) return;
+
+                            charTokens.push({
+                                ch,
+                                x: isVerticalSpan ? baseX : baseX + (idx * (itemW / Math.max(1, chars.length))),
+                                y: isVerticalSpan ? baseY + (idx * (itemH / chars.length)) : baseY
+                            });
+                        });
+                    }
+
+                    charTokens.sort((a, b) => b.x - a.x);
+                    const columns = [];
+                    const colThreshold = pageW * 0.045;
+
+                    for (const tok of charTokens) {
+                        let placed = false;
+                        for (const col of columns) {
+                            if (Math.abs(tok.x - col.avgX) <= colThreshold) {
+                                col.tokens.push(tok);
+                                col.avgX = (col.avgX * (col.tokens.length - 1) + tok.x) / col.tokens.length;
+                                placed = true;
+                                break;
+                            }
+                        }
+                        if (!placed) {
+                            columns.push({ avgX: tok.x, tokens: [tok] });
+                        }
+                    }
+
+                    columns.sort((a, b) => b.avgX - a.avgX);
+                    const rawLines = columns.map(col => {
+                        col.tokens.sort((a, b) => a.y - b.y);
+                        return col.tokens.map(t => t.ch).join('');
+                    }).filter(Boolean);
+
+                    const bodyLines = [];
+                    for (const line of rawLines) {
+                        if (!headerTag && line.length <= 28 && /(大般若波羅蜜多經|初分|第二分|第三分|品第)/.test(line)) {
+                            headerTag = line;
+                        } else if (!/^唐三藏法師玄奘奉/.test(line)) {
+                            bodyLines.push(line);
+                        }
+                    }
+                    fullPageText = bodyLines.join('');
+                } else {
+                    // 無正常文字層模式：透過高清字框過濾旁注直排辨識轉為網頁純文字
+                    fullPageText = await renderPageAndOcr(page, { isRareDict: false });
+                }
+
+                const result = { headerTag, fullPageText };
+                if (fullPageText.length > 0) {
+                    pageTextCache[cacheKey] = result;
+                    saveTextCache();
+                }
+                return result;
+            })().finally(() => {
+                delete inFlightTasks[cacheKey];
+            });
+
+            return inFlightTasks[cacheKey];
+        }
+
+        function schedulePreloadNextPages(startVol, startPage) {
+            let v = startVol;
+            let p = startPage;
+            const targets = [];
+
+            for (let i = 1; i < PRELOAD_LIMIT; i++) {
+                const range = getFilePageRange(v);
+                if (p < range.maxPage) {
+                    p += 1;
+                    v = inferVolFromFilePage(v, p);
+                } else if (v < 478) {
+                    if (v < 400) {
+                        v += 1;
+                    } else {
+                        const curBook = getBundleBookByVol(v);
+                        v = curBook ? Math.min(478, curBook.endVol + 1) : 401;
+                    }
+                    p = 1;
+                    v = inferVolFromFilePage(v, p);
+                } else {
+                    break;
+                }
+                targets.push({ vol: v, page: p });
+            }
+
+            (async () => {
+                for (const t of targets) {
+                    try {
+                        await extractSinglePageData(t.vol, t.page);
+                    } catch (e) {
+                        break;
+                    }
+                }
+            })();
+        }
+
+        // ==========================================
+        // 7. 渲染網頁版純文字經文 ＋ 套用 rare-words.pdf 罕見字注音
+        // ==========================================
+        let renderRequestId = 0;
+
+        async function renderCurrentPage() {
+            const reqId = ++renderRequestId;
+            const loadingHint = document.getElementById('pdfLoadingHint');
+            const textBody = document.getElementById('sutraTextBody');
+
+            loadingHint.textContent = '經文與罕見字注音載入中...';
+            loadingHint.classList.remove('hidden');
+            textBody.classList.add('hidden');
+
+            try {
+                const [, data] = await Promise.all([
+                    loadRareWordsDictionary().catch(() => ({})),
+                    extractSinglePageData(state.vol, state.page)
+                ]);
                 if (reqId !== renderRequestId) return;
 
-                // 依據閱讀區容器寬度自動計算最適合螢幕的顯示寬度，並乘以高解析度倍率 (DPR)
-                const baseViewport = page.getViewport({ scale: 1.0 });
-                const containerWidth = Math.max(300, (wrapper.parentElement.clientWidth || 720) - 24);
-                const fitScale = (containerWidth / baseViewport.width) * (state.zoomScale || 1.0);
-                const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+                if (!data || !data.fullPageText) {
+                    renderLoadError('本頁無法擷取到經文文字，請確認 PDF 檔案內容是否正常。');
+                    return;
+                }
 
-                const renderViewport = page.getViewport({ scale: fitScale * dpr });
-                const cssWidth = Math.floor(baseViewport.width * fitScale);
-                const cssHeight = Math.floor(baseViewport.height * fitScale);
-
-                canvas.width = Math.floor(renderViewport.width);
-                canvas.height = Math.floor(renderViewport.height);
-                canvas.style.width = `${cssWidth}px`;
-                canvas.style.height = `${cssHeight}px`;
-
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#fffdf8';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                await page.render({
-                    canvasContext: ctx,
-                    viewport: renderViewport
-                }).promise;
-
-                if (reqId !== renderRequestId) return;
                 loadingHint.classList.add('hidden');
-                wrapper.classList.remove('hidden');
+                textBody.classList.remove('hidden');
+
+                const rareCount = Object.keys(RARE_BOPOMOFO).length;
+                const tagText = data.headerTag || `第 ${state.vol} 卷・電子檔第 ${state.page} 頁`;
+                textBody.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-black text-[#9a6700] tracking-normal pb-1 border-b border-[#f1ead7]">
+                        <span>〔${formatTextWithBopomofo(tagText)}〕</span>
+                        <span class="text-[11px] font-bold text-[#b45309] bg-[#fff3bf] px-2 py-0.5 rounded-full shrink-0">罕見字庫：${rareCount} 字</span>
+                    </div>
+                    <div class="text-justify leading-[2.25] tracking-[0.06em]">${formatTextWithBopomofo(data.fullPageText)}</div>
+                `;
+
+                schedulePreloadNextPages(state.vol, state.page);
             } catch (err) {
                 if (reqId !== renderRequestId) return;
                 const src = resolvePdfSource(state.vol, state.page);
@@ -547,9 +1018,9 @@
 
         function renderLoadError(reason) {
             const loadingHint = document.getElementById('pdfLoadingHint');
-            const wrapper = document.getElementById('pdfCanvasWrapper');
+            const textBody = document.getElementById('sutraTextBody');
 
-            wrapper.classList.add('hidden');
+            textBody.classList.add('hidden');
             loadingHint.classList.remove('hidden');
             loadingHint.innerHTML = `
                 <div class="py-6 space-y-3">
@@ -562,73 +1033,11 @@
             `;
         }
 
-        // ==========================================
-        // 6. 罕見字音釋（rare-words.pdf 原版高清彈窗檢視）
-        // ==========================================
-        async function toggleRareModal() {
-            const modal = document.getElementById('rareWordsModal');
-            if (!modal) return;
-            const isHidden = modal.classList.contains('hidden');
-            if (!isHidden) {
-                modal.classList.add('hidden');
-                return;
-            }
-            modal.classList.remove('hidden');
-            if (rareWordsRendered) return;
-
-            const scrollBody = document.getElementById('rareWordsScrollBody');
-            const loadingEl = document.getElementById('rareWordsLoading');
-
-            try {
-                const pdfjs = await ensurePdfJs();
-                const rareDoc = await pdfjs.getDocument({
-                    url: './rare-words.pdf',
-                    disableWorker: true
-                }).promise;
-
-                if (loadingEl) loadingEl.remove();
-                const targetWidth = Math.max(280, (scrollBody.clientWidth || 580) - 24);
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-                for (let p = 1; p <= rareDoc.numPages; p++) {
-                    const page = await rareDoc.getPage(p);
-                    const baseVp = page.getViewport({ scale: 1.0 });
-                    const scale = targetWidth / baseVp.width;
-                    const renderVp = page.getViewport({ scale: scale * dpr });
-
-                    const pageCanvas = document.createElement('canvas');
-                    pageCanvas.className = 'w-full rounded-xl border border-[#e5dec9] bg-white shadow-xs';
-                    pageCanvas.width = Math.floor(renderVp.width);
-                    pageCanvas.height = Math.floor(renderVp.height);
-                    pageCanvas.style.width = `${Math.floor(baseVp.width * scale)}px`;
-                    pageCanvas.style.height = `${Math.floor(baseVp.height * scale)}px`;
-
-                    const ctx = pageCanvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-                    await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
-
-                    scrollBody.appendChild(pageCanvas);
-                }
-                rareWordsRendered = true;
-            } catch (err) {
-                if (loadingEl) {
-                    loadingEl.textContent = `無法載入 rare-words.pdf：${err && err.message ? err.message : '連線失敗'}`;
-                }
-            }
-        }
-
         document.getElementById('inVol').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') applyJump();
         });
         document.getElementById('inPage').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') applyJump();
-        });
-
-        let resizeTimer = null;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => renderCurrentPage(), 250);
         });
 
         window.addEventListener('DOMContentLoaded', () => {
