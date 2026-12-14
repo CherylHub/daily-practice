@@ -110,9 +110,9 @@
 
         <!-- 經文閱讀器（一頁對一頁完整呈現該頁原本字數 ＋ 精準罕見字注音） -->
         <section class="sketch-card overflow-hidden bg-[#fffdf8]">
-            <!-- 載入狀態提示（隱藏所有系統檔名與技術訊息） -->
+            <!-- 載入狀態提示 -->
             <div id="pdfLoadingHint" class="p-8 text-center text-sm font-bold text-[#747d8c]">
-                經文載入中...
+                經文與罕見字音釋載入中...
             </div>
 
             <!-- 轉出的純文字經文排版區 -->
@@ -266,80 +266,130 @@
         }
 
         // ==========================================
-        // 3. 精選罕見字內文注音對照表（僅收錄生僻字與各卷末「音釋」難字，排除常見字）
+        // 3. 罕見字注音對照表（完全由 ./rare-words.pdf 動態解析，不混入預設字表）
         // ==========================================
-        const RARE_BOPOMOFO = {
-            // 卷398～400 音釋與罕見字
-            '欻': 'ㄔㄨㄚ', '赧': 'ㄋㄢˇ', '頗': 'ㄆㄛ', '胝': 'ㄓ',
-            '亘': 'ㄍㄥˋ', '箜': 'ㄎㄨㄥ', '篌': 'ㄏㄡˊ', '苾': 'ㄅㄧˋ',
-            '芻': 'ㄔㄨˊ', '踰': 'ㄩˊ', '繕': 'ㄕㄢˋ', '堞': 'ㄉㄧㄝˊ',
-            '雉': 'ㄓˋ', '塹': 'ㄑㄧㄢˋ', '垣': 'ㄩㄢˊ', '楯': 'ㄕㄨㄣˇ',
-            '鐸': 'ㄉㄨㄛˊ', '綴': 'ㄓㄨㄟˋ', '氎': 'ㄉㄧㄝˊ', '茵': 'ㄧㄣ',
-            '褥': 'ㄖㄨˋ', '綺': 'ㄑㄧˇ', '幔': 'ㄇㄢˋ', '帷': 'ㄨㄟˊ',
-            '鳧': 'ㄈㄨˊ', '鴈': 'ㄧㄢˋ', '鵜': 'ㄊㄧˊ', '鶘': 'ㄏㄨˊ',
-            '髀': 'ㄅㄧˋ', '髓': 'ㄙㄨㄟˇ', '鬻': 'ㄩˋ', '匱': 'ㄎㄨㄟˋ',
-            '惆': 'ㄔㄡˊ', '悵': 'ㄔㄤˋ', '佇': 'ㄓㄨˋ', '嗥': 'ㄏㄠˊ',
-            '臾': 'ㄩˊ', '頃': 'ㄑㄧㄥˇ', '抉': 'ㄐㄩㄝˊ', '罥': 'ㄐㄩㄢˋ',
-            '罝': 'ㄐㄩ', '罟': 'ㄍㄨˇ', '瘴': 'ㄓㄤˋ', '癘': 'ㄌㄧˋ',
-            '螫': 'ㄕˋ', '蝮': 'ㄈㄨˋ', '蠍': 'ㄒㄧㄝ', '豺': 'ㄔㄞˊ',
-            '羆': 'ㄆㄧˊ', '饉': 'ㄐㄧㄣˇ', '惛': 'ㄏㄨㄣ', '誹': 'ㄈㄟˇ',
-            '謗': 'ㄅㄤˋ', '妬': 'ㄉㄨˋ', '憎': 'ㄗㄥ', '詈': 'ㄌㄧˋ',
-            '撻': 'ㄊㄚˋ', '枷': 'ㄐㄧㄚ', '縛': 'ㄈㄨˊ', '憍': 'ㄐㄧㄠ',
-            '慳': 'ㄑㄧㄢ', '吝': 'ㄌㄧㄣˋ', '惶': 'ㄏㄨㄤˊ', '遽': 'ㄐㄩˋ',
-            '諮': 'ㄗ', '稟': 'ㄅㄧㄥˇ', '闡': 'ㄔㄢˇ', '敷': 'ㄈㄨ',
-            '偈': 'ㄐㄧˋ', '諷': 'ㄈㄥˋ', '旃': 'ㄓㄢ', '檀': 'ㄊㄢˊ',
-            '硨': 'ㄔㄜ', '磲': 'ㄑㄩˊ', '瑪': 'ㄇㄚˇ', '瑙': 'ㄋㄠˇ',
-            '瓈': 'ㄌㄧˊ', '琥': 'ㄏㄨˇ', '珀': 'ㄆㄛˋ', '幢': 'ㄔㄨㄤˊ',
-            '幡': 'ㄈㄢ', '瓔': 'ㄧㄥ', '珞': 'ㄌㄨㄛˋ', '髻': 'ㄐㄧˋ',
-            '醯': 'ㄒㄧ', '吒': 'ㄓㄚˋ', '跋': 'ㄅㄚˊ', '羯': 'ㄐㄧㄝˊ',
-            '刹': 'ㄔㄚˋ', '耨': 'ㄋㄡˋ', '藐': 'ㄇㄧㄠˇ', '毗': 'ㄆㄧˊ',
-            // 卷401～478 音釋常見生僻字
-            '嚬': 'ㄆㄧㄣˊ', '蹙': 'ㄘㄨˋ', '踧': 'ㄘㄨˋ', '踖': 'ㄐㄧˊ',
-            '憒': 'ㄎㄨㄟˋ', '鬧': 'ㄋㄠˋ', '瞢': 'ㄇㄥˊ', '愦': 'ㄎㄨㄟˋ',
-            '悷': 'ㄌㄧˋ', '懣': 'ㄇㄣˋ', '燋': 'ㄐㄧㄠ', '燎': 'ㄌㄧㄠˊ',
-            '礱': 'ㄌㄨㄥˊ', '磑': 'ㄨㄟˋ', '淬': 'ㄘㄨㄟˋ', '礪': 'ㄌㄧˋ',
-            '斲': 'ㄓㄨㄛˊ', '鑿': 'ㄗㄠˊ', '輞': 'ㄨㄤˇ', '輻': 'ㄈㄨˊ',
-            '轂': 'ㄍㄨˇ', '軏': 'ㄩㄝˋ', '輗': 'ㄋㄧˊ', '鞹': 'ㄎㄨㄛˋ',
-            '鞞': 'ㄅㄧㄥˇ', '柁': 'ㄉㄨㄛˋ', '櫂': 'ㄓㄠˋ', '檣': 'ㄑㄧㄤˊ',
-            '枻': 'ㄧˋ', '黿': 'ㄩㄢˊ', '鼉': 'ㄊㄨㄛˊ', '蛟': 'ㄐㄧㄠ',
-            '虯': 'ㄑㄧㄡˊ', '螟': 'ㄇㄧㄥˊ', '蛉': 'ㄌㄧㄥˊ', '蠛': 'ㄇㄧㄝˋ',
-            '蠓': 'ㄇㄥˇ', '虻': 'ㄇㄥˊ', '蝱': 'ㄇㄥˊ', '螘': 'ㄧˇ',
-            '蜎': 'ㄩㄢ', '蠕': 'ㄖㄨˊ', '翺': 'ㄠˊ', '翔': 'ㄒㄧㄤˊ',
-            '翳': 'ㄧˋ', '障': 'ㄓㄤˋ', '瞖': 'ㄧˋ', '膜': 'ㄇㄛˊ',
-            '瘥': 'ㄔㄞˋ', '癒': 'ㄩˋ', '癰': 'ㄩㄥ', '疽': 'ㄐㄩ',
-            '疥': 'ㄐㄧㄝˋ', '癩': 'ㄌㄞˋ', '羸': 'ㄌㄟˊ', '瘦': 'ㄕㄡˋ',
-            '躄': 'ㄅㄧˋ', '跛': 'ㄅㄛˇ', '瘖': 'ㄧㄣ', '瘂': 'ㄧㄚˇ',
-            '聾': 'ㄌㄨㄥˊ', '聵': 'ㄎㄨㄟˋ', '顙': 'ㄙㄤˇ', '頷': 'ㄏㄢˋ',
-            '頤': 'ㄧˊ', '頰': 'ㄐㄧㄚˊ', '顴': 'ㄑㄩㄢˊ', '顱': 'ㄌㄨˊ',
-            '髑': 'ㄉㄨˊ', '髏': 'ㄌㄡˊ', '骸': 'ㄏㄞˊ', '骼': 'ㄍㄜˊ',
-            '膂': 'ㄌㄩˇ', '肋': 'ㄌㄜˋ', '腑': 'ㄈㄨˇ', '臟': 'ㄗㄤˋ',
-            '膿': 'ㄋㄨㄥˊ', '涕': 'ㄊㄧˋ', '唾': 'ㄊㄨㄛˋ', '涎': 'ㄒㄧㄢˊ',
-            '糞': 'ㄈㄣˋ', '穢': 'ㄏㄨㄟˋ', '瀦': 'ㄓㄨ', '滓': 'ㄗˇ',
-            '濘': 'ㄋㄧㄥˋ', '淤': 'ㄩ', '瀆': 'ㄉㄨˊ', '溝': 'ㄍㄡ',
-            '壑': 'ㄏㄨㄛˋ', '澗': 'ㄐㄧㄢˋ', '巖': 'ㄧㄢˊ', '岫': 'ㄒㄧㄡˋ',
-            '巒': 'ㄌㄨㄢˊ', '嶂': 'ㄓㄤˋ', '崖': 'ㄧㄞˊ', '嶮': 'ㄒㄧㄢˇ',
-            '崎': 'ㄑㄧˊ', '嶇': 'ㄑㄩ', '嶔': 'ㄑㄧㄣ', '崟': 'ㄧㄣˊ',
-            '叢': 'ㄘㄨㄥˊ', '藪': 'ㄙㄡˇ', '棘': 'ㄐㄧˊ', '藜': 'ㄌㄧˊ',
-            '蒺': 'ㄐㄧˊ', '蔾': 'ㄌㄧˊ', '葛': 'ㄍㄜˊ', '藟': 'ㄌㄟˇ',
-            '蔓': 'ㄇㄢˋ', '莚': 'ㄧㄢˊ', '芟': 'ㄕㄢ', '刈': 'ㄧˋ',
-            '耘': 'ㄩㄣˊ', '耔': 'ㄗˇ', '稼': 'ㄐㄧㄚˋ', '穡': 'ㄙㄜˋ',
-            '稊': 'ㄊㄧˊ', '稗': 'ㄅㄞˋ', '糠': 'ㄎㄤ', '粃': 'ㄅㄧˇ',
-            '糗': 'ㄑㄧㄡˇ', '餱': 'ㄏㄡˊ', '饍': 'ㄕㄢˋ', '饌': 'ㄓㄨㄢˋ',
-            '醍': 'ㄊㄧˊ', '醐': 'ㄏㄨˊ', '酥': 'ㄙㄨ', '酪': 'ㄌㄠˋ',
-            '漿': 'ㄐㄧㄤ', '醴': 'ㄌㄧˇ', '醇': 'ㄔㄨㄣˊ', '醨': 'ㄌㄧˊ',
-            '甕': 'ㄨㄥˋ', '甖': 'ㄧㄥ', '瓴': 'ㄌㄧㄥˊ', '甓': 'ㄆㄧˋ',
-            '硿': 'ㄎㄨㄥ', '礧': 'ㄌㄟˋ', '磧': 'ㄑㄧˋ', '礫': 'ㄌㄧˋ',
-            '鈇': 'ㄈㄨ', '鉞': 'ㄩㄝˋ', '戈': 'ㄍㄜ', '矛': 'ㄇㄠˊ',
-            '戟': 'ㄐㄧˇ', '楯': 'ㄕㄨㄣˇ', '鎧': 'ㄎㄞˇ', '冑': 'ㄓㄡˋ',
-            '鏃': 'ㄗㄨˊ', '镝': 'ㄉㄧˊ', '鏑': 'ㄉㄧˊ', '弩': 'ㄋㄨˇ',
-            '彀': 'ㄍㄡˋ', '矰': 'ㄗㄥ', '繳': 'ㄓㄨㄛˊ', '弋': 'ㄧˋ'
-        };
+        let ACTIVE_RARE_BOPOMOFO = {};
+        const RARE_WORDS_CACHE_KEY = 'prajna_rare_words_pdf_dict_v2_strict';
+        let rareWordsReadyPromise = null;
+
+        /**
+         * 讀取並解析 GitHub 上的 ./rare-words.pdf
+         * 支援多種常見編排格式：
+         * 1. 文字字串內「漢字 + 標點/括號 + 注音」（如：欻[ㄔㄨㄚ]、欻（ㄔㄨㄚ）、欻：ㄔㄨㄚ、欻 ㄔㄨㄚ）
+         * 2. 座標分離排版：漢字與注音符號位於同一列（Y相近）或同一欄（X相近，如上方或右側標注）
+         */
+        async function loadRareWordsDictionary() {
+            if (rareWordsReadyPromise) return rareWordsReadyPromise;
+
+            rareWordsReadyPromise = (async () => {
+                // 先讀取純粹來自 rare-words.pdf 的快取
+                try {
+                    const cached = localStorage.getItem(RARE_WORDS_CACHE_KEY);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        if (parsed && typeof parsed === 'object') {
+                            ACTIVE_RARE_BOPOMOFO = { ...parsed };
+                        }
+                    }
+                } catch (e) {}
+
+                try {
+                    const pdfjs = await ensurePdfJs();
+                    const rareDoc = await pdfjs.getDocument({
+                        url: './rare-words.pdf',
+                        disableWorker: true,
+                        disableAutoFetch: false
+                    }).promise;
+
+                    const extractedMap = {};
+                    // 匹配「單一中文字（含擴展區漢字）」與緊隨其後的「注音符號＋聲調（ˊˇˋ˙）」
+                    const inlinePattern = /([\u4e00-\u9fff\u3400-\u4dbf])\s*[\[\(（【:：\-\s]*([ㄅ-ㄩˊˇˋ˙]+)\s*[\]\)）】]*/g;
+                    // 純注音片段判斷
+                    const pureBopoRegex = /^[ㄅ-ㄩˊˇˋ˙]+$/;
+                    // 純單一漢字判斷
+                    const singleHanziRegex = /^[\u4e00-\u9fff\u3400-\u4dbf]$/;
+
+                    for (let p = 1; p <= rareDoc.numPages; p++) {
+                        const page = await rareDoc.getPage(p);
+                        const viewport = page.getViewport({ scale: 1.0 });
+                        const textContent = await page.getTextContent();
+                        const items = textContent.items || [];
+
+                        // 方法 A：直接從連續文字串中正規表達式擷取（涵蓋同一 text item 內含有「字+注音」的情況）
+                        const fullStr = items.map(it => it.str || '').join(' ');
+                        let match;
+                        inlinePattern.lastIndex = 0;
+                        while ((match = inlinePattern.exec(fullStr)) !== null) {
+                            const ch = match[1];
+                            const bopo = match[2].trim();
+                            if (ch && bopo && /[ㄅ-ㄩ]/.test(bopo)) {
+                                extractedMap[ch] = bopo;
+                            }
+                        }
+
+                        // 方法 B：針對 PDF 中「漢字」與「注音」被拆成不同座標區塊（例如直排旁注或表格欄位）的情況
+                        const hanziNodes = [];
+                        const bopoNodes = [];
+
+                        for (const it of items) {
+                            const str = (it.str || '').trim().replace(/[\[\]\(\)（）【】:：]/g, '');
+                            if (!str) continue;
+                            const tx = pdfjs.Util.transform(viewport.transform, it.transform);
+                            const x = tx[4];
+                            const y = tx[5];
+
+                            if (singleHanziRegex.test(str)) {
+                                hanziNodes.push({ ch: str, x, y });
+                            } else if (pureBopoRegex.test(str) && /[ㄅ-ㄩ]/.test(str)) {
+                                bopoNodes.push({ bopo: str, x, y });
+                            }
+                        }
+
+                        // 為每個獨立注音區塊尋找距離最近且符合閱讀方向（右側、上方或同列左側）的單一漢字
+                        for (const bNode of bopoNodes) {
+                            let bestHanzi = null;
+                            let minDist = Infinity;
+
+                            for (const hNode of hanziNodes) {
+                                const dx = bNode.x - hNode.x;
+                                const dy = bNode.y - hNode.y;
+                                const dist = Math.hypot(dx, dy);
+
+                                // 合理鄰近範圍（75pt 以內）：注音通常在字的正上方、正右側或同列緊鄰
+                                if (dist < 75 && (Math.abs(dy) < 20 || Math.abs(dx) < 20)) {
+                                    if (dist < minDist) {
+                                        minDist = dist;
+                                        bestHanzi = hNode.ch;
+                                    }
+                                }
+                            }
+
+                            if (bestHanzi && !extractedMap[bestHanzi]) {
+                                extractedMap[bestHanzi] = bNode.bopo;
+                            }
+                        }
+                    }
+
+                    // 嚴格只使用從 rare-words.pdf 解析出的罕見字表
+                    ACTIVE_RARE_BOPOMOFO = extractedMap;
+                    try {
+                        localStorage.setItem(RARE_WORDS_CACHE_KEY, JSON.stringify(extractedMap));
+                    } catch (e) {}
+                } catch (err) {
+                    console.warn('讀取 rare-words.pdf 失敗：', err);
+                }
+
+                return ACTIVE_RARE_BOPOMOFO;
+            })();
+
+            return rareWordsReadyPromise;
+        }
 
         // ==========================================
         // 4. 狀態管理與快取（每次最多預讀 5 頁）
         // ==========================================
         const STORAGE_KEY = 'prajna_reader_state_v398_exact';
-        const TEXT_CACHE_KEY = 'prajna_vertical_text_cache_v4';
+        const TEXT_CACHE_KEY = 'prajna_vertical_text_cache_v6_real_only';
         const PRELOAD_LIMIT = 5;
 
         let state = {
@@ -561,7 +611,7 @@
         }
 
         // ==========================================
-        // 6. 單頁文字抽取（PDF 文字層由右至左、由上至下直排座標精準重組）
+        // 6. 單頁文字抽取（PDF 文字層由右至左、由上至下直排座標精準重組，完整保留句號）
         // ==========================================
         function escapeHtml(str) {
             return String(str)
@@ -574,8 +624,8 @@
         function formatTextWithBopomofo(text) {
             let html = '';
             for (const ch of Array.from(text)) {
-                if (RARE_BOPOMOFO[ch]) {
-                    html += `<ruby class="rare-word">${escapeHtml(ch)}<rt>${escapeHtml(RARE_BOPOMOFO[ch])}</rt></ruby>`;
+                if (ACTIVE_RARE_BOPOMOFO[ch]) {
+                    html += `<ruby class="rare-word">${escapeHtml(ch)}<rt>${escapeHtml(ACTIVE_RARE_BOPOMOFO[ch])}</rt></ruby>`;
                 } else {
                     html += escapeHtml(ch);
                 }
@@ -636,11 +686,22 @@
                         continue;
                     }
 
-                    const chars = Array.from(item.str.trim());
+                    const rawStr = item.str.trim();
+                    // 若整段為純數字頁碼（如 "1.", "2"），直接略過
+                    if (/^\d+\.?$/.test(rawStr)) continue;
+
+                    const chars = Array.from(rawStr);
                     const isVerticalSpan = itemH > itemW * 1.3 && chars.length > 1;
-                    chars.forEach((ch, idx) => {
-                        // 保留原經書句讀標點（。、，；：！？），僅過濾版框線與頁碼雜訊
-                        if (/[\s|｜丨\[\]【】()（）<>《》「」『』\.\,\-\_\d]/.test(ch)) return;
+                    chars.forEach((rawCh, idx) => {
+                        // 將 PDF 中可能出現的各式句號變體統一轉換為標準全形句號「。」
+                        let ch = rawCh;
+                        if (ch === '.' || ch === '．' || ch === '︒' || ch === '○' || ch === '・') {
+                            ch = '。';
+                        }
+
+                        // 保留經文句讀標點（。、，；：！？），僅過濾版框線、數字、空白與純注音符號雜訊
+                        if (/[\s|｜丨\[\]【】()（）<>《》「」『』\,\-\_\dㄅ-ㄩˊˇˋ˙]/.test(ch)) return;
+
                         charTokens.push({
                             ch,
                             x: isVerticalSpan ? baseX : baseX + (idx * (itemW / Math.max(1, chars.length))),
@@ -737,7 +798,7 @@
         }
 
         // ==========================================
-        // 7. 渲染當前頁經文（含離線預覽備援）
+        // 7. 渲染當前頁經文（100% 真實 PDF 內容，絕不使用任何假經文替換）
         // ==========================================
         let renderRequestId = 0;
 
@@ -746,16 +807,20 @@
             const loadingHint = document.getElementById('pdfLoadingHint');
             const textBody = document.getElementById('sutraTextBody');
 
-            loadingHint.textContent = '經文載入中...';
+            loadingHint.innerHTML = '經文載入中...';
             loadingHint.classList.remove('hidden');
             textBody.classList.add('hidden');
 
             try {
-                const data = await extractSinglePageData(state.vol, state.page);
+                // 同時載入 rare-words.pdf 字典與該頁經文內容
+                const [, data] = await Promise.all([
+                    loadRareWordsDictionary(),
+                    extractSinglePageData(state.vol, state.page)
+                ]);
                 if (reqId !== renderRequestId) return;
 
                 if (!data || !data.fullPageText) {
-                    renderOfflinePreview(loadingHint, textBody);
+                    renderLoadError('本頁無法擷取到文字內容（可能為空白頁、圖片掃描頁，或尚未連線至 PDF 檔案）。');
                     return;
                 }
 
@@ -771,30 +836,26 @@
                 schedulePreloadNextPages(state.vol, state.page);
             } catch (err) {
                 if (reqId !== renderRequestId) return;
-                renderOfflinePreview(loadingHint, textBody);
+                const src = resolvePdfSource(state.vol, state.page);
+                renderLoadError(`無法讀取經文檔案（${src.file} 第 ${src.pdfPage} 頁）：${err && err.message ? err.message : '連線失敗'}`);
             }
         }
 
-        function renderOfflinePreview(loadingHint, textBody) {
-            loadingHint.classList.add('hidden');
-            textBody.classList.remove('hidden');
+        function renderLoadError(reason) {
+            const loadingHint = document.getElementById('pdfLoadingHint');
+            const textBody = document.getElementById('sutraTextBody');
 
-            const samplePages = [
-                `爾時具壽善現復白佛言。世尊。云何教授教誡初業菩薩。令其信解諸法自性畢竟皆空。佛告善現。豈一切法先有後無。然一切法非有非無。無自性無他性。先既非有後亦非無。自性常空無所怖畏。應當如是教授教誡初業菩薩。令其信解諸法自性畢竟皆空。復次善現。若菩薩摩訶薩欲求般若波羅蜜多。應如常啼菩薩摩訶薩求。是菩薩摩訶薩今在大雲雷音`,
-                `佛所修行梵行。具壽善現白佛言。世尊。常啼菩薩摩訶薩云何求般若波羅蜜多。佛告善現。常啼菩薩摩訶薩本求般若波羅蜜多時。不惜身命不顧珍財不徇名譽不希恭敬。而求般若波羅蜜多。彼常樂居阿練若處。欻然聞有空中聲曰。咄善男子。汝可東行。決定得聞甚深般若波羅蜜多。汝當行時。莫辭疲倦。莫念睡眠。莫思飲食。不想晝夜。莫怖寒熱。於內外法心莫散亂。`,
-                `處。勿動眼界。勿動耳鼻舌身意界。勿動色界。勿動聲香味觸法界。勿動眼識界。勿動耳鼻舌身意識界。勿動眼觸。勿動耳鼻舌身意觸。勿動眼觸為緣所生諸受。勿動耳鼻舌身意觸為緣所生諸受。勿動地界。勿動水火風空識界。勿動因緣。勿動等無間緣所緣緣增上緣。勿動從緣所生諸法。勿動無明。勿動行識名色六處觸受愛取有生老死愁歎苦憂惱。`,
-                `勝義空。有為空。無為空。畢竟空。無際空。散空。無變異空。本性空。自相空。共相空。一切法空。不可得空。無性空。自性空。無性自性空。勿動真如。勿動法界法性不虛妄性不變異性平等性離生性法定法住實際虛空界不思議界。勿動苦聖諦。勿動集滅道聖諦。勿動四靜慮。勿動四無量四無色定。勿動八解脫。勿動八勝處九次第定十遍處。勿動一切陀羅尼門。`
-            ];
-
-            const sampleHeader = (state.vol === 398 && state.page === 1)
-                ? `大般若波羅蜜多經卷第三百九十八・初分常啼菩薩品第七十七之一`
-                : `大般若波羅蜜多經・第 ${state.vol} 卷 電子檔第 ${state.page} 頁`;
-            const sampleIndex = ((state.vol - 398) * 3 + (state.page - 1)) % samplePages.length;
-            const sampleText = samplePages[Math.abs(sampleIndex)];
-
-            textBody.innerHTML = `
-                <div class="text-xs sm:text-sm font-black text-[#9a6700] tracking-normal pb-1 border-b border-[#f1ead7]">〔${formatTextWithBopomofo(sampleHeader)}〕</div>
-                <div class="text-justify leading-[2.25] tracking-[0.06em]">${formatTextWithBopomofo(sampleText)}</div>
+            textBody.classList.add('hidden');
+            textBody.innerHTML = '';
+            loadingHint.classList.remove('hidden');
+            loadingHint.innerHTML = `
+                <div class="py-6 space-y-3">
+                    <div class="text-base font-black text-[#dc2626]">⚠️ 經文未讀到</div>
+                    <div class="text-xs sm:text-sm text-[#57606f] font-bold max-w-md mx-auto leading-relaxed">${escapeHtml(reason)}</div>
+                    <div class="pt-1">
+                        <button type="button" onclick="renderCurrentPage()" class="sketch-btn px-4 py-1.5 rounded-xl bg-white text-xs font-black text-[#2f3542]">重新讀取</button>
+                    </div>
+                </div>
             `;
         }
 
