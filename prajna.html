@@ -383,10 +383,100 @@
         }
 
         // ==========================================
+        // 3.5 繁體中文 OCR 引擎（專治無文字層／轉外框的掃描版佛經 PDF）
+        // ==========================================
+        let tesseractReadyPromise = null;
+        let ocrWorkerInstance = null;
+
+        function ensureTesseract() {
+            if (window.Tesseract) return Promise.resolve(window.Tesseract);
+            if (tesseractReadyPromise) return tesseractReadyPromise;
+
+            tesseractReadyPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                script.async = true;
+                script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR 引擎載入失敗'));
+                script.onerror = () => {
+                    tesseractReadyPromise = null;
+                    reject(new Error('無法連線至 OCR 辨識引擎'));
+                };
+                document.head.appendChild(script);
+            });
+            return tesseractReadyPromise;
+        }
+
+        async function recognizeVerticalPdfPageWithOcr(page, onProgress) {
+            const Tesseract = await ensureTesseract();
+            // 以 2.2 倍高解析度渲染頁面以確保筆畫與句號清晰
+            const viewport = page.getViewport({ scale: 2.2 });
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            // 裁切掉最外圍頁碼與邊框線（保留中間 90% 經文區域，大幅提升辨識準確率）
+            const cropX = Math.floor(canvas.width * 0.05);
+            const cropY = Math.floor(canvas.height * 0.04);
+            const cropW = Math.floor(canvas.width * 0.90);
+            const cropH = Math.floor(canvas.height * 0.92);
+
+            const cropCanvas = document.createElement('canvas');
+            cropCanvas.width = cropW;
+            cropCanvas.height = cropH;
+            cropCanvas.getContext('2d').drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+            if (!ocrWorkerInstance) {
+                if (onProgress) onProgress('初次載入繁體中文辨識字庫（僅需一次，請稍候約 10～15 秒）...');
+                // 優先使用繁體中文直排模型 chi_tra_vert，自動由右至左、由上至下辨識
+                ocrWorkerInstance = await Tesseract.createWorker('chi_tra_vert', 1, {
+                    logger: m => {
+                        if (onProgress && m.status === 'recognizing text') {
+                            onProgress(`正在辨識本頁經文文字（${Math.round((m.progress || 0) * 100)}%）...`);
+                        }
+                    }
+                });
+            } else if (onProgress) {
+                onProgress('正在辨識本頁直排經文文字...');
+            }
+
+            const ret = await ocrWorkerInstance.recognize(cropCanvas);
+            const rawOcrText = (ret && ret.data && ret.data.text) ? ret.data.text : '';
+
+            // 清理 OCR 換行空白並統一句號格式
+            const cleanedLines = rawOcrText
+                .split(/\r?\n/)
+                .map(line => line.replace(/[\s|｜丨\[\]【】()（）<>《》「」『』\-\_\d]/g, ''))
+                .map(line => line.replace(/[\.．︒○・]/g, '。'))
+                .filter(Boolean);
+
+            let headerTag = '';
+            const bodyLines = [];
+            for (const line of cleanedLines) {
+                if (!headerTag && line.length <= 28 && /(大般若波羅蜜多經|初分|第二分|第三分|品第)/.test(line)) {
+                    headerTag = line;
+                } else if (!/^唐三藏法師玄奘奉/.test(line)) {
+                    bodyLines.push(line);
+                }
+            }
+
+            return {
+                headerTag,
+                fullPageText: bodyLines.join(''),
+                rawItemCount: 0,
+                fromOcr: true
+            };
+        }
+
+        // ==========================================
         // 4. 狀態管理與快取（每次最多預讀 5 頁）
         // ==========================================
         const STORAGE_KEY = 'prajna_reader_state_v398_exact';
-        const TEXT_CACHE_KEY = 'prajna_vertical_text_cache_v6_real_only';
+        const TEXT_CACHE_KEY = 'prajna_vertical_text_cache_v7_ocr';
         const PRELOAD_LIMIT = 5;
 
         let state = {
@@ -630,7 +720,7 @@
             return html;
         }
 
-        async function extractSinglePageData(vol, volPage) {
+        async function extractSinglePageData(vol, volPage, onProgress, allowOcrFallback = true) {
             const cacheKey = `${vol}_${volPage}`;
             if (pageTextCache[cacheKey]) {
                 return pageTextCache[cacheKey];
@@ -668,6 +758,19 @@
 
                 const textContent = await page.getTextContent();
                 const items = (textContent.items || []).filter(it => (it.str || '').trim().length > 0);
+
+                // 若該頁 PDF 完全沒有文字層（items.length === 0），自動啟動繁體中文直排 OCR 辨識
+                if (items.length === 0) {
+                    if (!allowOcrFallback) {
+                        return { headerTag: '', fullPageText: '', rawItemCount: 0 };
+                    }
+                    const ocrResult = await recognizeVerticalPdfPageWithOcr(page, onProgress);
+                    if (ocrResult.fullPageText && ocrResult.fullPageText.length > 0) {
+                        pageTextCache[cacheKey] = ocrResult;
+                        saveTextCache();
+                    }
+                    return ocrResult;
+                }
 
                 const charTokens = [];
                 for (const item of items) {
@@ -785,7 +888,8 @@
             (async () => {
                 for (const t of targets) {
                     try {
-                        await extractSinglePageData(t.vol, t.page);
+                        // 預讀僅限有文字層的頁面，避免背景重複執行耗時的 OCR
+                        await extractSinglePageData(t.vol, t.page, null, false);
                     } catch (e) {
                         break;
                     }
@@ -808,18 +912,19 @@
             textBody.classList.add('hidden');
 
             try {
-                // 同時載入 rare-words.pdf 字典與該頁經文內容
+                // 同時載入 rare-words.pdf 字典與該頁經文內容（若無文字層則自動啟動 OCR）
                 const [, data] = await Promise.all([
                     loadRareWordsDictionary(),
-                    extractSinglePageData(state.vol, state.page)
+                    extractSinglePageData(state.vol, state.page, (statusMsg) => {
+                        if (reqId === renderRequestId && loadingHint) {
+                            loadingHint.textContent = statusMsg;
+                        }
+                    }, true)
                 ]);
                 if (reqId !== renderRequestId) return;
 
                 if (!data || !data.fullPageText) {
-                    const itemHint = data && typeof data.rawItemCount === 'number'
-                        ? `（PDF 該頁原始文字區塊數：${data.rawItemCount}）`
-                        : '';
-                    renderLoadError(`本頁無法擷取到文字內容${itemHint}，請確認該頁是否為純圖片掃描頁。`);
+                    renderLoadError('本頁無法辨識出經文內容，請確認網路連線或點擊重新讀取。');
                     return;
                 }
 
