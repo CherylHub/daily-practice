@@ -297,10 +297,7 @@
                     const pdfjs = await ensurePdfJs();
                     const rareDoc = await pdfjs.getDocument({
                         url: './rare-words.pdf',
-                        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
-                        cMapPacked: true,
-                        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
-                        disableAutoFetch: false
+                        disableWorker: true
                     }).promise;
 
                     const extractedMap = {};
@@ -649,11 +646,7 @@
                 if (!pdfDocCache[src.key]) {
                     pdfDocCache[src.key] = await pdfjs.getDocument({
                         url: src.file,
-                        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
-                        cMapPacked: true,
-                        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
-                        disableAutoFetch: true,
-                        disableStream: false
+                        disableWorker: true
                     }).promise;
                 }
 
