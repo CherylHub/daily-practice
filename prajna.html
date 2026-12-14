@@ -297,7 +297,9 @@
                     const pdfjs = await ensurePdfJs();
                     const rareDoc = await pdfjs.getDocument({
                         url: './rare-words.pdf',
-                        disableWorker: true,
+                        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+                        cMapPacked: true,
+                        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
                         disableAutoFetch: false
                     }).promise;
 
@@ -373,13 +375,11 @@
                     // 嚴格只使用從 rare-words.pdf 解析出的罕見字表
                     ACTIVE_RARE_BOPOMOFO = extractedMap;
                     try {
-                        localStorage.setItem(RARE_WORDS_CACHE_KEY, JSON.stringify(extractedMap));
+                        localStorage.setItem(RARE_WORDS_CACHE_KEY, JSON.stringify(ACTIVE_RARE_BOPOMOFO));
                     } catch (e) {}
                 } catch (err) {
-                    console.warn('讀取 rare-words.pdf 失敗：', err);
+                    console.warn('讀取 rare-words.pdf 失敗:', err);
                 }
-
-                return ACTIVE_RARE_BOPOMOFO;
             })();
 
             return rareWordsReadyPromise;
@@ -649,7 +649,9 @@
                 if (!pdfDocCache[src.key]) {
                     pdfDocCache[src.key] = await pdfjs.getDocument({
                         url: src.file,
-                        disableWorker: true,
+                        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+                        cMapPacked: true,
+                        standardFontDataUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/',
                         disableAutoFetch: true,
                         disableStream: false
                     }).promise;
@@ -682,7 +684,8 @@
                     const itemW = Math.abs(item.width || 16);
                     const itemH = Math.abs(item.height || Math.hypot(tx[2], tx[3]) || 16);
 
-                    if (baseX < pageW * 0.14 || baseY > pageH * 0.935 || baseY < pageH * 0.04) {
+                    // 僅排除最極端的頁首頁尾裝訂線雜訊，避免誤刪直排左側內文
+                    if (baseX < pageW * 0.04 || baseY > pageH * 0.96 || baseY < pageH * 0.025) {
                         continue;
                     }
 
@@ -747,7 +750,7 @@
                 }
 
                 const fullPageText = bodyLines.join('');
-                const result = { headerTag, fullPageText };
+                const result = { headerTag, fullPageText, rawItemCount: items.length };
 
                 if (fullPageText.length > 0) {
                     pageTextCache[cacheKey] = result;
@@ -820,7 +823,10 @@
                 if (reqId !== renderRequestId) return;
 
                 if (!data || !data.fullPageText) {
-                    renderLoadError('本頁無法擷取到文字內容（可能為空白頁、圖片掃描頁，或尚未連線至 PDF 檔案）。');
+                    const itemHint = data && typeof data.rawItemCount === 'number'
+                        ? `（PDF 該頁原始文字區塊數：${data.rawItemCount}）`
+                        : '';
+                    renderLoadError(`本頁無法擷取到文字內容${itemHint}，請確認該頁是否為純圖片掃描頁。`);
                     return;
                 }
 
